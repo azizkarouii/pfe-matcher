@@ -1,0 +1,125 @@
+"""Stockage SQLite des sujets, des fichiers traités et des exécutions de collecte.
+(SQLite suffit pour le prototype ; le schéma se porte tel quel sur PostgreSQL.)"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import config
+from .schema import Subject
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS subjects (
+    id TEXT PRIMARY KEY,
+    company TEXT, title TEXT, source TEXT, source_file TEXT,
+    content_hash TEXT, data TEXT NOT NULL,
+    first_seen TEXT NOT NULL, last_seen TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS files (
+    path TEXT PRIMARY KEY, sha1 TEXT, parser TEXT, n_subjects INTEGER, parsed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, n_total INTEGER, n_new INTEGER,
+    n_updated INTEGER, new_ids TEXT
+);
+CREATE TABLE IF NOT EXISTS notified (
+    profile TEXT, subject_id TEXT, ts TEXT, PRIMARY KEY (profile, subject_id)
+);
+"""
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Store:
+    def __init__(self, path: Path = config.DB_PATH):
+        self.conn = sqlite3.connect(path, check_same_thread=False)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(SCHEMA)
+
+    # --- sujets -------------------------------------------------------------
+    def upsert(self, subjects: list[Subject]) -> tuple[list[str], list[str]]:
+        """Insère / met à jour. Retourne (ids nouveaux, ids modifiés)."""
+        ts = now()
+        new, updated = [], []
+        cur = self.conn.cursor()
+        for s in subjects:
+            row = cur.execute("SELECT content_hash FROM subjects WHERE id=?", (s.id,)).fetchone()
+            data = json.dumps(s.to_dict(), ensure_ascii=False)
+            if row is None:
+                cur.execute("INSERT INTO subjects VALUES (?,?,?,?,?,?,?,?,?,1)",
+                            (s.id, s.company, s.title, s.source, s.source_file, s.content_hash, data, ts, ts))
+                new.append(s.id)
+            else:
+                if row["content_hash"] != s.content_hash:
+                    updated.append(s.id)
+                cur.execute("UPDATE subjects SET data=?, content_hash=?, last_seen=?, active=1 WHERE id=?",
+                            (data, s.content_hash, ts, s.id))
+        self.conn.commit()
+        return new, updated
+
+    def deactivate_missing(self, seen_ids: set[str]) -> int:
+        """Marque inactifs les sujets qui ne figurent plus dans aucune source."""
+        rows = self.conn.execute("SELECT id FROM subjects WHERE active=1").fetchall()
+        gone = [r["id"] for r in rows if r["id"] not in seen_ids]
+        self.conn.executemany("UPDATE subjects SET active=0 WHERE id=?", [(i,) for i in gone])
+        self.conn.commit()
+        return len(gone)
+
+    def subjects(self, active_only: bool = True) -> list[Subject]:
+        q = "SELECT data, first_seen FROM subjects" + (" WHERE active=1" if active_only else "")
+        out = []
+        for r in self.conn.execute(q + " ORDER BY company, title"):
+            s = Subject.from_dict(json.loads(r["data"]))
+            s.first_seen = r["first_seen"]  # attribut dynamique pour l'affichage
+            out.append(s)
+        return out
+
+    def get(self, sid: str) -> Subject | None:
+        r = self.conn.execute("SELECT data FROM subjects WHERE id=?", (sid,)).fetchone()
+        return Subject.from_dict(json.loads(r["data"])) if r else None
+
+    def first_seen_map(self) -> dict[str, str]:
+        return {r["id"]: r["first_seen"] for r in self.conn.execute("SELECT id, first_seen FROM subjects")}
+
+    def new_since(self, ts: str) -> list[Subject]:
+        rows = self.conn.execute("SELECT data FROM subjects WHERE first_seen > ? AND active=1", (ts,))
+        return [Subject.from_dict(json.loads(r["data"])) for r in rows]
+
+    # --- fichiers (cache de parsing) ---------------------------------------------
+    def file_sha(self, path: str) -> str | None:
+        r = self.conn.execute("SELECT sha1 FROM files WHERE path=?", (path,)).fetchone()
+        return r["sha1"] if r else None
+
+    def file_info(self, path: str):
+        return self.conn.execute("SELECT sha1, n_subjects FROM files WHERE path=?", (path,)).fetchone()
+
+    def record_file(self, path: str, sha1: str, parser: str, n: int) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO files VALUES (?,?,?,?,?)", (path, sha1, parser, n, now()))
+        self.conn.commit()
+
+    def subjects_from_file(self, source_file: str) -> list[Subject]:
+        # actifs seulement : les anciennes versions (parsers précédents) restent désactivées
+        rows = self.conn.execute("SELECT data FROM subjects WHERE source_file=? AND active=1", (source_file,))
+        return [Subject.from_dict(json.loads(r["data"])) for r in rows]
+
+    # --- exécutions & notifications -------------------------------------------
+    def record_run(self, n_total: int, new: list[str], updated: list[str]) -> None:
+        self.conn.execute("INSERT INTO runs (ts, n_total, n_new, n_updated, new_ids) VALUES (?,?,?,?,?)",
+                          (now(), n_total, len(new), len(updated), json.dumps(new)))
+        self.conn.commit()
+
+    def runs(self, limit: int = 20) -> list[dict]:
+        return [dict(r) for r in self.conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT ?", (limit,))]
+
+    def already_notified(self, profile: str) -> set[str]:
+        return {r["subject_id"] for r in
+                self.conn.execute("SELECT subject_id FROM notified WHERE profile=?", (profile,))}
+
+    def mark_notified(self, profile: str, ids: list[str]) -> None:
+        self.conn.executemany("INSERT OR IGNORE INTO notified VALUES (?,?,?)", [(profile, i, now()) for i in ids])
+        self.conn.commit()

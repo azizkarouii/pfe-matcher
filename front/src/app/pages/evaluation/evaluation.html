@@ -1,0 +1,77 @@
+<h1 class="page-title">Évaluation des méthodes</h1>
+<p class="page-sub">
+  Comparaison des approches de matching sur des CVs annotés (pertinence 0 / 1 / 2).
+</p>
+
+@if (data(); as d) {
+  @if (!d.available) {
+    <div class="panel empty"><mat-icon>insights</mat-icon>Pas encore de résultats d'évaluation.</div>
+  } @else {
+    <div class="panel">
+      <div class="chart-head">
+        <h2>{{ metric() }}</h2>
+        <mat-button-toggle-group [value]="metric()" (change)="metric.set($event.value)" aria-label="Métrique">
+          @for (m of metrics; track m) {
+            <mat-button-toggle [value]="m" [matTooltip]="metricInfo[m]">{{ m }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+      <p class="muted small">{{ metricInfo[metric()] }}</p>
+      <div class="bars">
+        @for (r of methods(); track r['method']) {
+          <div class="bar-row" [class.best]="value(r, metric()) === best()">
+            <span class="name">{{ r['method'] }}</span>
+            <div class="track"><div class="fill" [style.width.%]="value(r, metric()) * 100"></div></div>
+            <span class="val">{{ value(r, metric()) | number: '1.3-3' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="two">
+      <section class="panel">
+        <h2>{{ metric() }} par CV</h2>
+        <div class="heat-wrap">
+          <table class="heat">
+            <thead>
+              <tr>
+                <th></th>
+                @for (m of methodNames(); track m) { <th>{{ m }}</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (cv of cvs(); track cv) {
+                <tr>
+                  <th class="cv">{{ label(cv) }}</th>
+                  @for (m of methodNames(); track m) {
+                    <td [style.background]="heat(cell(cv, m))" [class.light]="(cell(cv, m) ?? 0) < 0.55">
+                      {{ cell(cv, m) === null ? '—' : (cell(cv, m) | number: '1.2-2') }}
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Tableau complet</h2>
+        <div class="scroll">
+          <table mat-table [dataSource]="methods()">
+            @for (c of tableCols; track c) {
+              <ng-container [matColumnDef]="c">
+                <th mat-header-cell *matHeaderCellDef>{{ c === 'method' ? 'Méthode' : c }}</th>
+                <td mat-cell *matCellDef="let r" [class.num]="c !== 'method'">
+                  {{ c === 'method' ? r[c] : (r[c] | number: '1.3-3') }}
+                </td>
+              </ng-container>
+            }
+            <tr mat-header-row *matHeaderRowDef="tableCols"></tr>
+            <tr mat-row *matRowDef="let r; columns: tableCols"></tr>
+          </table>
+        </div>
+      </section>
+    </div>
+  }
+}

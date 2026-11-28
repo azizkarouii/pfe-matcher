@@ -1,0 +1,89 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
+import { ApiService, Run, SourceInfo, SubjectLight } from '../../api.service';
+
+@Component({
+  selector: 'app-sources',
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatSnackBarModule, MatTableModule, MatTooltipModule],
+  templateUrl: './sources.html',
+  styleUrl: './sources.css',
+})
+export class SourcesPage {
+  private api = inject(ApiService);
+  private snack = inject(MatSnackBar);
+
+  readonly sources = signal<SourceInfo[]>([]);
+  readonly runs = signal<Run[]>([]);
+  readonly fresh = signal<SubjectLight[]>([]);
+  readonly busy = signal(false);
+  readonly typeLabels: Record<string, string> = {
+    pdf_index_table: 'Index de PFE books',
+    html_catalog: 'Catalogue web',
+    jobposting_sitemap: 'Site carrières',
+    pdf_url: 'PDF unique',
+  };
+
+  /** Sources actives d'abord, puis périodiques, puis par nombre de sujets. */
+  readonly sorted = computed(() =>
+    [...this.sources()].sort(
+      (a, b) =>
+        Number(b.enabled) - Number(a.enabled) ||
+        Number(b.nature === 'periodique') - Number(a.nature === 'periodique') ||
+        b.subjects - a.subjects,
+    ),
+  );
+  readonly activeCount = computed(() => this.sources().filter((s) => s.enabled).length);
+  readonly periodicCount = computed(() => this.sources().filter((s) => s.enabled && s.nature === 'periodique').length);
+  /** Dernière collecte effectuée (la plus récente). */
+  readonly lastRun = computed<Run | null>(() => this.runs()[0] ?? null);
+  /** Dernière collecte ayant apporté de nouveaux sujets. */
+  readonly lastNew = computed(() => this.runs().find((r) => r.n_new > 0) ?? null);
+  readonly totalSubjects = computed(() => this.sources().reduce((a, s) => a + (s.subjects || 0), 0));
+
+  constructor() {
+    this.refresh();
+  }
+
+  domain(url: string): string {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  }
+
+  refresh(): void {
+    this.api.sources().subscribe((s) => this.sources.set(s));
+    this.api.runs().subscribe((r) => this.runs.set(r));
+    const since = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 19) + '+00:00';
+    this.api.newSince(since).subscribe((items) => this.fresh.set(items));
+  }
+
+  ingest(): void {
+    this.busy.set(true);
+    this.api.ingest().subscribe({
+      next: (r) => {
+        this.busy.set(false);
+        this.snack.open(`Ingestion terminée : ${r['total']} sujets, ${r['new']} nouveaux`, 'OK', { duration: 5000 });
+        this.refresh();
+      },
+      error: () => {
+        this.busy.set(false);
+        this.snack.open("Échec de l'ingestion", 'OK', { duration: 5000 });
+      },
+    });
+  }
+
+  status(s: SourceInfo): { icon: string; label: string; cls: string } {
+    if (!s.tos_checked) return { icon: 'gpp_bad', label: 'Exclue (CGU)', cls: 'bad' };
+    if (!s.enabled) return { icon: 'pause_circle', label: 'Désactivée', cls: 'off' };
+    return { icon: 'check_circle', label: 'Active', cls: 'ok' };
+  }
+}

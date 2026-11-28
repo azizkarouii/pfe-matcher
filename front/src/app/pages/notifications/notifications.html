@@ -1,0 +1,62 @@
+<div class="head">
+  <div>
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-sub">
+      Nouveaux sujets pertinents pour les profils suivis, calculés après chaque collecte (lundi et jeudi à 8 h).
+    </p>
+  </div>
+  <button mat-stroked-button (click)="notif.refresh()"><mat-icon>refresh</mat-icon> Actualiser</button>
+</div>
+
+@if (notif.data(); as d) {
+  <div class="status panel">
+    <div>
+      <mat-icon>person</mat-icon>
+      Profils suivis :
+      @for (p of d.profiles; track p) { <strong>{{ label(p) }}</strong> } @empty { <span class="muted">aucun profil suivi</span> }
+    </div>
+  </div>
+
+  @for (n of d.items; track n.id) {
+    <section class="batch">
+      <div class="batch-head">
+        <mat-icon>notifications</mat-icon>
+        <span>{{ n.ts | date: 'EEEE d MMMM y, HH:mm' }}</span>
+        @if (isNew(n.ts)) { <span class="new">Nouveau</span> }
+      </div>
+      @for (b of n.batches; track b.profile) {
+        <div class="panel">
+          <div class="profile">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet(s)</div>
+          <ul class="items">
+            @for (it of b.items; track it.subject_id) {
+              <li>
+                <div class="rank">#{{ it.rank }}</div>
+                <div class="main">
+                  <div class="title">{{ it.title }}</div>
+                  <div class="meta">
+                    {{ it.company }}@if (it.location) { · {{ it.location }} }
+                  </div>
+                  <div class="tags">
+                    @for (s of it.matched_skills ?? []; track s) { <span class="tag good">{{ s }}</span> }
+                    @for (s of it.missing_skills ?? []; track s) { <span class="tag missing">+ {{ s }}</span> }
+                  </div>
+                </div>
+                <div class="side">
+                  <span class="score">{{ it.score | percent: '1.0-0' }}</span>
+                  @if (link(it.source_url, it.contact); as l) {
+                    <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir la source"><mat-icon>open_in_new</mat-icon></a>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  } @empty {
+    <div class="panel empty">
+      <mat-icon>notifications_off</mat-icon>
+      Aucune notification pour l'instant : elles apparaissent après la prochaine collecte.
+    </div>
+  }
+}

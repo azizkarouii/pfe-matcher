@@ -1,0 +1,172 @@
+{
+ "_doc": "Sources de collecte. Types : pdf_url, pdf_index_table, html_catalog, jobposting_sitemap (voir src/pfe_matcher/collect/web.py). 'nature' : statique = document figé ; periodique = la source s'enrichit au fil de la campagne (à surveiller). tos_checked=true seulement après vérification des conditions d'utilisation. Vérifications du 2026-11-11 notées dans 'verification'.",
+ "sources": [
+  {
+   "name": "tte_pfe_2027",
+   "type": "pdf_index_table",
+   "nature": "periodique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://www.thetunisianengineers.com/pfe/2027",
+   "campaign": "2026-2027",
+   "delay_s": 4,
+   "selectors": {
+    "row": "#pdf-table-body tr",
+    "label_attr": "data-label",
+    "pdf_link": "a.btn-pdf",
+    "fields": {
+     "company": "Company",
+     "location": "Location",
+     "domain": "Domain",
+     "tags": "Tags",
+     "n_internships": "Internships",
+     "date_added": "Date Added",
+     "website": "Website"
+    }
+   },
+   "verification": "Agrégateur de PFE books (tableau HTML statique, colonne 'Date Added', sitemap lastmod 2026-11-05). robots.txt : Allow / sauf /api/ et /admin/ ; Content-Signal search=yes, ai-train=no (aucun entraînement de modèle ici). Pas de page CGU. PDF hébergés sur files.thetunisianengineers.com (mêmes règles).",
+   "label": "TheTunisianEngineers — PFE books 2027"
+  },
+  {
+   "name": "tte_pfe_international_2027",
+   "type": "pdf_index_table",
+   "nature": "periodique",
+   "enabled": false,
+   "tos_checked": true,
+   "url": "https://www.thetunisianengineers.com/pfe/international/2027",
+   "campaign": "2026-2027",
+   "delay_s": 4,
+   "selectors": {
+    "row": "#pdf-table-body tr",
+    "label_attr": "data-label",
+    "pdf_link": "a.btn-pdf",
+    "fields": {
+     "company": "Company",
+     "location": "Location",
+     "domain": "Domain",
+     "tags": "Tags",
+     "n_internships": "Internships",
+     "date_added": "Date Added",
+     "website": "Website"
+    }
+   },
+   "verification": "Même site ; books de PFE à l'étranger (France, Maroc...). Désactivé : hors Tunisie.",
+   "label": "TheTunisianEngineers — PFE books à l'international"
+  },
+  {
+   "name": "nuthora_pfe",
+   "type": "html_catalog",
+   "nature": "periodique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://edu.nuthora.com/pfe",
+   "link_pattern": "^/pfe/[a-z0-9-]+\\.html$",
+   "page_parser": "sections",
+   "company": "Nuthora Edu",
+   "campaign": "2026-2027",
+   "delay_s": 2,
+   "verification": "Catalogue de 172 sujets (7 sociétés du groupe Tukhnanutha, clôture 31/01/2027), fiches statiques ; sitemap mis à jour (lastmod 2026-11-02). robots.txt : Allow /. Pas de CGU.",
+   "location": "Tunis",
+   "label": "Nuthora Edu — catalogue PFE"
+  },
+  {
+   "name": "ats_digital_jobs",
+   "type": "jobposting_sitemap",
+   "nature": "periodique",
+   "enabled": true,
+   "tos_checked": true,
+   "sitemaps": [
+    "https://www.ats-digital.com/jobs-sitemap.xml"
+   ],
+   "url_pattern": "(?i)/jobs/.*(pfe|stage|sujet)",
+   "company": "ATS Digital",
+   "campaign": "2026-2027",
+   "delay_s": 3,
+   "verification": "Site carrières WordPress : offres /jobs/ avec JSON-LD JobPosting, jobs-sitemap.xml avec lastmod. robots.txt : seul /wp- et la recherche sont interdits. Mentions légales : aucune clause sur la collecte.",
+   "label": "ATS Digital — offres de stage"
+  },
+  {
+   "name": "itserv_book_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://itserv.tn/wp-content/uploads/2025/12/IT-SERV-PFE-Book-2026.pdf",
+   "company": "IT Serv",
+   "campaign": "2025-2026",
+   "delay_s": 3,
+   "verification": "PDF unique (Last-Modified 29/12/2025). robots.txt : tout autorisé.",
+   "label": "IT Serv — PFE book 2026"
+  },
+  {
+   "name": "neoxam_book_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://isikef.rnu.tn/userfiles/files/AU2526/OffreStage/1762943696193.pdf",
+   "company": "NeoXam",
+   "campaign": "2025-2026",
+   "verification": "PFE Book 2026 NeoXam publié par l'ISI Kef (offres de stage). robots.txt : seul /app/ interdit.",
+   "label": "NeoXam — PFE book 2026"
+  },
+  {
+   "name": "oddo_bhf_book_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://www.isikef.rnu.tn/userfiles/files/AU2526/OffreStage/1762885777613.pdf",
+   "company": "ODDO BHF",
+   "campaign": "2025-2026",
+   "verification": "Catalogue PFE 2026 ODDO BHF publié par l'ISI Kef. robots.txt : seul /app/ interdit.",
+   "label": "ODDO BHF — catalogue PFE 2026"
+  },
+  {
+   "name": "medianet_book_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://rh.medianet.tn/Fr/upload/1762877658.pdf",
+   "company": "Medianet",
+   "campaign": "2025-2026",
+   "verification": "Catalogue PFE 2026 Medianet (portail RH de l'entreprise). robots.txt : tout autorisé.",
+   "label": "Medianet — catalogue PFE 2026"
+  },
+  {
+   "name": "vcm_book_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": false,
+   "tos_checked": true,
+   "url": "https://d3ga0yfowtcnef.cloudfront.net/fileadmin/tunisia/pfe_book_2026_.pdf",
+   "company": "VCM Tunisia",
+   "campaign": "2025-2026",
+   "verification": "PFE Book 2026 (Value Chain Management Tunisia), CDN public. Désactivée le 2026-11-12 : mise en page en tableaux illisible, 0 sujet extrait.",
+   "label": "VCM Tunisia — PFE book 2026"
+  },
+  {
+   "name": "enetcom_enseirb_2026",
+   "type": "pdf_url",
+   "nature": "statique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://enetcom.rnu.tn/userfiles/files/AU_2025-2026/Stage_PFE/Propositions%20PFE_ENSEIRB.pdf",
+   "company": "ENET'Com / ENSEIRB",
+   "campaign": "2025-2026",
+   "verification": "Sujets académiques ENET'Com-ENSEIRB 2025/2026. robots.txt : seul /app/ interdit.",
+   "label": "ENET'Com × ENSEIRB — sujets 2025-2026"
+  },
+  {
+   "name": "tanitjobs",
+   "type": "jobposting_sitemap",
+   "nature": "periodique",
+   "enabled": false,
+   "tos_checked": false,
+   "sitemaps": [],
+   "verification": "Job board avec de nombreuses offres PFE 2027, MAIS ses conditions d'utilisation n'autorisent qu'« une seule copie pour usage personnel ». Collecte automatique NON activée ; import manuel possible.",
+   "label": "Tanitjobs — offres d'emploi"
+  }
+ ]
+}

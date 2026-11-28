@@ -1,0 +1,1419 @@
+﻿subject_id,source_file,page,page_text,gold_title,gold_company,gold_duration,gold_location,annotator
+b0a321ec1e66,PFE BOOK CAPGEMINI.pdf,17,"Public © Capgemini 2024. All rights reserved  |
+17
+Développement d’une base de connaissance 
+pour  la classification et la qualification des 
+Outils
+Description
+Conception d'une plateforme de gestion des connaissances axée sur la 
+sécurité fonctionnelle automobile, conforme à la norme ISO 26262.
+Cette solution intègre un chatbot IA avancé, capable d'assister les ingénieurs 
+dans la qualification des outils et la résolution de problèmes complexes.
+Le système apprend continuellement des interactions, enrichit sa base de 
+connaissances et fournit des recommandations contextuelles, tout en 
+garantissant une traçabilité complète pour les audits de sécurité.
+Profil: Ingénieur
+2 stagiaires
+(1) Systèmes Embarqués
+(1) Data & IA
+6 mois
+Web, front-end, Python, Java
+3
+",Développement d'une base de connaissance pour la classification et la qualification des Outils,Capgemini,6 mois,,annotation assistée par LLM (texte brut de la page)
+09e76e7e8541,PFE BOOK CAPGEMINI.pdf,70,"Public © Capgemini 2024. All rights reserved  |
+70
+Système d’optimisation basé sur l’IA pour  
+l’allocation des ressources dans les réseaux 
+5G
+Ce projet consiste à développer un système d’optimisation basé sur 
+l’intelligence artificielle pour l’allocation des ressources dans les réseaux 5G, 
+afin d’améliorer la qualité de service (QoS).
+L’approche proposée permettra une gestion intelligente et dynamique des 
+ressources du réseau en fonction des besoins des utilisateurs et des conditions 
+du trafic.
+Profil: Ingénieur
+3 stagiaires
+Télécommunication
+6 mois 
+Python / MATLAB,Jupiter, NS-3
+56
+Description
+",Système d'optimisation basé sur l'IA pour l'allocation des ressources dans les réseaux 5G,Capgemini,6 mois,,annotation assistée par LLM (texte brut de la page)
+a75b72733679,PFE BOOK CAPGEMINI.pdf,62,"Public © Capgemini 2024. All rights reserved  |
+62
+Mise en place d’une Chaîne CI/CD pour le 
+Test embarqué
+Ce projet a pour objectif de développer une chaîne CI/CD spécialement conçue pour 
+les environnements embarqués critiques, incluant la génération automatique de cas 
+de test à partir des exigences bas niveau.
+Les tests seront réalisés à l’aide de RTRT sur simulateur, assurant une traçabilité 
+complète entre les exigences, les tests et leurs résultats. L’enjeu principal est 
+d’automatiser le processus de validation tout en garantissant le respect des 
+exigences.
+Profil: Ingénieur
+2 stagiaires
+Systèmes Embarqués
+6 mois 
+Python, Shell.-RTRT, GitLab CI/CD, Jenkins ou Azure DevOps
+48
+Description
+",Mise en place d'une Chaîne CI/CD pour le Test embarqué,Capgemini,6 mois,,annotation assistée par LLM (texte brut de la page)
+fa8b622e824a,PFE BOOK DRÄXLMAIER Group.pdf,31,"Optimizing the Production Flow in video Area
+Department: Production
+31
+PFE book 2025-2026 | DRÄXLMAIER Tunisia
+Find your PFE topic
+Tasks:
+•
+Define scope, map current flow, 
+collect data, identify waste.
+•
+Design future flow, propose semi-
+automatic solutions, estimate cost, 
+implement.
+•
+Measure results, compare current vs 
+future state.
+•
+Adjust solutions, set up continuous 
+improvement and maintenance.
+Profile:
+master's degree/Engineering Degree
+Description:
+This project aims to create a Semi-
+Automatic system in order to ensure a 
+one-piece-flow between the different 
+worksteps(electrical test, Different 
+stations inVideo Area, Export zone)
+Required Skills: 
+Analytical thinking, Mechanical 
+knowledge, Automatism Basics,Value
+Stream Mapping (VSM),Lean 
+Manufacturing 
+Number of Interns: 
+1 Intern
+Duration:
+6 months
+Project 26
+DRÄXLMAIER El jem ‒ SATE
+",Optimizing the Production Flow in video Area,DRÄXLMAIER Group,6 months,El Jem,annotation assistée par LLM (texte brut de la page)
+7887a503c21a,PFE BOOK DRÄXLMAIER Group.pdf,22,"Optimize the production escalation process through 
+an integrated digital solution.
+22
+PFE book 2025-2026 | DRÄXLMAIER Tunisia
+Find your PFE topic
+Tasks:
+•
+Project analysis and scoping
+•
+Solution design
+•
+Development
+•
+Testing and validation
+•
+Deployment and documentation
+Profile:
+Engineering degree in Logistics, industrial 
+Description:
+This project focuses on creating an 
+integrated digital solution to optimize the 
+escalation process for corrective and 
+preventive actions. It enhances 
+communication across departments, 
+ensures full traceability of interventions, 
+and enables rigorous progress 
+monitoring until resolution—streamlining 
+workflows and boosting operational 
+accountability.
+Required Skills: 
+Power Apps, Studio, Power Fx, data 
+sources Connection, Power Automate
+Duration:
+6 months
+Project 17
+Number of Interns: 
+1 Intern
+Department: Continuous Improvement & Process
+DRÄXLMAIER Siliana ‒ SATS
+",Optimize the production escalation process through an integrated digital solution,DRÄXLMAIER Group,6 months,Siliana,annotation assistée par LLM (texte brut de la page)
+abb29203eeeb,PFE BOOK DRÄXLMAIER Group.pdf,13,"Prevention of Ergonomic Risks in the production plant
+13
+PFE book 2025-2026 | DRÄXLMAIER Tunisia
+Find your PFE topic
+Tasks:
+•
+Conduct observations and 
+evaluations of workstations.
+•
+Use ergonomic analysis tools (such 
+as RULA, REBA, etc.) to assess 
+risks.
+•
+Design suitable ergonomic solutions 
+(adjustment of workstations, 
+ergonomic, equipment...
+•
+Collaborate with the different teams 
+to implement the improvements.
+•
+Develop training modules on 
+ergonomic best practices.
+•
+Organize awareness sessions for
+employees and managers.
+Profile:
+Master degree in ergonomics, 
+occupational health and safety, industrial 
+engineering, or a related field.
+Description:
+This project aims to identify and 
+reduce ergonomic risks in the 
+production plant to improve working 
+conditions and decrease the 
+incidence of musculoskeletal 
+disorders (MSDs). The work includes 
+an ergonomic assessment of 
+workstations, the proposal of suitable 
+solutions, and the implementation of 
+training and awareness programs for 
+employees.
+Required Skills: 
+English Language, MS Office, Knowledge 
+of ergonomic principles and analysis 
+tools. Skills in workstation design and 
+process improvement.
+Number of Interns: 
+1 Intern
+Duration:
+6 months
+DRÄXLMAIER Sousse ‒ METS
+Project 08
+Department: Security, Safety and Services
+",Prevention of Ergonomic Risks in the production plant,DRÄXLMAIER Group,6 months,Sousse,annotation assistée par LLM (texte brut de la page)
+53722b2e259e,PFE BOOK E-Tafakna.pdf,11,"Full Stack Mobile
+Developer
+4 to 6 months 
+  
+Role:
+Develop and maintain the mobile app
+(iOS/Android)
+Implement new features and back-end
+integration
+Ensure security and performance
+Skills:
+Experience in React Native or other mobile
+frameworks
+Knowledge of JavaScript, Node.js, React,
+MySQL , React Native Expo and APIs 
+",Full Stack Mobile Developer,E-Tafakna,4 to 6 months,,annotation assistée par LLM (texte brut de la page)
+c9376567565f,PFE BOOK E-Tafakna.pdf,12,"Cybersecurity 
+Specialist 
+4 to 6 months 
+  
+Role:
+Implement security protocols to protect
+sensitive data 
+Conduct regular security audits 
+Monitor for and respond to security incidents 
+Collaborate with the tech team to integrate
+security features 
+Skills:
+Experience in cybersecurity and data protection
+Expertise in encryption, firewalls, and
+vulnerability testing 
+",Cybersecurity Specialist,E-Tafakna,4 to 6 months,,annotation assistée par LLM (texte brut de la page)
+e9f5483f69c7,PFE BOOK Tradrly.pdf,10,"Marketing & AI Strategy
+TABIB (MediLink AI)
+AI-powered healthcare app connecting users with doctors
+Project Overview
+AI-Powered Symptom Analysis
+Intelligent system that analyzes user symptoms and connects
+them with appropriate medical professionals
+Doctor Connection
+Platform that facilitates connection between patients and
+healthcare providers based on location and specialty
+Marketing Strategy
+Brand awareness campaigns and digital marketing initiatives
+to reach target audiences
+Duration
+4-6 months
+Team
+2 Marketing Specialists
+Key Features
+Symptom Checker
+AI-powered tool for
+preliminary symptom
+assessment
+Appointment Scheduling
+Streamlined process for
+booking medical appointments
+Medication Reminders
+Smart notifications for
+medication management
+Marketing Analytics
+Insights-driven campaigns for
+user engagement
+ Project 5
+ AI, Healthcare, Marketing
+",TABIB (MediLink AI),Tradrly,4-6 months,,annotation assistée par LLM (texte brut de la page)
+813c1dfd4d76,web/enetcom_enseirb_2026/Propositions PFE_ENSEIRB.pdf,1,"Sujets proposés en collaboration avec l’ENSEIRB pour
+l’année universitaire 2025/2026
+Encadrants :
+Mohamed MOSBAH, ENSEIRB, Bordeaux, France
+Hassene MNIF, ENET’Com
+Amel MAKHLOUF ENET’Com
+Hend MAROUANE, ENET’Com
+Cible : Elèves ingénieurs en classes terminales
+Lieu : ENET’Com/ENSEIRB, France : sous réserve de l’obtention de la bourse de PFE
+Profils demandés : Intelligence Artificielle,
+notion de base sur les réseaux véhiculaires,
+motivation pour la recherche scientifique
+Thèmes des stages : Système de Transport Intelligent Coopératif (C-ITS)
+La révolution numérique ouvre de nouvelles perspectives pour la sécurité routière en milieu
+urbain. Les véhicules connectés peuvent interagir entre eux, avec l’infrastructure
+et leur
+environnement via l’échange de messages dédiées (V2X). Il devient possible de concevoir des
+services avancés dédiés à la protection de tous les usagers de la route et l’optimisation du
+trafic véhiculaire.
+Les stages offrent l'opportunité d’appliquer une variété de technologies pour modéliser,
+d'améliorer et piloter les flux de transport. L’objectif est d'apporter des solutions concrètes à
+plusieurs enjeux opérationnels, en exploitant les capacités des systèmes de transport
+intelligents coopératifs (C-ITS). dans ce cadre deux thématiques sont proposées:
+- Protection des usagers vulnérables : Exploiter la géolocalisation de haute précision pour
+améliorer la sécurité des piétons, cyclistes et autres usagers vulnérables.
+- Itinéraires sécurisés pour la micromobilité : Développer des solutions pour les micro
+véhicules (trottinettes, vélos...) avec la personnalisation des parcours et l'intégration mobile
+pour des trajets plus sûrs.
+Une partie des périodes de stage se déroulent en France à l’ENSEIRB-MATMECA pour
+effectuer les expérimentations, dans le cadre de la chaire «Mobilité & Transports Intelligents».
+Stages proposés:
+Sujet I: Géolocalisation précise des usagers vulnérables de la route (VRU) dans les C-ITS
+par fusion multi-sources
+La sécurité des usagers vulnérables de la route (VRU), comme les piétons, cyclistes et
+trottinettes, est un enjeu central des systèmes coopératifs de transport intelligents (C-ITS). Une
+géolocalisation fiable et en temps réel de ces usagers est nécessaire pour anticiper les risques de
+collision et permettre le déploiement de services coopératifs tels que l’alerte aux véhicules, la
+priorité intelligente aux passages piétons ou la régulation multimodale du trafic.
+",Système de Transport Intelligent Coopératif (C-ITS),ENET'Com / ENSEIRB,,France,annotation assistée par LLM (texte brut de la page)
+0a13ae47542a,web/itserv_book_2026/IT-SERV-PFE-Book-2026.pdf,12,"12 
+© IT SERV – PFE BOOK 2026 
+www.itserv.tn 
+ 
+ 
+ 
+ Mots clés & Technologies :  
+✓ Site Web commercial, Weentime, UX/UI, Web Design, Contenu multi-lingue, , 
+Marketing digital, Simulateur de tarification, SEO 
+✓ Wordpress, HTML, CSS, Javascript, PHP, Responsive design 
+Refonte du site web vitrine Weentime.com  
+et mise en œuvre d’un simulateur intelligent de tarification 
+Description : 
+L’objectif est de faire une refonte du site web vitrine de la solution Weentime afin d’améliorer 
+sa visibilité, son attractivité et son efficacité commerciale.  
+Le nouveau site devra : 
+— 
+Proposer une charte graphique moderne et cohérente avec l’image de la marque 
+— 
+Présenter de manière claire et structurée l’ensemble des fonctionnalités du produit Weentime 
+— 
+Intégrer un simulateur de tarification intelligent permettant aux visiteurs d’estimer le coût de la 
+solution selon différents critères 
+— 
+Mettre en valeur les références clients et les avis utilisateurs 
+— 
+Être optimisé pour le référencement naturel (SEO) afin d’améliorer la présence en ligne de 
+Weentime 
+ Travail demandé : 
+ Analyser l’existant (site actuel, contenus, charte graphique) 
+ Proposer une nouvelle charte graphique et un thème WordPress adapté Proposer un nouveau 
+Logo du produit Weentime 
+ Mettre à jour et structurer les contenus fonctionnels du produit Weentime en Français et en 
+Anglais 
+ Concevoir et développer un simulateur de tarification basé sur : nombre d’employés, nombre 
+d’utilisateurs, type de pack, modules optionnels, monnaie, etc 
+ Intégrer les références clients, témoignages et avis 
+ Configurer le référencement naturel (SEO) : balises, performance, sitemap Assurer la compatibilité 
+mobile et l’accessibilité du site 
+ Tester et valider le site avant mise en production 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+10 
+",Refonte du site web vitrine Weentime.com et mise en œuvre d'un simulateur intelligent de tarification,IT Serv,,,annotation assistée par LLM (texte brut de la page)
+70c24d459c21,web/itserv_book_2026/IT-SERV-PFE-Book-2026.pdf,6,"6 
+© IT SERV – PFE BOOK 2026 
+www.itserv.tn 
+ 
+ 
+ 
+ Mots clés & Technologies :  
+✓ IA, Détection d’anomalies, Fraude, Données de pointage, Machine Learning, Analyse 
+comportementale 
+✓ Python, Spring Boot, PostgreSQL, Kafka, Data Analytics, Explainable AI (XAI) 
+Conception et intégration d’un module intelligent basé  
+sur l’IA pour la détection automatique des anomalies  
+et des fraudes à partir des données de pointage 
+Description : 
+Le module cible devra analyser les historiques de pointage, identifier des schémas inhabituels 
+(retards récurrents, pointages incohérents, doublons, anomalies temporelles) et fournir des 
+alertes explicables aux responsables RH. 
+ Travail demandé : 
+ Étudier le fonctionnement des systèmes de pointage et identifier les types d’anomalies et 
+de fraudes couramment rencontrés 
+ Concevoir une architecture de module IA intégrable à la plateforme Weentime 
+ Implémenter des algorithmes de détection d’anomalies (statistiques, règles métier, ma- 
+chine learning non supervisé) 
+ Comparer différentes approches de détection (Isolation Forest, clustering, règles heuris- 
+tiques, seuils dynamiques) 
+ Mettre en place un système de scoring et de classification des anomalies Développer une 
+API REST pour l’exposition des résultats et des alertes 
+ Concevoir un tableau de bord permettant la visualisation des anomalies détectées et leur 
+historique 
+ Évaluer les performances du modèle (précision, faux positifs, explicabilité) 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+04 
+",Conception et intégration d'un module intelligent basé sur l'IA pour la détection automatique des anomalies et des fraudes à partir des données de pointage,IT Serv,,,annotation assistée par LLM (texte brut de la page)
+cc616167ec43,web/medianet_book_2026/1762877658.pdf,40,"Réf : M33_2026
+Sujet :
+CM & Communication 
+de Marque : Entre image, 
+engagement et influence
+Description du projet :
+Le stagiaire soutiendra l’équipe consulting dans la mise en 
+œuvre de la stratégie digitale de projets socio-économiques, 
+en gérant les réseaux sociaux, créant des contenus 
+engageants, suivant les performances et coordonnant 
+avec les partenaires. Créativité, rédaction et sensibilité aux 
+thématiques emploi et développement local sont souhaitées
+Durée :
+4/6 mois
+Specialités :
+Communication Digitale
+Community Management
+Marketing Digital
+Analyse de Performance
+Generative AI
+Postuler
+","CM & Communication de Marque : Entre image, engagement et influence",Medianet,4/6 mois,,annotation assistée par LLM (texte brut de la page)
+953af9e7badd,web/medianet_book_2026/1762877658.pdf,24,"Réf : M17_2026
+Sujet :
+Outil de simulation automatisée 
+pour la restauration sécurisée 
+des sites web en production
+Description du projet :
+Concevoir une solution automatisée pour simuler la 
+restauration de sauvegardes, garantissant la disponibilité 
+des données et la continuité des services en cas d’incident. 
+Le projet vise à renforcer la sécurité et la résilience des 
+systèmes
+Fonctionnalités clés : Vérification automatique de l’intégrité 
+des restaurations, génération de rapports de validation, 
+intégration et tests en environnement simulé
+Environnement : Debian, Bash, Python, rsync, Cron, 
+Selenium
+Durée :
+4/6 mois
+Specialités :
+Cybersécurité
+Predictive, prescriptive, and generative AI
+Postuler
+",Outil de simulation automatisée pour la restauration sécurisée des sites web en production,Medianet,4/6 mois,,annotation assistée par LLM (texte brut de la page)
+873f57bf1bef,web/medianet_book_2026/1762877658.pdf,31,"Réf : M38_2026
+Sujet :
+Développement d’une 
+plateforme d’automatisation de la 
+configuration des serveurs Linux
+Description du projet :
+Le stage consiste à développer une plateforme web 
+permettant d’automatiser la configuration, le déploiement et 
+le suivi de serveurs Linux.
+Cette solution vise à améliorer la fiabilité, la rapidité et la 
+reproductibilité des opérations tout en réduisant les erreurs 
+humaines, grâce à une interface web centralisée et des outils 
+tels que Ansible, Terraform, Docker, Spring Boot et Angular.
+Environnement : Debian, RedHat, Ubuntu, Oracle Linux, 
+Spring Boot, Angular, Ansible, Terraform, Docker, Git, 
+PostgreSQL/MySQL, Jenkins, Grafana/Prometheus...
+Durée :
+4/6 mois
+Specialités :
+Administration Système & Cloud Computing
+Développement Backend
+Predictive, prescriptive, and generative AI
+Postuler
+",Développement d'une plateforme d'automatisation de la configuration des serveurs Linux,Medianet,4/6 mois,,annotation assistée par LLM (texte brut de la page)
+c0f9f811108c,web/neoxam_book_2026/1762943696193.pdf,10,"Sujet 4 : Mise en place d'un module de traduction
+automatique 
+L’objectif du projet est de mettre en place un module de
+traduction automatique dédié à la solution de rapprochement de
+NeoXam (MATCHING). Ce module permettra de traduire les
+interfaces et les fonctionnalités existantes grâce à un agent
+intelligent.
+Fonctionnalités principales : 
+Technologies :
+Cliquez ici
+pour postuler !
+Ce sujet vous
+ intéresse ?
+Description du sujet :
+1
+Python
+IA : AWS Bedrock
+(Claude, Llama, etc.)
+Une documentation ADL
+et base interne
+SGBD, SQL
+Nombre de 
+stagiaires :
+ 
+10
+ Analyse et extraction du contenu à traduire
+ Traduction automatique via un agent intelligent
+ Intégration et mise à jour dynamique des traductions
+Licence
+",Mise en place d'un module de traduction automatique,NeoXam,,,annotation assistée par LLM (texte brut de la page)
+521c61dc4acc,web/oddo_bhf_book_2026/1762885777613.pdf,16,"SUJET 08
+OBAS 
+Private Assets 
+Operations Analyst
+ÉQUIPE
+1 
+stagiaire
+Bac +5
+6 
+mois
+ESG dans l’Asset–Liability 
+Management des fonds de Private 
+Assets : Framework conceptuel et 
+implications
+16
+Descriptif
+Développer un cadre conceptuel ESG–ALM montrant comment les engagements ESG 
+(SFDR, Taxonomie UE, indicateurs) impactent la gestion des flux financiers, la traçabilité 
+documentaire et les risques opérationnels des fonds Private Assets.
+Missions
+- Veille réglementaire sur les exigences ESG applicables aux fonds Private Assets.
+- Analyse de l’impact des critères ESG sur les décisions d’ALM.
+- Cartographie documentaire ESG gérés par le dépositaire et des risques associés.
+- Participation au traitement des opérations (appels de fonds, souscriptions, distributions).
+- Compréhension des flux opérationnels du point de vue du dépositaire (contrôle, validation, 
+traçabilité).
+- Contribution aux contrôles qualité, à la documentation des workflows et à l’optimisation 
+des processus.
+Prérequis
+Pack Office 365  (Word, Excel, PowerPoint, Outlook)
+",ESG dans l'Asset–Liability Management des fonds de Private Assets : Framework conceptuel et implications,ODDO BHF,6 mois,,annotation assistée par LLM (texte brut de la page)
+65341d5182e7,web/oddo_bhf_book_2026/1762885777613.pdf,14,"SUJET 06
+OBAS 
+Contrôle financier
+ÉQUIPE
+1 
+stagiaire
+Bac +5
+6 
+mois
+Mise en place d’un système de contrôle 
+financier automatisé : Étude de cas et 
+retour d’expérience
+14
+Descriptif
+Dans un groupe financier comme ODDO BHF, qui gère des volumes importants de données 
+sensibles et opère dans un environnement hautement réglementé, l’automatisation du 
+contrôle financier représente un levier essentiel de performance et de sécurité. 
+Ce sujet s’intéresse à la transformation des pratiques de contrôle financier à travers 
+l’automatisation des processus clés, il met en lumière les enjeux liés à l’automatisation des 
+fonctions financières : 
+- Fiabilisation des données
+- Gain de temps
+- Conformité renforcée et meilleure anticipation des risques. 
+L’étude s’intéresse aux outils déployés, aux étapes clés de mise en œuvre, ainsi qu’aux 
+impacts mesurables sur la performance globale.
+",Mise en place d'un système de contrôle financier automatisé : Étude de cas et retour d'expérience,ODDO BHF,6 mois,,annotation assistée par LLM (texte brut de la page)
+bbbc88402010,web/tte_pfe_2027/PFE Book - 2027 - Aquadeep.pdf,4,"02
+T O P I C 0 2
+Full Stack
+OXYGEN is the platform where hatcheries upload their
+images and find their counts. This topic is about how it
+evolves.
+M I S S I O N S
+Build new web features.
+Evolve the API.
+Structure the data and counting history.
+Ship to production, with tests and code review.
+Write and maintain technical documentation: API,
+architecture, guides.
+P R O F I L E
+Software or full stack
+engineering student
+T E C H S TA C K
+NestJS, Angular 20+,
+MongoDB, Mongoose
+D U R AT I O N
+6 to 9 months
+",Full Stack,AquaDeep,6 to 9 months,Sousse,annotation assistée par LLM (texte brut de la page)
+63819b562a8c,web/tte_pfe_2027/PFE Book - 2027 - B2H.pdf,14,"05
+M L O P S · P L A T E F O R M E · 1 É T U D I A N T · 4 À 6 M O I S
+Chaque conversation d'Ordy et de Tenjah a un coût, et le modèle le plus puissant n'est
+pas toujours nécessaire.
+Routeur appris : le modèle le moins cher capable de répondre (bandit contextuel)
+Cache sémantique avec contrôle de fraîcheur
+Évaluation automatique (LLM-juge calibré) et détection de dérive
+Passerelle haute disponibilité : repli, limitation de débit, coûts par client
+PLATEFORME
+LLMOPS
+D É F I S T E C H N I Q U E S
+Compromis coût / qualité / latence, évaluation sans vérité
+terrain.
+C R I T È R E S D E R É U S S I T E
+−40 % de coûts à qualité égale · latence p95 · disponibilité
+T E C H N O L O G I E S
+LLM Gateway
+Bandits
+Redis
+Prometheus
+Docker
+P R O F I L
+Ingénieur logiciel / MLOps — systèmes distribués, cloud.
+POSTULEZ
+b2h.tech/fr/careers/pfe-2027-plateforme-llmops
+W E E N G I N E E R T H E F U T U R E O F B U S I N E S S .
+B 2 H . T E C H
+LinkedIn
+b2h.tech
+M O I N S D E C O Û T S . M Ê M E Q U A L I T É .
+B 2 H . T E C H · 1 4 / 1 7
+",Plateforme LLMOps,B2H Global Solutions,4 à 6 mois,Tunis,annotation assistée par LLM (texte brut de la page)
+9dfa73c0f71a,web/tte_pfe_2027/PFE Book - 2027 - Capgemini.pdf,24,"Company Confidential
+Company Confidential
+Auto-réparation des 
+systèmes Linux embarqués 
+par IA agentique 
+Description
+Ce projet consiste à développer un cadre 
+intelligent d’auto-réparation pour les systèmes 
+Linux embarqués, capable de surveiller leur état, 
+de détecter les anomalies et d’en identifier les 
+causes en temps réel.
+Grâce à l’IA agentique, le système pourra prendre 
+des décisions et exécuter automatiquement des 
+actions correctives, telles que le redémarrage de 
+services ou la réparation de configurations.
+L’objectif est d’améliorer la disponibilité et la 
+fiabilité des systèmes, tout en réduisant les 
+interventions humaines et les coûts de 
+maintenance.
+© Capgemini 2025. All rights reserved.
+2 stagiaires
+Génie Logiciel,
+Systèmes Embarqués
+6 mois
+Profil: Ingénieur
+12
+Embedded Linux, C/C++, 
+Python, Agentic AI, Machine 
+Learning
+",Auto-réparation des systèmes Linux embarqués par IA agentique,Capgemini,6 mois,Ariana,annotation assistée par LLM (texte brut de la page)
+69e1fb04315f,web/tte_pfe_2027/PFE Book - 2027 - Capgemini.pdf,19,"Company Confidential
+Company Confidential
+Description
+Ce projet consiste à développer une plateforme 
+intelligente d’automatisation des tests 
+d’applications mobiles et de détection des 
+anomalies, basée sur l’IA agentique.
+La solution vise à réduire les tâches manuelles 
+répétitives et à accélérer les campagnes de 
+validation. Elle permettra d’améliorer l’analyse 
+des anomalies, la couverture des tests et la 
+traçabilité des résultats, afin de renforcer la 
+qualité des applications et de réduire le délai de 
+validation des nouvelles versions.
+© Capgemini 2025. All rights reserved.
+2 stagiaires
+Génie Logiciel
+6 mois
+IA agentique, LLM, API REST, 
+Flutter (Dart), SQL (Hive), Git, 
+GitHub, Docker, Java, Spring 
+Boot
+Profil: Ingénieur
+7
+Plateforme 
+d’automatisation des tests 
+mobiles basée sur l’IA 
+agentique
+",Plateforme d'automatisation des tests mobiles basée sur l'IA agentique,Capgemini,6 mois,Ariana,annotation assistée par LLM (texte brut de la page)
+56a8db25f608,web/tte_pfe_2027/PFE Book - 2027 - Capgemini.pdf,36,"Company Confidential
+Company Confidential
+Simulation et détection 
+d’anomalies sur les réseaux 
+CAN par IA 
+Description
+Ce projet consiste à développer un environnement 
+virtuel de simulation d’un réseau CAN automobile, 
+capable de générer du trafic normal et d’injecter 
+des anomalies ou des comportements 
+malveillants.
+Un agent IA analysera les événements du réseau 
+afin de détecter automatiquement les anomalies 
+et d’améliorer l’efficacité de leur identification.
+© Capgemini 2025. All rights reserved.
+2 stagiaires
+Systèmes Embarqués, Data & 
+IA
+6 mois
+CAN, Machine Learning, 
+Python, REST API, LLM, RAG
+Profil: Ingénieur
+24
+",Simulation et détection d'anomalies sur les réseaux CAN par IA,Capgemini,6 mois,Ariana,annotation assistée par LLM (texte brut de la page)
+6056055b8eab,web/tte_pfe_2027/PFE Book - 2027 - Contractzlab.pdf,5,"Jessica by Contractzlab - PFE Book 2026-2027
+Paris - Tunis
+PFE Track 02 - DevOps / MLOps Engineer
+Location: Tunis - Hybrid - Target: Cloud, DevOps, MLOps or software engineering profiles
+1-2 PFE POSITIONS
+Topic A - LLMOps & Model Lifecycle
+Industrialize model and prompt releases with
+versioning, evaluation gates, artifact tracking,
+rollback and reproducible deployment workflows.
+Topic B - AI Observability
+Implement monitoring for model quality, latency,
+token usage, failures and infrastructure health.
+Build dashboards, alerts and automated sanity
+checks.
+Topic C - Cloud & On-Prem AI
+Automate secure deployments of Jessica across
+cloud and on-premise environments using
+containers, orchestration, CI/CD and
+infrastructure automation.
+Core stack
+Docker
+Kubernetes
+CI/CD
+MLflow
+Azure / AWS
+Monitoring
+Linux / APIs
+",DevOps / MLOps Engineer,Contractzlab,,Tunis,annotation assistée par LLM (texte brut de la page)
+3e4e0c0ecc61,web/tte_pfe_2027/PFE Book - 2027 - Designet.pdf,10,"W E B
+20
+Plateforme de présélection RH assistée par IA
+MERN Stack
+Avancé
+P R O B L É M AT I Q U E
+Aider les recruteurs à organiser les candidatures et à proposer des évaluations structurées.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+MERN
+service IA/NLP optionnel
+JWT
+L I V R A B L E S AT T E N D U S
+W E B
+21
+ERP pour entreprise
+MERN Stack
+Avancé
+P R O B L É M AT I Q U E
+Centraliser les principaux processus opérationnels dans une application modulaire.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+MongoDB
+Express
+React
+Node.js
+L I V R A B L E S AT T E N D U S
+W E B
+22
+Plateforme RH — Gestion des ressources humaines
+MERN Stack
+Avancé
+P R O B L É M AT I Q U E
+Digitaliser les processus RH et donner aux employés un espace de libre-service.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+MERN
+JWT
+bibliothèques de graphiques
+L I V R A B L E S AT T E N D U S
+W E B
+23
+Coaching carrière IA et assistant CV
+MERN Stack
+Avancé
+P R O B L É M AT I Q U E
+Accompagner les candidats dans l’amélioration de leur CV et de leurs lettres de motivation.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+MERN
+API LLM
+stockage fichiers
+L I V R A B L E S AT T E N D U S
+Offres
+Candidatures
+Tests et quiz
+Scoring explicable
+Classement configurable
+Suivi recruteur
+Statistiques
+Contrôle humain des décisions
+Prototype, protocole d’évaluation,
+documentation et garde-fous de
+transparence.
+Utilisateurs et rôles
+Clients
+Produits
+Ventes
+Achats
+Tâches
+Rapports
+Tableaux de bord
+Journal d’activité
+Modules intégrés, modèle de données, tests
+et guide administrateur.
+Employés
+Congés
+Matériel
+Factures internes
+Enquêtes
+KPI
+Portail employé
+Back-office RH
+Exports
+Application RH, matrice d’accès, tests et
+documentation.
+Import CV
+Analyse de contenu
+Suggestions
+Génération assistée de lettre
+Historique de versions
+Recommandations de
+compétences
+Export
+Prototype avec validation humaine, tests et
+documentation de confidentialité.
+D E S I G N E T   ·  Catalogue des projets PFE 2026–2027
+10
+",Plateforme de présélection RH assistée par IA || ERP pour entreprise || Plateforme RH — Gestion des ressources humaines || Coaching carrière IA et assistant CV,Designet Formation,,Nabeul,annotation assistée par LLM (texte brut de la page)
+f03fa9514784,web/tte_pfe_2027/PFE Book - 2027 - Designet.pdf,16,"B I
+01
+Dashboard commercial et entrepôt de données
+Ventes / ETL
+Intermédiaire
+P R O B L É M AT I Q U E
+Transformer des données commerciales brutes en indicateurs utiles à la décision.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+Talend ou SSIS
+entrepôt SQL
+Power BI
+L I V R A B L E S AT T E N D U S
+B I
+02
+Analyse BI des effectifs, absences et performances
+Ressources humaines
+Intermédiaire
+P R O B L É M AT I Q U E
+Aider les équipes RH à analyser les tendances à partir de données agrégées et maîtrisées.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+SQL
+ETL
+Tableau
+préparation de données
+L I V R A B L E S AT T E N D U S
+B I
+03
+Analyse de l’attrition client et aide à la fidélisation
+Attrition client
+Avancé
+P R O B L É M AT I Q U E
+Identifier les profils et tendances associés au départ des clients afin d’aider à prioriser les actions.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+SQL
+ETL
+Power BI/Tableau
+Python optionnel
+L I V R A B L E S AT T E N D U S
+ETL
+Nettoyage
+Modèle dimensionnel
+Ventes par
+région/produit/période
+KPI
+Filtres
+Actualisation
+Contrôle qualité
+Pipeline ETL, modèle décisionnel,
+dashboard et dictionnaire des KPI.
+Modèle en étoile
+Indicateurs d’absentéisme et
+de rotation
+Tendances
+Segmentation
+Dashboards
+Règles de confidentialité
+Entrepôt, tableau de bord, documentation
+des KPI et note de confidentialité.
+Préparation de données
+Segmentation
+KPI de rétention
+Dashboard
+Modèle prédictif optionnel
+Interprétation et suivi des
+résultats
+Dashboard, dataset documenté, évaluation
+du modèle optionnel et recommandations.
+D O M A I N E 0 4 / 0 7
+§D3§
+Business Intelligence
+Transformer des données opérationnelles en indicateurs fiables pour soutenir
+la prise de décision.
+3 projets
+2 intermédiaires
+1 avancé
+D E S I G N E T   ·  Catalogue des projets PFE 2026–2027
+16
+","Dashboard commercial et entrepôt de données || Analyse BI des effectifs, absences et performances || Analyse de l'attrition client et aide à la fidélisation",Designet Formation,,Nabeul,annotation assistée par LLM (texte brut de la page)
+a0869aa74acc,web/tte_pfe_2027/PFE Book - 2027 - Designet.pdf,17,"O P S
+01
+Pipeline CI/CD automatisé
+CI/CD
+Avancé
+P R O B L É M AT I Q U E
+Automatiser la validation et la livraison d’une application pour réduire les erreurs de déploiement.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+GitHub Actions ou Jenkins
+Docker
+Kubernetes optionnel
+L I V R A B L E S AT T E N D U S
+O P S
+02
+Provisionnement cloud avec Terraform et Ansible
+Infrastructure as Code
+Avancé
+P R O B L É M AT I Q U E
+Rendre les environnements d’infrastructure reproductibles, traçables et plus faciles à maintenir.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+Terraform
+Ansible
+fournisseur cloud ou lab local
+L I V R A B L E S AT T E N D U S
+O P S
+03
+Supervision applicative avec Prometheus et Grafana
+Observabilité
+Intermédiaire
+P R O B L É M AT I Q U E
+Détecter plus rapidement les incidents grâce à des métriques, tableaux de bord et alertes.
+O B J E C T I F S & F O N C T I O N N A L I T É S
+T E C H N O LO G I E S I N D I CAT I V E S
+Prometheus
+Grafana
+exporters
+Docker
+L I V R A B L E S AT T E N D U S
+Linting
+Tests automatiques
+Build
+Images Docker
+Déploiement sur
+environnement de test
+Gestion des secrets
+Rollback documenté
+Pipeline reproductible, dépôt d’exemple,
+preuves d’exécution et documentation.
+Ressources déclaratives
+Inventaires
+Configuration
+Variables
+Gestion des secrets
+Environnements
+Scripts de destruction
+contrôlée
+Code IaC, diagrammes d’architecture,
+procédure de déploiement et estimation des
+coûts.
+Collecte de métriques
+Dashboards
+Seuils d’alerte
+Notifications Slack/email
+Disponibilité
+Charge
+Documentation de réponse
+incident
+Stack de monitoring, dashboards,
+scénarios d’alerte et guide d’exploitation.
+D O M A I N E 0 5 / 0 7
+§D4§
+DevOps
+Automatiser la livraison, l’infrastructure et la supervision pour rendre les
+systèmes plus reproductibles et observables.
+3 projets
+1 intermédiaire
+2 avancés
+D E S I G N E T   ·  Catalogue des projets PFE 2026–2027
+17
+",Pipeline CI/CD automatisé || Provisionnement cloud avec Terraform et Ansible || Supervision applicative avec Prometheus et Grafana,Designet Formation,,Nabeul,annotation assistée par LLM (texte brut de la page)
+fc648b76348b,web/tte_pfe_2027/PFE Book - 2027 - Hone VR.pdf,8,"Hone VR
+03 · SUJET 02 / 08
+02
+JEU VIDÉO
+Jeu coopératif sur PC
+Développer un jeu PC multijoueur en ligne (2 à 4 joueurs)
+dont les mécaniques obligent les joueurs à communiquer et
+à se coordonner pour progresser : personne ne gagne seul.
+OBJECTIFS
+PROFIL
+Génie logiciel, jeu vidéo,
+multimédia
+FORMAT
+Binôme
+DURÉE
+4 à 6 mois
+MISSIONS
+LIVRABLES
+Build PC multijoueur
+3 niveaux coopératifs
+GDD et rapport de playtests
+COMPÉTENCES DÉVELOPPÉES
+Game design
+Programmation réseau
+Level design
+Méthode agile
+TECHNOLOGIES
+Unity 6
+C#
+Netcode for GameObjects
+Unity Relay / Lobby
+Blender
+Concevoir des mécaniques où la coopération est indispensable
+Offrir une expérience en ligne fluide et stable
+Livrer un jeu fini, testé et équilibré
+Rédiger le game design document et concevoir les mécaniques
+coopératives
+Implémenter le multijoueur en réseau : lobby, synchronisation,
+reconnexion
+Concevoir des niveaux et des énigmes à résoudre à plusieurs
+Intégrer UI, audio, retours visuels et progression du joueur
+Mettre en place la sauvegarde et les statistiques de partie
+Organiser des sessions de playtest et itérer sur l’équilibrage
+Hone VR · PFE Book 2026–2027
+08
+",Jeu coopératif sur PC,Hone VR,4 à 6 mois,Sousse,annotation assistée par LLM (texte brut de la page)
+8d30577c267c,web/tte_pfe_2027/PFE Book - 2027 - Hone VR.pdf,11,"Hone VR
+03 · SUJET 05 / 08
+05
+MOBILE
+Application mobile
+compagnon élève et parent
+Développer une application mobile qui accompagne l’élève
+et informe ses parents : progression, résultats des
+évaluations, planning et échanges avec les enseignants, au
+même endroit.
+OBJECTIFS
+PROFIL
+Génie logiciel,
+développement mobile
+FORMAT
+Monôme ou binôme
+DURÉE
+4 à 6 mois
+MISSIONS
+LIVRABLES
+Application Android / iOS
+API connectée à la plateforme
+Maquettes et guide utilisateur
+COMPÉTENCES DÉVELOPPÉES
+Développement mobile
+UX / UI
+API et sécurité
+Internationalisation
+TECHNOLOGIES
+React Native (Expo)
+TypeScript
+Node.js
+MongoDB
+Firebase Cloud Messaging
+Prolonger l’apprentissage en dehors du labo
+Impliquer les parents dans le suivi
+Rester simple, rapide et multilingue
+Concevoir les parcours et les maquettes UX (élève / parent)
+Afficher progression, compétences et retours de l’IA
+Gérer planning, rappels et notifications push
+Mettre en place une messagerie élève–parent–enseignant
+Sécuriser l’accès et lier les comptes parents / élèves
+Gérer le français, l’arabe et l’anglais
+Hone VR · PFE Book 2026–2027
+11
+",Application mobile compagnon élève et parent,Hone VR,4 à 6 mois,Sousse,annotation assistée par LLM (texte brut de la page)
+44e7dbe140c4,web/tte_pfe_2027/PFE Book - 2027 - IID.pdf,11,"Technos :
+Description :
+Mise en place d’une application qui vise à optimiser la gestion des facturations
+des effectifs en fournissant des outils avancés pour la planification, l’analyse et
+la prédiction des facturations.
+INTERNATIONAL INFORMATION DEVELOPMENTS
+Projet N° 27-02
+Objectif :
+Sécuriser la planification annuelle
+Anticiper l’impact des départs et des absences
+Réduire le risque opérationnel
+Profil Recherché :
+Etudiant(e) en licence ou ingénierie en informatique ou domaine similaire 
+Compétences en analyse et conception 
+Créativité et adaptabilité
+Application de Pilotage et Prédiction de la capacité opérationnelle
+Durée de stage :
+4 - 6 mois
+",Application de Pilotage et Prédiction de la capacité opérationnelle,IID,4 - 6 mois,Tunis,annotation assistée par LLM (texte brut de la page)
+17d09c88fa12,web/tte_pfe_2027/PFE Book - 2027 - IID.pdf,10,"Technos :
+Objectif :
+Améliorer l’efficacité
+Gagner du temps
+Gérer les anomalies
+Améliorer le service
+INTERNATIONAL INFORMATION DEVELOPMENTS
+Projet N° 27-01
+Description :
+Développement d’une application permettant de gérer la
+présence des effectifs de IID.
+Profil Recherché :
+Etudiant(e) en licence ou ingénierie en informatique ou domaine similaire 
+Compétences en analyse et conception
+Bonne communication 
+Gestion de présence des effectifs
+Durée de stage :
+4 - 6 mois
+",Gestion de présence des effectifs,IID,4 - 6 mois,Tunis,annotation assistée par LLM (texte brut de la page)
+65c4f2ad2d03,web/tte_pfe_2027/PFE Book - 2027 - Inetum.pdf,12,"Nos Sujets PFE (3/4) :
+Sujet n°13 : Conception d’une solution basée sur l’IA pour la génération et 
+l’automatisation des tests sur Microsoft Dynamics 365.
+Sujet n°14 : Conception d’une approche DevSecOps pilotée par l’IA pour 
+renforcer la sécurité et la résilience des API et des plateformes.
+Sujet n°15 : Conception et réalisation d’une solution de fiabilité et de sécurité 
+pour la mise en production des API WSO2.
+Sujet n°16 : Conception et développement d’un assistant intelligent basé sur 
+l’IA pour accompagner et automatiser les processus de delivery.
+Sujet n°17 : Modernisation d’une plateforme DevOps vers une plateforme 
+d’ingénierie interne augmentée par l’IA : Transition vers une Plateforme 
+d’Agentic Developer (ADP).
+Sujet n°18 : Conception et développement d’agents d’intelligence artificielle 
+autonomes capables de raisonner, planifier et exécuter des tâches complexes 
+grâce à l’orchestration de modèles et d’outils IA.
+","Conception d'une solution basée sur l'IA pour la génération et l'automatisation des tests sur Microsoft Dynamics 365 || Conception d'une approche DevSecOps pilotée par l'IA pour renforcer la sécurité et la résilience des API et des plateformes || Conception et réalisation d'une solution de fiabilité et de sécurité pour la mise en production des API WSO2 || Conception et développement d'un assistant intelligent basé sur l'IA pour accompagner et automatiser les processus de delivery || Modernisation d'une plateforme DevOps vers une plateforme d'ingénierie interne augmentée par l'IA : Transition vers une Plateforme d'Agentic Developer (ADP) || Conception et développement d'agents d'intelligence artificielle autonomes capables de raisonner, planifier et exécuter des tâches complexes grâce à l'orchestration de modèles et d'outils IA",Inetum,,Tunis (Lac),annotation assistée par LLM (texte brut de la page)
+154643bf013b,web/tte_pfe_2027/PFE Book - 2027 - Inetum.pdf,6,"DE STAGIAIRES À COLLÈGUES !
+        Mon stage de PFE chez Inetum 
+m’a permis de travailler sur un 
+projet concret et motivant, au sein 
+d’une équipe qui m’a fait confiance 
+et soutenu à chaque étape. J’y ai 
+énormément 
+appris 
+dans 
+une 
+ambiance bienveillante, et c’est 
+une 
+expérience 
+que 
+je 
+recommande vivement aux futurs 
+stagiaires.
+        Mon stage chez Inetum a été une 
+expérience enrichissante, portée par 
+un environnement accueillant et 
+une équipe qui m’a encouragé à 
+prendre des initiatives, à exprimer 
+mes idées et à développer ma 
+créativité.
+       Mon expérience chez Inetum a 
+été très enrichissante, tant par le 
+projet sur lequel j’ai travaillé que 
+par l’accompagnement de l’équipe. 
+Des initiatives comme InternLab et 
+Inetumakers 
+m’ont 
+permis 
+de 
+développer mes compétences, de 
+partager avec d’autres stagiaires et 
+de gagner en confiance, aussi bien 
+sur 
+le 
+plan 
+personnel 
+que 
+professionnel.
+Yesmine HAMMAMI
+Consultante Fonctionnelle SAP.
+Mohamed Islem ABID
+HR Officer.
+Eya BOUDEN
+Consultante IA.
+",∅,Inetum,,Tunis (Lac),annotation assistée par LLM (texte brut de la page)
+1acac2e35e18,web/tte_pfe_2027/PFE Book - 2027 - Integration Objects.pdf,11,"05
+D e v e l o p m e n t d e p a r t m e n t - P r o j e c t 0 5 / 1 0
+AI Copilot for Natural-Language Industrial IoT Platform Configuration via MCP
+KEYWORDS
+MCP
+LLM
+Generative AI
+AI Agents
+IIoT
+SIOTH
+.NET/C#
+SIOTH® is an Industrial IT-OT-IoT platform of Integration Objects. Setting
+up a SIOTH project involves configuring connectors, data flows, historian,
+rules and workflows across several tools, which requires product
+knowledge and time. 
+This project aims to develop an MCP (Model Context Protocol) server
+exposing SIOTH configuration and runtime APIs as secure tools, and an AI
+assistant that lets engineers configure, query and troubleshoot SIOTH in
+natural language.
+Assistant Capabilities
+Create and configure connectors, tags and data flows
+Set up historian archiving, rules and workflows
+Query live values, connector status and logs
+Guide troubleshooting with diagnostics and documentation
+Bulk configuration from files (CSV, Excel, tag lists)
+Study MCP, LLM tool calling and SIOTH APIs
+Design MCP tools, resources and access rights
+Develop the SIOTH MCP server in .NET
+Build the assistant with preview and user approval
+Evaluate accuracy, security and response time
+SIOTH MCP server source code and tool catalog
+Configuration assistant with user interface
+Documentation: report, design and test reports
+Faster SIOTH project setup and commissioning
+Lower learning curve for new engineers
+Safe and auditable AI-driven configuration
+11
+Abstract
+Main Topic Items
+Deliverables
+Expected Results
+Integration Objects   |   PFE Book 2026–2027
+",AI Copilot for Natural-Language Industrial IoT Platform Configuration via MCP,Integration Objects,,Ariana,annotation assistée par LLM (texte brut de la page)
+7db7325791ac,web/tte_pfe_2027/PFE Book - 2027 - Integration Objects.pdf,22,"05
+Study and Design of a Telemetry and Surveillance System for a Gas Pipeline
+KEYWORDS
+SCADA
+RTU
+DNP3
+HMI
+Telemetry
+Design a remote telemetry and monitoring system for a
+gas pipeline, enabling the acquisition and transmission
+of operational data over long distances and centralized
+real-time supervision from a dispatching center.
+Integrate AI-based models to analyze telemetry data,
+detect anomalies, and support intelligent monitoring
+and operational decision-making.
+Research 
+long-range 
+telemetry 
+standards 
+and 
+industrial
+communication protocols (IEC104, OPC, Modbus, etc.).
+Analyze engineering design input packages.
+Architect the SCADA supervisory system, network topology, and
+technical telemetry backbone.
+Configure PLC communication protocols.
+Engineer control cabinets, wiring diagrams and process control
+logic.
+Develop SCADA/HMI synoptics.
+Perform system integration testing.
+Integrate an AI-based model into the SCADA system to analyze
+real-time telemetry data, detect anomalies, and identify abnormal
+operating patterns.
+22
+Abstract
+Deliverables
+Machine Learning Java scripting
+IEC104
+Python
+OPC 
+A u t o m a t i o n d e p a r t m e n t - P r o j e c t 0 5 / 0 6
+Integration Objects   |   PFE Book 2026–2027
+",Study and Design of a Telemetry and Surveillance System for a Gas Pipeline,Integration Objects,,Ariana,annotation assistée par LLM (texte brut de la page)
+de3176dc7ae3,web/tte_pfe_2027/PFE Book - 2027 - MarQenti.pdf,10,"CA MarQenti
+Technology Partner & AI Solutions
+P F E B O O K 2 0 2 6 – 2 0 2 7
+MQ-PFE-2026
+H O S P I T A L I T Y & S E R V I C E S D E L U X E
+PFE 07 — Concierge App : Solution de Conciergerie Privée
+Application web et mobile pour la gestion des demandes clients VIP, réservations d’exception et dispatch de services personnalisés.
+MODULES MÉTIERS DU PRODUIT
+LIVRABLES & KPI
+K P I
+CA MarQenti  ·  PFE Book 2026–2027  ·  Programme PFE
+10 / 12
+Espace Résident / Client VIP : Catalogue de services
+de prestige (tables VIP, transferts privés, room
+service, blanchisserie, bien-être, sur-mesure).
+Messagerie & Ticketing Temps Réel : Chat direct
+avec le concierge dédié, statut en temps réel de la
+demande (reçue, en cours, confirmée, terminée).
+Back-Office Concierges & Partenaires : Dispatch
+intelligent des requêtes vers les prestataires vérifiés,
+gestion des disponibilités et plannings.
+Paiement Sécurisé & Commissions : Devis
+instantané pour prestations spéciales, passerelle de
+paiement en ligne, gestion des commissions et
+pourboires.
+Application Mobile / PWA VIP avec interface
+luxueuse et soignée
+Back-office web de pilotage, ticketing et gestion
+partenaires
+Module de messagerie instantanée avec
+notifications push multi-supports
+Prise en charge d’une demande VIP en moins de 5
+minutes
+Taux de satisfaction client >98% et zéro demande
+perdue
+100% des facturations et commissions partenaires
+automatisées
+P O S T E & P R O F I L
+1 Ingénieur Logiciel (Mobile & Web / UI
+Haut de Gamme / Chat Temps Réel)
+1 POSTE INGÉNIEUR
+P R O B L É M AT I Q U E C L É
+« Comment offrir une
+expérience client
+d’exception personnalisée
+et instantanée tout en
+automatisant le dispatch
+et la facturation des
+prestataires VIP ? »
+VALEUR POUR MARQENTI
+Positionnement stratégique sur le marché en forte croissance de l’hospitalité haut de gamme et de la conciergerie privée en marque
+blanche.
+",Concierge App : Solution de Conciergerie Privée,MarQenti,,Sfax,annotation assistée par LLM (texte brut de la page)
+0a76e851f380,web/tte_pfe_2027/PFE Book - 2027 - MedCalc.pdf,9,"MEDCALC  •  PFE BOOK 2027–2028
+MEDCALC  •  HEALTHTECH
+P F E P R O J E C T 0 1  /  A I & H E A L T H C A R E
+Wound-AI
+P R O J E C T O V E R V I E W
+An AI decision-support tool that locates a wound in a photo, identifies its type and help 
+track healing .
+K E Y O B J E C T I V E S
+•
+Detect, segment, and classify wounds (YOLO, U-Net, ViT)
+•
+Add explainability (Grad-CAM) and wound surface measurement
+•
+Deploy a FastAPI service with a web or mobile demo
+R E Q U I R E D S K I L L S
+Python, PyTorch, OpenCV, Git  •  Bonus: FastAPI, Docker, Flutter / React
+PROJECT DETAILS
+F I E L D
+AI / Computer Vision
+D U R A T I O N
+4–6 months
+L O C A T I O N
+[On-site / Hybrid / Remote]
+I N T E R N S
+[1 or 2 interns]
+9
+",Wound-AI,MedCalc,4–6 months,Tunisie,annotation assistée par LLM (texte brut de la page)
+4513020d6314,web/tte_pfe_2027/PFE Book - 2027 - Mobelite.pdf,16,"# A I - S P E E C H - A C C E S S
+Sujet 5/9
+Assistant vocal inclusif et
+transcription
+Description
+L’application transforme la parole en texte horodaté, puis produit un
+compte rendu simplifié et une version audio. Elle cible les personnes
+ayant des besoins d’accessibilité ainsi que les équipes qui souhaitent
+rendre leurs échanges plus faciles à consulter. L’utilisateur peut
+corriger la transcription avant l’export ; la qualité est mesurée sur des
+enregistrements autorisés.
+Objectifs
+Technologies
+Python, Whisper, Vosk, TTS, React Native
+Durée
+6 mois
+Plate-forme
+Web / Mobile
+Profils
+2 stagiaires BAC+5
+Transcrire la parole et horodater les segments
+Permettre la correction et l’export des transcriptions
+Générer un résumé simplifié et une restitution audio
+Évaluer la qualité sur des enregistrements autorisés
+16 / 25 · PFEBook 2027 · Mobelite
+Glissez →
+",Assistant vocal inclusif et transcription,Mobelite,6 mois,Tunis,annotation assistée par LLM (texte brut de la page)
+e6c411382d2c,web/tte_pfe_2027/PFE Book - 2027 - Mobelite.pdf,15,"# A I - C Y B E R S E C U R I T Y
+Sujet 4/9
+Triage intelligent des alertes de
+cybersécurité
+Description
+Pour les équipes IT et SOC, la solution regroupe des alertes issues de
+jeux de données publics, repère les comportements inhabituels et
+aide à prioriser les incidents. Chaque alerte est enrichie par des
+renseignements sur les menaces et accompagnée d’une explication
+traçable. Le système ne bloque aucune action automatiquement.
+Objectifs
+Technologies
+Python, Scikit-learn, FastAPI, ELK, MITRE ATT&CK
+Durée
+6 mois
+Plate-forme
+Web
+Profils
+2 stagiaires BAC+5
+Centraliser et normaliser des alertes de sécurité
+Détecter les événements inhabituels et regrouper les doublons
+Prioriser les incidents et enrichir leur contexte
+Expliquer les scores et garder une validation humaine
+15 / 25 · PFEBook 2027 · Mobelite
+Glissez →
+",Triage intelligent des alertes de cybersécurité,Mobelite,6 mois,Tunis,annotation assistée par LLM (texte brut de la page)
+010f9a15e29b,web/tte_pfe_2027/PFE Book - 2027 - NaviTrends.pdf,20,"MARKETING & CONTENU
+NAVITRENDS / PFE BOOK / ÉDITION 2026–2027
+20
+MKT1
+Pipeline de génération de blog
+automatisé
+Sujet → rédaction → publication, sans couche SEO avancée
+Durée : 4 à 6 mois | Profil : Automatisation & IA
+IMPACT ATTENDU
+Un blog alimenté en continu, sans mobiliser l'équipe
+CONTEXTE
+Alimenter régulièrement un blog professionnel
+demande un temps que les équipes n'ont pas
+toujours. Le PFE permet de livrer un pipeline qui
+part d'un sujet, rédige un article cohérent avec la
+ligne éditoriale, et le publie.
+OBJECTIFS
+1. Orchestrer la recherche documentaire et la
+structuration du plan d'article.
+2. Générer une rédaction cohérente avec la ligne
+éditoriale de l'entreprise.
+3. Automatiser la mise en forme et la publication
+sur WordPress.
+LIVRABLES ATTENDUS
+Pipeline éditorial opérationnel.
+Charte de contrôle qualité du contenu généré.
+ENVIRONNEMENT TECHNIQUE
+n8n · LLM · WordPress REST API
+COMPÉTENCES DÉVELOPPÉES
+Automatisation n8n · LLM & prompts · API
+WordPress · Content ops
+POSTULER / MKT1
+contact@navitrends.com
+",Pipeline de génération de blog automatisé,NaviTrends,4 à 6 mois,Ariana,annotation assistée par LLM (texte brut de la page)

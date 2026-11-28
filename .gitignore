@@ -1,0 +1,29 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# énoncé du projet (document fourni, non publié)
+projet_nlp.pdf
+# secrets / environnement local
+.env
+.env.*
+.claude/
+*.log
+# données générées (base, exports dérivés des books, caches) : régénérées par `python -m pfe_matcher ingest`
+data/processed/
+data/notifications/
+# données personnelles / sous droits : ne pas publier
+data/raw/cvs/*
+!data/raw/cvs/exemples_fictifs/
+data/raw/pfebooks/
+data/raw/web/
+data/sources/state.json
+
+# front Angular
+front/node_modules/
+front/dist/
+front/.angular/
+data/notify_config.json
+data/models/
+data/processed/skill_cache.json
+

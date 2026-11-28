@@ -1,0 +1,275 @@
+<h1 class="page-title">Recommandations</h1>
+<p class="page-sub">Importez votre CV : les sujets sont classés par pertinence, avec les compétences communes et celles à acquérir.</p>
+
+<div class="layout">
+  <aside class="panel config">
+    <label
+      class="drop"
+      [class.dragging]="dragging()"
+      [class.has-file]="file()"
+      (dragover)="$event.preventDefault(); dragging.set(true)"
+      (dragleave)="dragging.set(false)"
+      (drop)="onDrop($event)"
+    >
+      <input type="file" accept=".pdf,.docx,.txt" (change)="onFileInput($event)" hidden />
+      <mat-icon>{{ file() ? 'description' : 'upload_file' }}</mat-icon>
+      @if (file(); as f) {
+        <strong>{{ f.name }}</strong>
+        <span class="muted">Cliquer ou déposer pour changer</span>
+      } @else {
+        <strong>Déposez votre CV ici</strong>
+        <span class="muted">ou cliquez · PDF, DOCX, TXT</span>
+      }
+    </label>
+
+    <div class="field-label">Méthode de matching</div>
+    <mat-button-toggle-group [(ngModel)]="method" (change)="run()" class="methods" aria-label="Méthode">
+      @for (m of methods; track m.value) {
+        <mat-button-toggle [value]="m.value" [matTooltip]="m.hint">{{ m.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+    <p class="method-now"><strong>{{ currentMethod().label }}</strong> — {{ currentMethod().how }}</p>
+
+    <details class="methods-help">
+      <summary>Comprendre les 4 méthodes</summary>
+      @for (m of methods; track m.value) {
+        <div class="method-item" [class.current]="m.value === method">
+          <div class="method-name">{{ m.label }}</div>
+          <div>{{ m.how }}</div>
+          <div class="muted">{{ m.best }}</div>
+        </div>
+      }
+    </details>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Campagne PFE</mat-label>
+      <mat-select [(ngModel)]="campaign" (selectionChange)="run()">
+        @for (c of campaigns(); track c) {
+          <mat-option [value]="c">{{ c }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="field-label">Nombre de sujets : <strong>{{ topK }}</strong></div>
+    <mat-slider min="5" max="50" step="5" discrete class="full">
+      <input matSliderThumb [(ngModel)]="topK" (valueChange)="run()" />
+    </mat-slider>
+
+    @if (result(); as r) {
+      <div class="cv-summary">
+        <div class="field-label">Profil extrait ({{ r.cv.skills.length }} compétences)</div>
+        <mat-chip-set aria-label="Compétences du CV">
+          @for (s of showAllSkills() ? r.cv.skills : r.cv.skills.slice(0, 12); track s) {
+            <mat-chip [class.chip-good]="r.cv.demonstrated.includes(s)"
+                      [matTooltip]="r.cv.demonstrated.includes(s) ? 'Mise en pratique dans un projet ou une expérience' : 'Listée dans le CV'">
+              {{ s }}
+            </mat-chip>
+          }
+        </mat-chip-set>
+        @if (r.cv.skills.length > 12) {
+          <button mat-button class="more" (click)="showAllSkills.set(!showAllSkills())">
+            {{ showAllSkills() ? 'Réduire' : 'Voir les ' + r.cv.skills.length + ' compétences' }}
+          </button>
+        }
+        <p class="legend"><span class="dot good"></span> mise en pratique (projets, expériences)</p>
+        @if (r.cv.extra?.length) {
+          <p class="legend"><strong>Hors taxonomie (NLP) :</strong> {{ r.cv.extra!.join(', ') }}</p>
+        }
+      </div>
+
+      @if (r.cv.structured; as st) {
+        <details class="cv-structured">
+          <summary>Parcours extrait du CV</summary>
+          @if (st.education.length) {
+            <div class="field-label">Formation</div>
+            <ul>
+              @for (e of st.education; track $index) {
+                <li><strong>{{ e.degree || '—' }}</strong><br /><span class="muted">{{ e.school }}@if (e.start) { · {{ e.start }}@if (e.end && e.end !== e.start) {–{{ e.end }}} }</span></li>
+              }
+            </ul>
+          }
+          @if (st.experience.length) {
+            <div class="field-label">Expériences</div>
+            <ul>
+              @for (e of st.experience; track $index) {
+                <li><strong>{{ e.role }}</strong>@if (e.company) { · {{ e.company }} }<br />
+                  <span class="muted">{{ e.start }}@if (e.duration) { · {{ e.duration }} }</span></li>
+              }
+            </ul>
+          }
+          @if (st.projects.length) {
+            <div class="field-label">Projets ({{ st.projects.length }})</div>
+            <ul>
+              @for (p of st.projects; track $index) { <li>{{ p.title }}</li> }
+            </ul>
+          }
+        </details>
+      }
+    }
+  </aside>
+
+  <section class="results">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+      @if (!result()) {
+        <p class="loading-msg">Analyse du CV et calcul des correspondances…</p>
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton panel">
+            <div class="sk sk-title"></div>
+            <div class="sk sk-line"></div>
+            <div class="sk-tags"><span class="sk sk-tag"></span><span class="sk sk-tag"></span><span class="sk sk-tag"></span></div>
+          </div>
+        }
+      }
+    }
+
+    @if (result(); as r) {
+      <div class="summary panel">
+        <div class="sum-item"><span class="sum-num">{{ r.results.length }}</span><span>sujets recommandés</span></div>
+        <div class="sum-item"><span class="sum-num">{{ stats().strong }}</span><span>très bonne correspondance</span></div>
+        <div class="sum-item"><span class="sum-num">{{ stats().noGap }}</span><span>sans compétence manquante</span></div>
+        <div class="sum-item"><span class="sum-num">{{ stats().companies }}</span><span>entreprises</span></div>
+        @if (stats().topGap; as g) {
+          <div class="sum-item gap" matTooltip="Compétence la plus souvent demandée parmi celles qui vous manquent">
+            <span class="sum-num small">{{ g }}</span><span>compétence à acquérir en priorité</span>
+          </div>
+        }
+      </div>
+
+      <div class="results-head">
+        <mat-chip-listbox [value]="quick()" (change)="quick.set($event.value || 'all')" aria-label="Filtre rapide">
+          <mat-chip-option value="all">Tous ({{ r.results.length }})</mat-chip-option>
+          <mat-chip-option value="nogap">Aucune compétence manquante ({{ stats().noGap }})</mat-chip-option>
+          <mat-chip-option value="new">Nouveaux ({{ stats().fresh }})</mat-chip-option>
+        </mat-chip-listbox>
+        <div class="head-actions">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput placeholder="Filtrer (titre, entreprise, compétence)" [ngModel]="filterText()" (ngModelChange)="filterText.set($event)" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+            <mat-select [value]="sortBy()" (selectionChange)="sortBy.set($event.value)" aria-label="Trier">
+              <mat-option value="score">Trier par score</mat-option>
+              <mat-option value="gap">Moins de lacunes</mat-option>
+              <mat-option value="company">Entreprise (A→Z)</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-stroked-button (click)="exportCsv()" matTooltip="Télécharger les résultats (Excel / CSV)">
+            <mat-icon>download</mat-icon> Exporter
+          </button>
+        </div>
+      </div>
+
+      <mat-accordion multi>
+        @for (rec of filtered(); track rec.subject.id) {
+          <mat-expansion-panel class="card" hideToggle>
+            <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto">
+              <div class="card-head">
+                <div class="rank">#{{ rec.rank }}</div>
+                <div class="card-main">
+                  <div class="title">
+                    @if (isNew(rec.subject.first_seen)) { <span class="new" matTooltip="Apparu depuis votre dernière visite">Nouveau</span> }
+                    {{ rec.subject.title }}
+                  </div>
+                  <div class="meta">
+                    <span class="company">{{ rec.subject.company }}</span>
+                    @if (rec.subject.domain) { <span>· {{ rec.subject.domain }}</span> }
+                    @if (rec.subject.location) { <span>· {{ rec.subject.location }}</span> }
+                    @if (rec.subject.duration) { <span>· {{ rec.subject.duration }}</span> }
+                  </div>
+                  <div class="skills-line">
+                    @for (s of rec.explanation.matched_skills.slice(0, 6); track s) {
+                      <span class="tag good">{{ s }}</span>
+                    }
+                    @for (s of rec.explanation.matched_extra ?? []; track s) {
+                      <span class="tag good extra" matTooltip="Technologie hors taxonomie, détectée par NLP">{{ s }}</span>
+                    }
+                    @for (s of rec.explanation.missing_skills.slice(0, 4); track s) {
+                      <span class="tag missing" matTooltip="À acquérir">+ {{ s }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="score" [class]="scoreClass(rec.score)" [matTooltip]="'Score ' + (rec.score | number: '1.3-3')">
+                  <span>{{ rec.score | percent: '1.0-0' }}</span>
+                  <div class="bar"><div [style.width.%]="(rec.score / maxScore()) * 100"></div></div>
+                </div>
+              </div>
+            </mat-expansion-panel-header>
+
+            <div class="details">
+              <p class="why"><mat-icon inline>lightbulb</mat-icon> {{ rec.explanation.summary }}</p>
+
+              @if (componentEntries(rec.components).length) {
+                <div class="components">
+                  @for (c of componentEntries(rec.components); track c.name) {
+                    <div class="comp">
+                      <span>{{ c.name }}</span>
+                      <div class="bar small"><div [style.width.%]="c.value * 100"></div></div>
+                      <span class="num">{{ c.value | number: '1.2-2' }}</span>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (rec.explanation.subject_extra?.length) {
+                <p class="muted small"><strong>Autres technologies détectées (NLP) :</strong> {{ rec.explanation.subject_extra!.join(', ') }}</p>
+              }
+              @if (relatedText(rec.explanation.related_skills); as rt) {
+                <p class="muted small"><strong>Compétences proches :</strong> {{ rt }}</p>
+              }
+
+              @if (rec.explanation.cv_evidence; as ev) {
+                <blockquote>
+                  <span class="muted small">Passage de votre CV le plus proche (similarité {{ ev.similarity | number: '1.2-2' }})</span>
+                  {{ ev.passage }}
+                </blockquote>
+              }
+
+              @if (rec.subject.description) {
+                <h4>Description</h4>
+                <p class="desc">{{ tidy(rec.subject.description) }}</p>
+              } @else {
+                <p class="muted">Pas de description (sujet extrait d'un book en image).</p>
+              }
+              @if (rec.subject.requirements) {
+                <h4>Exigences</h4>
+                <p class="desc">{{ tidy(rec.subject.requirements) }}</p>
+              }
+
+              <div class="actions">
+                @if (sourceLink(rec.subject); as link) {
+                  <a mat-stroked-button [href]="link" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> Source</a>
+                }
+                <span class="muted small">
+                  Source : {{ sourceLabel(rec.subject) }}@if (rec.subject.page) { · p.{{ rec.subject.page }} }
+                  · contact : {{ rec.subject.apply_contact || '—' }}
+                </span>
+              </div>
+            </div>
+          </mat-expansion-panel>
+        } @empty {
+          <div class="empty"><mat-icon>filter_alt_off</mat-icon>Aucun résultat pour ce filtre.</div>
+        }
+      </mat-accordion>
+    } @else if (!loading()) {
+      <div class="panel intro">
+        <h2>Trouvez les sujets de PFE faits pour vous</h2>
+        <p class="muted">Nous comparons votre CV à {{ totalSubjects() || 'plusieurs centaines de' }} sujets collectés auprès des entreprises tunisiennes.</p>
+        <ol class="steps">
+          <li>
+            <mat-icon>upload_file</mat-icon>
+            <div><strong>Déposez votre CV</strong><span>PDF, Word ou texte. Rien n'est conservé.</span></div>
+          </li>
+          <li>
+            <mat-icon>psychology</mat-icon>
+            <div><strong>Le profil est analysé</strong><span>Compétences, formation, expériences et projets.</span></div>
+          </li>
+          <li>
+            <mat-icon>format_list_numbered</mat-icon>
+            <div><strong>Les sujets sont classés</strong><span>Avec ce que vous avez déjà et ce qu'il vous reste à apprendre.</span></div>
+          </li>
+        </ol>
+      </div>
+    }
+  </section>
+</div>

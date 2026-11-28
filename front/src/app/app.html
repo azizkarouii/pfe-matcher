@@ -1,0 +1,80 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="side"
+    [mode]="isHandset() ? 'over' : 'side'"
+    [opened]="!isHandset()"
+    [fixedInViewport]="isHandset()"
+  >
+    <div class="brand">
+      <mat-icon class="brand-icon">school</mat-icon>
+      <div>
+        <div class="brand-name">PFE Matcher</div>
+        <div class="brand-sub">Sujets PFE · Tunisie</div>
+      </div>
+    </div>
+
+    <mat-nav-list>
+      @for (item of nav; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+          [matTooltip]="item.hint"
+          matTooltipPosition="right"
+          (click)="isHandset() && drawer.close()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+          @if (item.path === '/notifications' && notif.unread() > 0) {
+            <span matListItemMeta class="nav-badge" [attr.aria-label]="notif.unread() + ' nouveaux'">{{ notif.unread() }}</span>
+          }
+        </a>
+      }
+    </mat-nav-list>
+
+    @if (meta(); as m) {
+      <div class="side-stats">
+        <div class="stat"><span class="num">{{ m.total }}</span><span>sujets</span></div>
+        <div class="stat"><span class="num">{{ m.companies.length }}</span><span>entreprises</span></div>
+        @for (c of m.campaigns; track c) {
+          <div class="stat small"><span>Campagne {{ c }}</span><span class="num">{{ m.by_campaign[c] }}</span></div>
+        }
+      </div>
+    }
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="topbar">
+      @if (isHandset()) {
+        <button mat-icon-button aria-label="Ouvrir le menu" (click)="drawer.toggle()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      @if (current(); as c) {
+        <mat-icon class="topbar-icon">{{ c.icon }}</mat-icon>
+        <span class="topbar-title">{{ c.label }}</span>
+        <span class="topbar-hint">{{ c.hint }}</span>
+      }
+      <span class="spacer"></span>
+      @if (meta(); as m) {
+        <span class="topbar-chip" matTooltip="Sujets de la campagne en cours">
+          <mat-icon inline>event</mat-icon> {{ m.campaigns[0] }} · {{ m.by_campaign[m.campaigns[0]] }} sujets
+        </span>
+      }
+    </mat-toolbar>
+
+    @if (apiDown()) {
+      <div class="api-down" role="alert">
+        <mat-icon>cloud_off</mat-icon>
+        Le serveur de l'application ne répond pas. Réessayez dans quelques instants.
+      </div>
+    }
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,35 @@
+﻿terme,est_competence,annotator
+ADAS,1,annotation assistée par LLM
+APIs,0,annotation assistée par LLM
+Assembleur,1,annotation assistée par LLM
+Aéronautique,0,annotation assistée par LLM
+BI,1,annotation assistée par LLM
+CAN,1,annotation assistée par LLM
+Coding,0,annotation assistée par LLM
+DroneKit,1,annotation assistée par LLM
+FIFO,0,annotation assistée par LLM
+FitConnect App,0,annotation assistée par LLM
+GPS,1,annotation assistée par LLM
+Gherkin,1,annotation assistée par LLM
+I2C,1,annotation assistée par LLM
+Internship,0,annotation assistée par LLM
+JDK,1,annotation assistée par LLM
+Jupiter,1,annotation assistée par LLM
+Macro,1,annotation assistée par LLM
+Matplotlib,1,annotation assistée par LLM
+Microsoft Copilot,1,annotation assistée par LLM
+NS-3,1,annotation assistée par LLM
+NVIDIA Jetson,1,annotation assistée par LLM
+NoSQl,1,annotation assistée par LLM
+PLCs,1,annotation assistée par LLM
+POO,1,annotation assistée par LLM
+PTU,1,annotation assistée par LLM
+PubMedAPI,1,annotation assistée par LLM
+RDS,1,annotation assistée par LLM
+SPI,1,annotation assistée par LLM
+Scrapy,1,annotation assistée par LLM
+Technicien,0,annotation assistée par LLM
+UART,1,annotation assistée par LLM
+VirtuCoach,0,annotation assistée par LLM
+Xray,1,annotation assistée par LLM
+Zephyr,1,annotation assistée par LLM

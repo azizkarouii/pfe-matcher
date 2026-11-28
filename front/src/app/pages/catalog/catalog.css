@@ -1,0 +1,182 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.filters mat-form-field {
+  width: 190px;
+}
+
+.filters .grow {
+  flex: 1 1 260px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.split.with-detail {
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+}
+
+.table-wrap {
+  padding: 0;
+  overflow: hidden;
+}
+
+.count {
+  padding: 12px 16px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.scroll {
+  overflow: auto;
+  max-height: calc(100vh - 330px);
+}
+
+table {
+  width: 100%;
+}
+
+tr.mat-mdc-row {
+  cursor: pointer;
+}
+
+tr.mat-mdc-row:hover {
+  background: var(--bg);
+}
+
+tr.sel {
+  background: var(--accent-soft) !important;
+}
+
+.title-cell {
+  font-weight: 500;
+  min-width: 260px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef1f6;
+  white-space: nowrap;
+}
+
+.tag.more {
+  background: transparent;
+  color: var(--muted);
+}
+
+.src-icon {
+  color: var(--muted);
+}
+
+.empty {
+  text-align: center;
+  padding: 32px;
+  color: var(--muted);
+}
+
+.detail {
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+h4 {
+  margin: 6px 0 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.desc {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.small {
+  font-size: 12px;
+}
+
+@media (max-width: 1100px) {
+  .split.with-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .detail {
+    position: static;
+    max-height: none;
+  }
+}
+
+.filters.hidden {
+  display: none;
+}
+
+.filters-toggle {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .filters mat-form-field,
+  .filters .grow {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .title-cell {
+    min-width: 0;
+  }
+
+  .scroll {
+    max-height: none;
+  }
+}

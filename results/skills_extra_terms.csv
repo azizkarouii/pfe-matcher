@@ -1,0 +1,86 @@
+﻿methode,sujet,terme
+dict+emb,Copilote médical basé sur l'IA générative pour les,PubMedAPI
+dict+emb,Développement d'une application Autosar pour les f,CAN
+dict+emb,Développement d'une application Autosar pour les f,POO
+dict+emb,Optimisation intelligente du trafic aérien au sol ,Aéronautique
+dict+emb,Chaîne d'outils hybride intégrant l'IA pour le dév,Assembleur
+dict+emb,Plateforme pour optimiser la gestion et le suivi d,NoSQl
+dict+emb,Conception d'un système intelligent pour prédire l,Matplotlib
+dict+emb,Développement d'un système intelligent de reconnai,ADAS
+dict+emb,Développement d'un système intelligent de reconnai,GPS
+dict+emb,Système de gestion de batterie intelligent pour dr,DroneKit
+dict+emb,Feux de circulation intelligents,NVIDIA Jetson
+dict+emb,Développement d'une application IA pour l'analyse ,Scrapy
+dict+emb,Système d'optimisation basé sur l'IA pour l'alloca,Jupiter
+dict+emb,Système d'optimisation basé sur l'IA pour l'alloca,NS-3
+dict+emb,Assessment and development of AI applications in t,BI
+dict+emb,SMART Production Line Management,BI
+dict+emb,Smart macro for the project management and the pro,Macro
+dict+emb,Smart Server Room Supervision,JDK
+dict+emb,Smart Assembly Board for Mercedes-Benz project,Coding
+dict+emb,Andon system implementation Cutting and Crimping a,PLCs
+dict+emb,Full Stack Mobile Developer,APIs
+dict+emb,DevOps Intern,FitConnect App
+dict+emb,DevOps Intern,Internship
+dict+emb,DevOps Intern,RDS
+dict+emb,DevOps Intern,VirtuCoach
+dict+gliner,Copilote médical basé sur l'IA générative pour les,PubMedAPI
+dict+gliner,Développement d'une application Autosar pour les f,CAN
+dict+gliner,Bibliothèque de protocoles de communication pour s,I2C
+dict+gliner,Bibliothèque de protocoles de communication pour s,SPI
+dict+gliner,Bibliothèque de protocoles de communication pour s,UART
+dict+gliner,Chaîne d'outils hybride intégrant l'IA pour le dév,Assembleur
+dict+gliner,Plateforme pour optimiser la gestion et le suivi d,NoSQl
+dict+gliner,Génération de cas de test et des scripts d'automat,Gherkin
+dict+gliner,Génération de cas de test et des scripts d'automat,Xray
+dict+gliner,Génération de cas de test et des scripts d'automat,Zephyr
+dict+gliner,Conception d'un système intelligent pour prédire l,Matplotlib
+dict+gliner,Développement d'un système intelligent de reconnai,ADAS
+dict+gliner,Développement d'un système intelligent de reconnai,GPS
+dict+gliner,Feux de circulation intelligents,NVIDIA Jetson
+dict+gliner,Feux de circulation intelligents,Technicien
+dict+gliner,Automatisation et verification des cas de test de ,PTU
+dict+gliner,Développement d'une application IA pour l'analyse ,Scrapy
+dict+gliner,Système d'optimisation basé sur l'IA pour l'alloca,Jupiter
+dict+gliner,Système d'optimisation basé sur l'IA pour l'alloca,NS-3
+dict+gliner,Assessment and development of AI applications in t,Microsoft Copilot
+dict+gliner,Design of a Smart Terminal Warehouse with FIFOand ,FIFO
+dict+gliner,Smart Server Room Supervision,JDK
+dict+gliner,Smart Assembly Board for Mercedes-Benz project,Coding
+dict+gliner,Andon system implementation Cutting and Crimping a,PLCs
+dict+gliner,DevOps Intern,RDS
+dict+gliner+emb,Copilote médical basé sur l'IA générative pour les,PubMedAPI
+dict+gliner+emb,Développement d'une application Autosar pour les f,CAN
+dict+gliner+emb,Développement d'une application Autosar pour les f,POO
+dict+gliner+emb,Optimisation intelligente du trafic aérien au sol ,Aéronautique
+dict+gliner+emb,Bibliothèque de protocoles de communication pour s,I2C
+dict+gliner+emb,Bibliothèque de protocoles de communication pour s,SPI
+dict+gliner+emb,Bibliothèque de protocoles de communication pour s,UART
+dict+gliner+emb,Chaîne d'outils hybride intégrant l'IA pour le dév,Assembleur
+dict+gliner+emb,Plateforme pour optimiser la gestion et le suivi d,NoSQl
+dict+gliner+emb,Génération de cas de test et des scripts d'automat,Gherkin
+dict+gliner+emb,Génération de cas de test et des scripts d'automat,Xray
+dict+gliner+emb,Génération de cas de test et des scripts d'automat,Zephyr
+dict+gliner+emb,Conception d'un système intelligent pour prédire l,Matplotlib
+dict+gliner+emb,Développement d'un système intelligent de reconnai,ADAS
+dict+gliner+emb,Développement d'un système intelligent de reconnai,GPS
+dict+gliner+emb,Système de gestion de batterie intelligent pour dr,DroneKit
+dict+gliner+emb,Feux de circulation intelligents,NVIDIA Jetson
+dict+gliner+emb,Feux de circulation intelligents,Technicien
+dict+gliner+emb,Automatisation et verification des cas de test de ,PTU
+dict+gliner+emb,Développement d'une application IA pour l'analyse ,Scrapy
+dict+gliner+emb,Système d'optimisation basé sur l'IA pour l'alloca,Jupiter
+dict+gliner+emb,Système d'optimisation basé sur l'IA pour l'alloca,NS-3
+dict+gliner+emb,Assessment and development of AI applications in t,BI
+dict+gliner+emb,Assessment and development of AI applications in t,Microsoft Copilot
+dict+gliner+emb,Design of a Smart Terminal Warehouse with FIFOand ,FIFO
+dict+gliner+emb,SMART Production Line Management,BI
+dict+gliner+emb,Smart macro for the project management and the pro,Macro
+dict+gliner+emb,Smart Server Room Supervision,JDK
+dict+gliner+emb,Smart Assembly Board for Mercedes-Benz project,Coding
+dict+gliner+emb,Andon system implementation Cutting and Crimping a,PLCs
+dict+gliner+emb,Full Stack Mobile Developer,APIs
+dict+gliner+emb,DevOps Intern,FitConnect App
+dict+gliner+emb,DevOps Intern,Internship
+dict+gliner+emb,DevOps Intern,RDS
+dict+gliner+emb,DevOps Intern,VirtuCoach

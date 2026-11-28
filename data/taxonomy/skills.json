@@ -1,0 +1,1854 @@
+{
+ "_doc": "Taxonomie de compétences. Chaque entrée : nom canonique, catégorie, alias. Les alias sont comparés sans accents ni casse ; un alias préfixé par '=' est sensible à la casse (ex. '=R', '=AI'). 'implies' ajoute des compétences parentes (ex. PyTorch -> Deep Learning).",
+ "skills": [
+  {
+   "name": "Python",
+   "category": "Langages",
+   "aliases": [
+    "python",
+    "python3"
+   ]
+  },
+  {
+   "name": "Java",
+   "category": "Langages",
+   "aliases": [
+    "java",
+    "j2ee",
+    "jee"
+   ]
+  },
+  {
+   "name": "JavaScript",
+   "category": "Langages",
+   "aliases": [
+    "javascript",
+    "=JS",
+    "ecmascript",
+    "es6"
+   ]
+  },
+  {
+   "name": "TypeScript",
+   "category": "Langages",
+   "aliases": [
+    "typescript",
+    "=TS"
+   ]
+  },
+  {
+   "name": "C",
+   "category": "Langages",
+   "aliases": [
+    "langage c",
+    "language c",
+    "c/c++",
+    "embedded c",
+    "c embarque",
+    "programmation c"
+   ]
+  },
+  {
+   "name": "C++",
+   "category": "Langages",
+   "aliases": [
+    "c++",
+    "cpp",
+    "c/c++"
+   ]
+  },
+  {
+   "name": "C#",
+   "category": "Langages",
+   "aliases": [
+    "c#",
+    "csharp",
+    "c sharp"
+   ]
+  },
+  {
+   "name": ".NET",
+   "category": "Backend",
+   "aliases": [
+    ".net",
+    "dotnet",
+    ".net core",
+    "asp.net",
+    ". net",
+    "blazor"
+   ]
+  },
+  {
+   "name": "PHP",
+   "category": "Langages",
+   "aliases": [
+    "php"
+   ]
+  },
+  {
+   "name": "R",
+   "category": "Langages",
+   "aliases": [
+    "=R",
+    "langage r",
+    "rstudio"
+   ]
+  },
+  {
+   "name": "Go",
+   "category": "Langages",
+   "aliases": [
+    "golang",
+    "=Go"
+   ]
+  },
+  {
+   "name": "Rust",
+   "category": "Langages",
+   "aliases": [
+    "rust"
+   ]
+  },
+  {
+   "name": "Kotlin",
+   "category": "Mobile",
+   "aliases": [
+    "kotlin"
+   ]
+  },
+  {
+   "name": "Swift",
+   "category": "Mobile",
+   "aliases": [
+    "swift",
+    "swiftui"
+   ]
+  },
+  {
+   "name": "Dart",
+   "category": "Langages",
+   "aliases": [
+    "dart"
+   ]
+  },
+  {
+   "name": "Scala",
+   "category": "Langages",
+   "aliases": [
+    "scala"
+   ]
+  },
+  {
+   "name": "MATLAB",
+   "category": "Langages",
+   "aliases": [
+    "matlab",
+    "simulink"
+   ]
+  },
+  {
+   "name": "VBA",
+   "category": "Langages",
+   "aliases": [
+    "vba",
+    "macros excel",
+    "excel macros"
+   ]
+  },
+  {
+   "name": "Bash/Shell",
+   "category": "DevOps",
+   "aliases": [
+    "bash",
+    "shell",
+    "scripting shell",
+    "powershell"
+   ]
+  },
+  {
+   "name": "SQL",
+   "category": "Bases de données",
+   "aliases": [
+    "sql",
+    "pl/sql",
+    "t-sql",
+    "requetes sql"
+   ]
+  },
+  {
+   "name": "HTML/CSS",
+   "category": "Frontend",
+   "aliases": [
+    "html",
+    "css",
+    "html5",
+    "css3",
+    "scss",
+    "sass"
+   ]
+  },
+  {
+   "name": "React",
+   "category": "Frontend",
+   "aliases": [
+    "react",
+    "reactjs",
+    "react.js",
+    "angular/react"
+   ],
+   "implies": [
+    "JavaScript"
+   ]
+  },
+  {
+   "name": "Next.js",
+   "category": "Frontend",
+   "aliases": [
+    "next.js",
+    "nextjs"
+   ],
+   "implies": [
+    "React"
+   ]
+  },
+  {
+   "name": "Angular",
+   "category": "Frontend",
+   "aliases": [
+    "angular",
+    "angularjs",
+    "angular/react"
+   ],
+   "implies": [
+    "TypeScript"
+   ]
+  },
+  {
+   "name": "Vue.js",
+   "category": "Frontend",
+   "aliases": [
+    "vue.js",
+    "vuejs",
+    "=Vue",
+    "nuxt"
+   ]
+  },
+  {
+   "name": "Tailwind CSS",
+   "category": "Frontend",
+   "aliases": [
+    "tailwind",
+    "tailwindcss"
+   ]
+  },
+  {
+   "name": "Front-end",
+   "category": "Frontend",
+   "aliases": [
+    "front-end",
+    "frontend",
+    "front end"
+   ]
+  },
+  {
+   "name": "Node.js",
+   "category": "Backend",
+   "aliases": [
+    "node.js",
+    "nodejs",
+    "node js",
+    "express.js",
+    "expressjs"
+   ]
+  },
+  {
+   "name": "NestJS",
+   "category": "Backend",
+   "aliases": [
+    "nestjs",
+    "nest.js"
+   ]
+  },
+  {
+   "name": "Django",
+   "category": "Backend",
+   "aliases": [
+    "django"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "Flask",
+   "category": "Backend",
+   "aliases": [
+    "flask"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "FastAPI",
+   "category": "Backend",
+   "aliases": [
+    "fastapi"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "Spring Boot",
+   "category": "Backend",
+   "aliases": [
+    "spring boot",
+    "springboot",
+    "spring"
+   ],
+   "implies": [
+    "Java"
+   ]
+  },
+  {
+   "name": "Laravel",
+   "category": "Backend",
+   "aliases": [
+    "laravel",
+    "symfony"
+   ],
+   "implies": [
+    "PHP"
+   ]
+  },
+  {
+   "name": "API REST",
+   "category": "Backend",
+   "aliases": [
+    "rest api",
+    "api rest",
+    "apis rest",
+    "restful",
+    "rest apis",
+    "api restful",
+    "=REST"
+   ]
+  },
+  {
+   "name": "GraphQL",
+   "category": "Backend",
+   "aliases": [
+    "graphql"
+   ]
+  },
+  {
+   "name": "Microservices",
+   "category": "Backend",
+   "aliases": [
+    "microservices",
+    "micro-services",
+    "microservice",
+    "grpc",
+    "api gateway"
+   ]
+  },
+  {
+   "name": "Web",
+   "category": "Frontend",
+   "aliases": [
+    "developpement web",
+    "web development",
+    "application web",
+    "web application",
+    "plateforme web",
+    "full stack web",
+    "=Web"
+   ]
+  },
+  {
+   "name": "Full Stack",
+   "category": "Backend",
+   "aliases": [
+    "full stack",
+    "fullstack",
+    "full-stack"
+   ]
+  },
+  {
+   "name": "React Native",
+   "category": "Mobile",
+   "aliases": [
+    "react native",
+    "expo"
+   ]
+  },
+  {
+   "name": "Flutter",
+   "category": "Mobile",
+   "aliases": [
+    "flutter"
+   ],
+   "implies": [
+    "Dart"
+   ]
+  },
+  {
+   "name": "Android",
+   "category": "Mobile",
+   "aliases": [
+    "android",
+    "android/ios"
+   ]
+  },
+  {
+   "name": "iOS",
+   "category": "Mobile",
+   "aliases": [
+    "=iOS",
+    "ios",
+    "android/io"
+   ]
+  },
+  {
+   "name": "Développement mobile",
+   "category": "Mobile",
+   "aliases": [
+    "mobile app",
+    "application mobile",
+    "mobile development",
+    "developpement mobile",
+    "mobile frameworks",
+    "mobile developer"
+   ]
+  },
+  {
+   "name": "Firebase",
+   "category": "Bases de données",
+   "aliases": [
+    "firebase",
+    "firestore"
+   ]
+  },
+  {
+   "name": "PostgreSQL",
+   "category": "Bases de données",
+   "aliases": [
+    "postgresql",
+    "postgres"
+   ]
+  },
+  {
+   "name": "MySQL",
+   "category": "Bases de données",
+   "aliases": [
+    "mysql",
+    "mariadb"
+   ]
+  },
+  {
+   "name": "MongoDB",
+   "category": "Bases de données",
+   "aliases": [
+    "mongodb",
+    "mongo"
+   ]
+  },
+  {
+   "name": "Oracle DB",
+   "category": "Bases de données",
+   "aliases": [
+    "oracle database",
+    "oracle db",
+    "=Oracle"
+   ]
+  },
+  {
+   "name": "SQL Server",
+   "category": "Bases de données",
+   "aliases": [
+    "sql server",
+    "mssql"
+   ]
+  },
+  {
+   "name": "Redis",
+   "category": "Bases de données",
+   "aliases": [
+    "redis"
+   ]
+  },
+  {
+   "name": "Elasticsearch",
+   "category": "Bases de données",
+   "aliases": [
+    "elasticsearch",
+    "elastic search",
+    "elk",
+    "kibana"
+   ]
+  },
+  {
+   "name": "Neo4j",
+   "category": "Bases de données",
+   "aliases": [
+    "neo4j",
+    "graph database",
+    "base de donnees graphe"
+   ]
+  },
+  {
+   "name": "Bases vectorielles",
+   "category": "IA générative",
+   "aliases": [
+    "vector database",
+    "vector databases",
+    "base vectorielle",
+    "bases vectorielles",
+    "faiss",
+    "chroma",
+    "chromadb",
+    "pinecone",
+    "qdrant",
+    "milvus",
+    "weaviate",
+    "pgvector"
+   ]
+  },
+  {
+   "name": "Machine Learning",
+   "category": "Data & IA",
+   "aliases": [
+    "machine learning",
+    "apprentissage automatique",
+    "=ML",
+    "machine-learning",
+    "modeles predictifs",
+    "predictive models",
+    "analyse predictive",
+    "predictive analytics",
+    "xgboost",
+    "lightgbm",
+    "random forest",
+    "foret aleatoire",
+    "forets aleatoires",
+    "=SVM",
+    "=KNN",
+    "gradient boosting"
+   ]
+  },
+  {
+   "name": "Deep Learning",
+   "category": "Data & IA",
+   "aliases": [
+    "deep learning",
+    "apprentissage profond",
+    "reseaux de neurones",
+    "neural networks",
+    "neural network",
+    "cnn",
+    "rnn",
+    "lstm",
+    "transfer learning",
+    "transfert d'apprentissage",
+    "efficientnet",
+    "resnet"
+   ],
+   "implies": [
+    "Machine Learning"
+   ]
+  },
+  {
+   "name": "Intelligence artificielle",
+   "category": "Data & IA",
+   "aliases": [
+    "intelligence artificielle",
+    "artificial intelligence",
+    "=AI",
+    "=IA",
+    "ai-powered",
+    "ai-based",
+    "agents ia",
+    "ai agents",
+    "ai models",
+    "modeles ia"
+   ]
+  },
+  {
+   "name": "Data Science",
+   "category": "Data & IA",
+   "aliases": [
+    "data science",
+    "data scientist",
+    "data scientists",
+    "science des donnees"
+   ]
+  },
+  {
+   "name": "Analyse de données",
+   "category": "Data & IA",
+   "aliases": [
+    "data analysis",
+    "analyse de donnees",
+    "analyse des donnees",
+    "data analytics",
+    "analyse statistique",
+    "statistical analysis",
+    "statistiques",
+    "statistics"
+   ]
+  },
+  {
+   "name": "scikit-learn",
+   "category": "Data & IA",
+   "aliases": [
+    "scikit-learn",
+    "sklearn",
+    "scikit learn"
+   ],
+   "implies": [
+    "Machine Learning",
+    "Python"
+   ]
+  },
+  {
+   "name": "TensorFlow",
+   "category": "Data & IA",
+   "aliases": [
+    "tensorflow",
+    "keras",
+    "tflite",
+    "tensorflow lite"
+   ],
+   "implies": [
+    "Deep Learning"
+   ]
+  },
+  {
+   "name": "PyTorch",
+   "category": "Data & IA",
+   "aliases": [
+    "pytorch",
+    "torch"
+   ],
+   "implies": [
+    "Deep Learning"
+   ]
+  },
+  {
+   "name": "Pandas",
+   "category": "Data & IA",
+   "aliases": [
+    "pandas",
+    "numpy"
+   ],
+   "implies": [
+    "Python"
+   ]
+  },
+  {
+   "name": "Computer Vision",
+   "category": "Data & IA",
+   "aliases": [
+    "computer vision",
+    "vision par ordinateur",
+    "opencv",
+    "reconnaissance faciale",
+    "face recognition",
+    "facenet",
+    "deepface",
+    "yolo",
+    "object detection",
+    "detection d'objets",
+    "image processing",
+    "traitement d'images",
+    "traitement d'image",
+    "segmentation d'images",
+    "radiographies",
+    "defect detection",
+    "detection de defauts",
+    "machine vision",
+    "vision system",
+    "inspection visuelle",
+    "visual inspection",
+    "vision industrielle"
+   ]
+  },
+  {
+   "name": "NLP",
+   "category": "Data & IA",
+   "aliases": [
+    "nlp",
+    "traitement du langage naturel",
+    "natural language processing",
+    "text mining",
+    "traitement automatique du langage",
+    "analyse de texte",
+    "semantic search",
+    "recherche semantique",
+    "embeddings",
+    "word embeddings"
+   ]
+  },
+  {
+   "name": "IA générative",
+   "category": "IA générative",
+   "aliases": [
+    "genai",
+    "gen ai",
+    "generative ai",
+    "ia generative",
+    "intelligence artificielle generative",
+    "llm",
+    "llms",
+    "large language model",
+    "gpt",
+    "gpt-4",
+    "openai",
+    "openai api",
+    "azure openai",
+    "chatgpt",
+    "gemini",
+    "mistral",
+    "llama"
+   ],
+   "implies": [
+    "Intelligence artificielle"
+   ]
+  },
+  {
+   "name": "LangChain",
+   "category": "IA générative",
+   "aliases": [
+    "langchain",
+    "langgraph",
+    "llamaindex",
+    "llama index"
+   ],
+   "implies": [
+    "IA générative"
+   ]
+  },
+  {
+   "name": "RAG",
+   "category": "IA générative",
+   "aliases": [
+    "=RAG",
+    "retrieval augmented generation",
+    "retrieval-augmented generation",
+    "graph rag",
+    "graphrag"
+   ],
+   "implies": [
+    "IA générative"
+   ]
+  },
+  {
+   "name": "Prompt Engineering",
+   "category": "IA générative",
+   "aliases": [
+    "prompt engineering",
+    "prompting"
+   ],
+   "implies": [
+    "IA générative"
+   ]
+  },
+  {
+   "name": "Fine-tuning",
+   "category": "IA générative",
+   "aliases": [
+    "fine-tuning",
+    "fine tuning",
+    "fine-tune",
+    "fine tune",
+    "lora",
+    "qlora"
+   ]
+  },
+  {
+   "name": "Hugging Face",
+   "category": "IA générative",
+   "aliases": [
+    "hugging face",
+    "huggingface",
+    "transformers",
+    "bert",
+    "sentence transformers"
+   ]
+  },
+  {
+   "name": "Chatbot",
+   "category": "IA générative",
+   "aliases": [
+    "chatbot",
+    "chatbots",
+    "agent conversationnel",
+    "assistant virtuel",
+    "assistant conversationnel",
+    "conversational agent"
+   ]
+  },
+  {
+   "name": "Agents IA",
+   "category": "IA générative",
+   "aliases": [
+    "agentic",
+    "multi-agent",
+    "multi-agents",
+    "agents ia",
+    "ai agents",
+    "ia agentique",
+    "autonomous agents",
+    "agents intelligents"
+   ],
+   "implies": [
+    "IA générative"
+   ]
+  },
+  {
+   "name": "Speech/Audio",
+   "category": "Data & IA",
+   "aliases": [
+    "speech recognition",
+    "reconnaissance vocale",
+    "speech-to-text",
+    "text-to-speech",
+    "whisper",
+    "asr"
+   ]
+  },
+  {
+   "name": "Séries temporelles",
+   "category": "Data & IA",
+   "aliases": [
+    "time series",
+    "series temporelles",
+    "forecasting",
+    "prevision",
+    "demand forecasting"
+   ],
+   "implies": [
+    "Machine Learning"
+   ]
+  },
+  {
+   "name": "Systèmes de recommandation",
+   "category": "Data & IA",
+   "aliases": [
+    "systeme de recommandation",
+    "systemes de recommandation",
+    "moteur de recommandation",
+    "recommendation system",
+    "recommendation engine",
+    "recommender system",
+    "filtrage collaboratif",
+    "collaborative filtering"
+   ]
+  },
+  {
+   "name": "MLOps",
+   "category": "Data & IA",
+   "aliases": [
+    "mlops",
+    "mlflow",
+    "kubeflow",
+    "model deployment",
+    "deploiement de modeles"
+   ]
+  },
+  {
+   "name": "Big Data",
+   "category": "Data & IA",
+   "aliases": [
+    "big data",
+    "spark",
+    "pyspark",
+    "hadoop",
+    "kafka",
+    "databricks"
+   ]
+  },
+  {
+   "name": "Data Engineering",
+   "category": "Data & IA",
+   "aliases": [
+    "data engineering",
+    "etl",
+    "data pipeline",
+    "data pipelines",
+    "pipeline de donnees",
+    "airflow",
+    "data lake",
+    "azure data lake",
+    "data warehouse",
+    "entrepot de donnees",
+    "talend",
+    "ssis"
+   ]
+  },
+  {
+   "name": "OCR",
+   "category": "Data & IA",
+   "aliases": [
+    "=OCR",
+    "reconnaissance optique de caracteres",
+    "tesseract"
+   ]
+  },
+  {
+   "name": "Streamlit",
+   "category": "Data & IA",
+   "aliases": [
+    "streamlit",
+    "gradio",
+    "dash"
+   ]
+  },
+  {
+   "name": "Power BI",
+   "category": "BI & Reporting",
+   "aliases": [
+    "power bi",
+    "powerbi",
+    "power-bi",
+    "dax"
+   ]
+  },
+  {
+   "name": "Tableau",
+   "category": "BI & Reporting",
+   "aliases": [
+    "=Tableau",
+    "tableau software"
+   ]
+  },
+  {
+   "name": "Dashboarding",
+   "category": "BI & Reporting",
+   "aliases": [
+    "dashboard",
+    "dashboards",
+    "tableaux de bord",
+    "tableau de bord",
+    "reporting",
+    "kpi",
+    "kpis",
+    "data visualization",
+    "visualisation de donnees",
+    "data visualisation"
+   ]
+  },
+  {
+   "name": "Excel",
+   "category": "Bureautique",
+   "aliases": [
+    "excel",
+    "microsoft excel",
+    "openpyxl"
+   ]
+  },
+  {
+   "name": "MS Office",
+   "category": "Bureautique",
+   "aliases": [
+    "ms office",
+    "microsoft office",
+    "office 365",
+    "ms-office",
+    "powerpoint"
+   ]
+  },
+  {
+   "name": "Power Platform",
+   "category": "Low-code",
+   "aliases": [
+    "power apps",
+    "powerapps",
+    "power app",
+    "power automate",
+    "power platform",
+    "dataverse",
+    "sharepoint",
+    "low-code",
+    "low code"
+   ]
+  },
+  {
+   "name": "SAP",
+   "category": "ERP",
+   "aliases": [
+    "=SAP",
+    "sap erp",
+    "s/4hana",
+    "sap mm",
+    "sap pp"
+   ]
+  },
+  {
+   "name": "ERP",
+   "category": "ERP",
+   "aliases": [
+    "erp",
+    "odoo",
+    "dynamics 365"
+   ]
+  },
+  {
+   "name": "Docker",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "docker",
+    "conteneurisation",
+    "containerization",
+    "containers",
+    "conteneurs",
+    "docker/kubernetes"
+   ]
+  },
+  {
+   "name": "Kubernetes",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "kubernetes",
+    "k8s",
+    "openshift",
+    "helm"
+   ]
+  },
+  {
+   "name": "CI/CD",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "ci/cd",
+    "ci-cd",
+    "cicd",
+    "integration continue",
+    "continuous integration",
+    "jenkins",
+    "gitlab ci",
+    "github actions",
+    "codepipeline",
+    "azure pipelines"
+   ]
+  },
+  {
+   "name": "DevOps",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "devops",
+    "devsecops",
+    "azure devops"
+   ]
+  },
+  {
+   "name": "Git",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "=Git",
+    "git",
+    "github",
+    "gitlab",
+    "bitbucket",
+    "github/gitlab"
+   ]
+  },
+  {
+   "name": "Linux",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "linux",
+    "unix",
+    "ubuntu",
+    "administration systeme",
+    "system administration"
+   ]
+  },
+  {
+   "name": "Infrastructure as Code",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "infrastructure as code",
+    "=IaC",
+    "terraform",
+    "cloudformation",
+    "ansible"
+   ]
+  },
+  {
+   "name": "Monitoring",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "monitoring",
+    "prometheus",
+    "grafana",
+    "observability",
+    "observabilite",
+    "supervision"
+   ]
+  },
+  {
+   "name": "AWS",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "=AWS",
+    "amazon web services",
+    "ec2",
+    "s3",
+    "lambda",
+    "aws iot core",
+    "iot core",
+    "sagemaker"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "Azure",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "azure",
+    "microsoft azure",
+    "azure ml",
+    "azure ai",
+    "azure ai services"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "GCP",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "gcp",
+    "google cloud",
+    "vertex ai",
+    "bigquery"
+   ],
+   "implies": [
+    "Cloud"
+   ]
+  },
+  {
+   "name": "Cloud",
+   "category": "DevOps & Cloud",
+   "aliases": [
+    "cloud",
+    "cloud computing",
+    "serverless",
+    "saas",
+    "cloud architecture"
+   ]
+  },
+  {
+   "name": "Réseaux",
+   "category": "Réseaux & Télécom",
+   "aliases": [
+    "reseaux",
+    "networking",
+    "tcp/ip",
+    "cisco",
+    "ccna",
+    "routage",
+    "routing",
+    "lan",
+    "wan",
+    "vpn",
+    "sdn",
+    "5g",
+    "4g",
+    "telecom",
+    "telecommunications"
+   ]
+  },
+  {
+   "name": "SSH",
+   "category": "Réseaux & Télécom",
+   "aliases": [
+    "ssh"
+   ]
+  },
+  {
+   "name": "Cybersécurité",
+   "category": "Sécurité",
+   "aliases": [
+    "cybersecurite",
+    "cybersecurity",
+    "cyber securite",
+    "securite informatique",
+    "information security",
+    "securite des donnees",
+    "data protection",
+    "detection d'attaques",
+    "intrusion detection",
+    "=IDS",
+    "=SOC",
+    "siem",
+    "firewall",
+    "firewalls",
+    "pare-feu",
+    "pentest",
+    "penetration testing",
+    "vulnerability",
+    "vulnerabilite",
+    "vulnerabilites",
+    "vulnerability testing",
+    "owasp",
+    "security audits",
+    "audit de securite"
+   ]
+  },
+  {
+   "name": "Cryptographie",
+   "category": "Sécurité",
+   "aliases": [
+    "cryptographie",
+    "cryptography",
+    "encryption",
+    "chiffrement"
+   ]
+  },
+  {
+   "name": "Authentification",
+   "category": "Sécurité",
+   "aliases": [
+    "authentification",
+    "authentication",
+    "jwt",
+    "oauth",
+    "oauth2",
+    "keycloak",
+    "sso",
+    "iam"
+   ]
+  },
+  {
+   "name": "Blockchain",
+   "category": "Sécurité",
+   "aliases": [
+    "blockchain",
+    "smart contracts",
+    "smart contract",
+    "solidity",
+    "ethereum",
+    "web3",
+    "tokens blockchain"
+   ]
+  },
+  {
+   "name": "SAST/DevSecOps",
+   "category": "Sécurité",
+   "aliases": [
+    "bandit",
+    "sonarqube",
+    "sast",
+    "dast"
+   ]
+  },
+  {
+   "name": "Systèmes embarqués",
+   "category": "Embarqué & IoT",
+   "aliases": [
+    "systemes embarques",
+    "systeme embarque",
+    "embedded systems",
+    "embedded system",
+    "embarque",
+    "firmware",
+    "microcontroleur",
+    "microcontroller",
+    "stm32",
+    "arduino",
+    "esp32",
+    "raspberry pi",
+    "raspberry",
+    "rtos",
+    "freertos",
+    "embedded systems engineers"
+   ]
+  },
+  {
+   "name": "IoT",
+   "category": "Embarqué & IoT",
+   "aliases": [
+    "iot",
+    "internet of things",
+    "internet des objets",
+    "objets connectes",
+    "capteurs",
+    "sensors",
+    "mqtt",
+    "smart home",
+    "connected devices"
+   ]
+  },
+  {
+   "name": "AUTOSAR",
+   "category": "Automobile",
+   "aliases": [
+    "autosar"
+   ]
+  },
+  {
+   "name": "ISO 26262",
+   "category": "Automobile",
+   "aliases": [
+    "iso 26262",
+    "iso26262",
+    "securite fonctionnelle",
+    "functional safety"
+   ]
+  },
+  {
+   "name": "CAN/LIN",
+   "category": "Automobile",
+   "aliases": [
+    "can bus",
+    "bus can",
+    "=LIN",
+    "canoe",
+    "canalyzer",
+    "vector canoe",
+    "uds",
+    "diagnostic automobile",
+    "=CAN-FD"
+   ]
+  },
+  {
+   "name": "Automobile",
+   "category": "Automobile",
+   "aliases": [
+    "automobile",
+    "automotive",
+    "vehicule",
+    "vehicle",
+    "vehicules",
+    "calculateur",
+    "ecu",
+    "batteries",
+    "battery management",
+    "bms",
+    "wiring harness",
+    "faisceaux"
+   ]
+  },
+  {
+   "name": "ADB",
+   "category": "Mobile",
+   "aliases": [
+    "=ADB",
+    "android debug bridge"
+   ]
+  },
+  {
+   "name": "Robotique",
+   "category": "Embarqué & IoT",
+   "aliases": [
+    "robotique",
+    "robotics",
+    "=ROS",
+    "ros2"
+   ]
+  },
+  {
+   "name": "Électronique",
+   "category": "Embarqué & IoT",
+   "aliases": [
+    "electronique",
+    "electronics",
+    "pcb",
+    "altium",
+    "fpga",
+    "vhdl",
+    "verilog"
+   ]
+  },
+  {
+   "name": "Unity 3D",
+   "category": "3D & XR",
+   "aliases": [
+    "unity",
+    "unity 3d",
+    "unity3d",
+    "unreal engine"
+   ]
+  },
+  {
+   "name": "Modélisation 3D",
+   "category": "3D & XR",
+   "aliases": [
+    "3d modeling",
+    "modelisation 3d",
+    "blender",
+    "3d model",
+    "modele 3d",
+    "jumeau numerique",
+    "digital twin"
+   ]
+  },
+  {
+   "name": "Réalité virtuelle/augmentée",
+   "category": "3D & XR",
+   "aliases": [
+    "realite virtuelle",
+    "virtual reality",
+    "realite augmentee",
+    "augmented reality",
+    "=VR",
+    "=AR",
+    "=XR",
+    "metaverse"
+   ]
+  },
+  {
+   "name": "CAO",
+   "category": "Ingénierie mécanique",
+   "aliases": [
+    "cao",
+    "=CAD",
+    "catia",
+    "solidworks",
+    "autocad",
+    "creo",
+    "inventor"
+   ]
+  },
+  {
+   "name": "Tests logiciels",
+   "category": "Qualité logicielle",
+   "aliases": [
+    "tests logiciels",
+    "software testing",
+    "test automation",
+    "automatisation des tests",
+    "cas de test",
+    "test cases",
+    "scenarios de test",
+    "tests unitaires",
+    "unit tests",
+    "pytest",
+    "junit",
+    "selenium",
+    "cypress",
+    "playwright",
+    "robot framework",
+    "qa",
+    "tests d'integration",
+    "test scripts",
+    "scripts de test"
+   ]
+  },
+  {
+   "name": "Playwright",
+   "category": "Qualité logicielle",
+   "aliases": [
+    "playwright"
+   ],
+   "implies": [
+    "Tests logiciels"
+   ]
+  },
+  {
+   "name": "Selenium",
+   "category": "Qualité logicielle",
+   "aliases": [
+    "selenium"
+   ],
+   "implies": [
+    "Tests logiciels"
+   ]
+  },
+  {
+   "name": "UML",
+   "category": "Conception",
+   "aliases": [
+    "uml",
+    "modelisation uml",
+    "merise",
+    "bpmn",
+    "business process modeling",
+    "modelisation des processus"
+   ]
+  },
+  {
+   "name": "Agile/Scrum",
+   "category": "Gestion de projet",
+   "aliases": [
+    "agile",
+    "scrum",
+    "kanban",
+    "jira",
+    "jira api",
+    "sprint",
+    "safe"
+   ]
+  },
+  {
+   "name": "Gestion de projet",
+   "category": "Gestion de projet",
+   "aliases": [
+    "project management",
+    "gestion de projet",
+    "gestion des projets",
+    "pmp",
+    "prince2",
+    "ms project"
+   ]
+  },
+  {
+   "name": "Automatisation",
+   "category": "Qualité logicielle",
+   "aliases": [
+    "automatisation",
+    "automation",
+    "rpa",
+    "uipath",
+    "scripting",
+    "workflow automation"
+   ]
+  },
+  {
+   "name": "CLI",
+   "category": "Backend",
+   "aliases": [
+    "=CLI",
+    "command line",
+    "ligne de commande"
+   ]
+  },
+  {
+   "name": "JSON/XML",
+   "category": "Backend",
+   "aliases": [
+    "json",
+    "xml",
+    "yaml"
+   ]
+  },
+  {
+   "name": "Lean Manufacturing",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "lean",
+    "lean manufacturing",
+    "lean tools",
+    "outils lean",
+    "5s",
+    "kaizen",
+    "smed",
+    "kanban production",
+    "tpm",
+    "poka-yoke",
+    "gemba",
+    "muda",
+    "standard work",
+    "lean management"
+   ]
+  },
+  {
+   "name": "Six Sigma",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "six sigma",
+    "6 sigma",
+    "lean six sigma",
+    "green belt",
+    "dmaic",
+    "spc",
+    "msp",
+    "capabilite"
+   ]
+  },
+  {
+   "name": "VSM",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "=VSM",
+    "value stream mapping",
+    "cartographie des flux"
+   ]
+  },
+  {
+   "name": "Amélioration continue",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "amelioration continue",
+    "continuous improvement",
+    "pdca",
+    "process improvement",
+    "amelioration des processus",
+    "optimisation des processus",
+    "process optimization"
+   ]
+  },
+  {
+   "name": "Étude des temps",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "time studies",
+    "time study",
+    "chronometrage",
+    "etude des temps",
+    "refa",
+    "mtm",
+    "time and motion",
+    "line balancing",
+    "equilibrage de ligne",
+    "ergonomie de poste"
+   ]
+  },
+  {
+   "name": "Qualité (QMS)",
+   "category": "Qualité",
+   "aliases": [
+    "iatf 16949",
+    "iatf",
+    "iso 9001",
+    "qms",
+    "quality management",
+    "management de la qualite",
+    "apqp",
+    "ppap",
+    "fmea",
+    "amdec",
+    "pfmea",
+    "dfmea",
+    "8d",
+    "ishikawa",
+    "5 why",
+    "5 pourquoi",
+    "control plan",
+    "plan de surveillance",
+    "audit qualite",
+    "quality audits",
+    "msa",
+    "vda 6.3",
+    "quality tools",
+    "outils qualite"
+   ]
+  },
+  {
+   "name": "HSE",
+   "category": "HSE",
+   "aliases": [
+    "hse",
+    "health and safety",
+    "sante et securite",
+    "occupational health",
+    "securite au travail",
+    "iso 45001",
+    "iso 14001",
+    "risk assessment",
+    "evaluation des risques",
+    "rula",
+    "reba",
+    "ergonomics",
+    "ergonomie",
+    "ergonomic"
+   ]
+  },
+  {
+   "name": "Supply Chain",
+   "category": "Logistique",
+   "aliases": [
+    "supply chain",
+    "chaine logistique",
+    "logistique",
+    "logistics",
+    "inventory management",
+    "gestion des stocks",
+    "warehouse",
+    "entrepot",
+    "approvisionnement",
+    "procurement",
+    "mrp",
+    "s&op"
+   ]
+  },
+  {
+   "name": "Maintenance",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "maintenance",
+    "maintenance preventive",
+    "preventive maintenance",
+    "predictive maintenance",
+    "maintenance predictive",
+    "gmao",
+    "cmms",
+    "mtbf",
+    "mttr",
+    "pannes",
+    "breakdowns"
+   ]
+  },
+  {
+   "name": "Production",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "production",
+    "manufacturing",
+    "fabrication",
+    "industrie 4.0",
+    "industry 4.0",
+    "oee",
+    "trs",
+    "usine"
+   ]
+  },
+  {
+   "name": "Change Management",
+   "category": "Gestion de projet",
+   "aliases": [
+    "change management",
+    "conduite du changement",
+    "gestion du changement",
+    "training and change management"
+   ]
+  },
+  {
+   "name": "Facility Management",
+   "category": "Industrie & Lean",
+   "aliases": [
+    "facility management",
+    "gestion des installations",
+    "bim"
+   ]
+  },
+  {
+   "name": "Ressources humaines",
+   "category": "RH",
+   "aliases": [
+    "ressources humaines",
+    "human resources",
+    "=HR",
+    "=RH",
+    "recrutement",
+    "recruitment",
+    "onboarding",
+    "paie",
+    "payroll",
+    "gpec"
+   ]
+  },
+  {
+   "name": "Finance/Contrôle de gestion",
+   "category": "Finance",
+   "aliases": [
+    "finance",
+    "controle de gestion",
+    "controlling",
+    "comptabilite",
+    "accounting",
+    "costing"
+   ]
+  },
+  {
+   "name": "Marketing digital",
+   "category": "Marketing",
+   "aliases": [
+    "digital marketing",
+    "marketing digital",
+    "=SEO",
+    "=SEM",
+    "social media",
+    "reseaux sociaux",
+    "google analytics",
+    "semrush",
+    "content marketing",
+    "community management",
+    "growth hacking",
+    "a/b testing",
+    "b2b marketing",
+    "brand awareness",
+    "marketing strategy",
+    "marketing specialists"
+   ]
+  },
+  {
+   "name": "UI/UX Design",
+   "category": "Design",
+   "aliases": [
+    "ui/ux",
+    "ux/ui",
+    "=UX",
+    "=UI",
+    "user experience",
+    "figma",
+    "adobe xd",
+    "maquettage",
+    "wireframe",
+    "interface intuitive",
+    "user interface"
+   ]
+  },
+  {
+   "name": "Juridique",
+   "category": "Juridique",
+   "aliases": [
+    "legal writing",
+    "juridique",
+    "legaltech"
+   ]
+  },
+  {
+   "name": "Anglais",
+   "category": "Langues",
+   "aliases": [
+    "english",
+    "anglais",
+    "english language"
+   ]
+  },
+  {
+   "name": "Français",
+   "category": "Langues",
+   "aliases": [
+    "francais",
+    "french"
+   ]
+  },
+  {
+   "name": "Allemand",
+   "category": "Langues",
+   "aliases": [
+    "german",
+    "allemand",
+    "deutsch"
+   ]
+  },
+  {
+   "name": "Communication",
+   "category": "Soft skills",
+   "aliases": [
+    "communication skills",
+    "presentation skills",
+    "writing skills"
+   ]
+  },
+  {
+   "name": "Travail en équipe",
+   "category": "Soft skills",
+   "aliases": [
+    "teamwork",
+    "travail en equipe",
+    "team player",
+    "esprit d'equipe"
+   ]
+  },
+  {
+   "name": "Analyse & résolution de problèmes",
+   "category": "Soft skills",
+   "aliases": [
+    "problem solving",
+    "resolution de problemes",
+    "analytical skills",
+    "esprit d'analyse",
+    "esprit analytique",
+    "analytical thinking"
+   ]
+  }
+ ]
+}

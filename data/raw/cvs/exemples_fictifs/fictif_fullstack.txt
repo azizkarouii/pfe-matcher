@@ -1,0 +1,19 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Élève ingénieur(e) en Génie Logiciel
+
+Formation
+Cycle ingénieur en Génie Logiciel (2022-2027)
+
+Expérience
+Stage 2025 - Agence web : développement d'une application web React / Node.js (Express) avec MongoDB, API REST sécurisée par JWT.
+Stage 2024 - Développement d'une application mobile Flutter connectée à Firebase.
+
+Projets académiques
+Plateforme e-commerce en Angular et Spring Boot, base MySQL, tests unitaires JUnit, CI/CD GitHub Actions.
+Application de gestion de projets en Next.js et TypeScript, déployée sur AWS.
+
+Compétences
+JavaScript, TypeScript, React, Next.js, Angular, Node.js, NestJS, Java, Spring Boot, HTML/CSS, Tailwind, MySQL, MongoDB, Docker, Git, Scrum, UML, Figma
+
+Langues
+Français, Anglais

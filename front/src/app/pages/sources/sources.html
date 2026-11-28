@@ -1,0 +1,96 @@
+<div class="head">
+  <div>
+    <h1 class="page-title">Sources & collecte</h1>
+    <p class="page-sub">Sites et catalogues surveillés, et derniers sujets détectés.</p>
+  </div>
+  <button mat-flat-button (click)="ingest()" [disabled]="busy()" matTooltip="Met à jour la liste des sujets">
+    <mat-icon>sync</mat-icon> Mettre à jour les sujets
+  </button>
+</div>
+@if (busy()) { <mat-progress-bar mode="indeterminate" /> }
+
+<div class="kpis">
+  <div class="kpi panel"><span class="kpi-num">{{ activeCount() }}</span><span>sources actives</span></div>
+  <div class="kpi panel"><span class="kpi-num">{{ periodicCount() }}</span><span>surveillées en continu</span></div>
+  <div class="kpi panel"><span class="kpi-num">{{ totalSubjects() }}</span><span>sujets fournis par ces sources</span></div>
+  <div class="kpi panel" [class.kpi-new]="(lastRun()?.n_new ?? 0) > 0">
+    <span class="kpi-num">{{ lastRun()?.n_new ?? 0 }}</span>
+    <span>nouveau(x) sujet(s) à la dernière collecte{{ lastRun() ? ' (' + (lastRun()!.ts | date: 'dd/MM HH:mm') + ')' : '' }}</span>
+    @if (lastNew(); as ln) {
+      @if (ln.id !== lastRun()?.id) {
+        <span class="kpi-sub">Dernier ajout : {{ ln.n_new }} le {{ ln.ts | date: 'dd/MM' }}</span>
+      }
+    }
+  </div>
+</div>
+
+<div class="grid">
+  @for (s of sorted(); track s.name) {
+    <article class="panel source" [class.disabled]="!s.enabled">
+      <div class="src-head">
+        <div class="src-title">{{ s.label || s.name }}</div>
+        <span class="status" [class]="status(s).cls"><mat-icon inline>{{ status(s).icon }}</mat-icon> {{ status(s).label }}</span>
+      </div>
+      <div class="badges">
+        <span class="badge" [class.periodic]="s.nature === 'periodique'"
+              [matTooltip]="s.nature === 'periodique' ? 'De nouveaux sujets y sont publiés au fil de la campagne' : 'Document figé, publié une fois'">
+          <mat-icon inline>{{ s.nature === 'periodique' ? 'update' : 'description' }}</mat-icon>
+          {{ s.nature === 'periodique' ? 'Périodique' : 'Statique' }}
+        </span>
+        <span class="badge">{{ typeLabels[s.type] || s.type }}</span>
+        @if (s.campaign) { <span class="badge">{{ s.campaign }}</span> }
+      </div>
+      <div class="numbers">
+        <div><strong>{{ s.subjects }}</strong><span>sujets</span></div>
+        <div><strong [class.pos]="s.last_new > 0">{{ s.enabled ? (s.last_new > 0 ? '+' + s.last_new : '0') : '—' }}</strong><span>nouveaux (dernière collecte)</span></div>
+        <div><strong>{{ s.checked ? (s.checked | date: 'dd/MM HH:mm') : '—' }}</strong><span>dernière vérification</span></div>
+      </div>
+      @if (s.url) {
+        <a class="url" [href]="s.url" target="_blank" rel="noopener"><mat-icon inline>open_in_new</mat-icon> {{ domain(s.url) }}</a>
+      }
+      @if (s.verification) {
+        <details class="verif">
+          <summary>Détails</summary>
+          <p>{{ s.verification }}</p>
+        </details>
+      }
+    </article>
+  }
+</div>
+
+<div class="two">
+  <section class="panel">
+    <h2>Historique des collectes</h2>
+    <table mat-table [dataSource]="runs().slice(0, 10)">
+      <ng-container matColumnDef="ts">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let r">{{ r.ts | date: 'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total</th>
+        <td mat-cell *matCellDef="let r">{{ r.n_total }}</td>
+      </ng-container>
+      <ng-container matColumnDef="new">
+        <th mat-header-cell *matHeaderCellDef>Nouveaux</th>
+        <td mat-cell *matCellDef="let r"><span [class.pos]="r.n_new > 0">{{ r.n_new }}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="upd">
+        <th mat-header-cell *matHeaderCellDef>Modifiés</th>
+        <td mat-cell *matCellDef="let r">{{ r.n_updated }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="['ts', 'total', 'new', 'upd']"></tr>
+      <tr mat-row *matRowDef="let r; columns: ['ts', 'total', 'new', 'upd']"></tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Nouveaux sujets (7 derniers jours) · {{ fresh().length }}</h2>
+    <ul class="fresh">
+      @for (s of fresh().slice(0, 40); track s.id) {
+        <li><span class="co">{{ s.company }}</span> {{ s.title }}</li>
+      } @empty {
+        <li class="muted">Aucun nouveau sujet cette semaine.</li>
+      }
+    </ul>
+  </section>
+</div>

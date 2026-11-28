@@ -1,0 +1,19 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Élève ingénieur(e) en Génie Industriel
+
+Formation
+Cycle ingénieur Génie Industriel (2022-2027)
+
+Expériences
+Stage 2025 - Usine de câblage automobile : chantier Lean (5S, SMED, VSM) sur une ligne de production, équilibrage de ligne et étude des temps (chronométrage).
+Stage 2024 - Logistique : analyse des stocks et tableau de bord Power BI des indicateurs KPI.
+
+Projets
+Démarche DMAIC / Six Sigma pour réduire le taux de rebut.
+AMDEC processus et plan de surveillance pour un poste de sertissage.
+
+Compétences
+Lean Manufacturing, Six Sigma (Green Belt), VSM, AMDEC, 8D, Excel, VBA, Power BI, SAP (notions), MS Office, gestion de projet, ergonomie (RULA)
+
+Langues
+Français, Anglais, Allemand

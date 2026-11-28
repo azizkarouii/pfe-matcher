@@ -1,0 +1,202 @@
+"""Pipeline de collecte : PDF books + pages web collectées -> sujets structurés
+-> compétences -> dédoublonnage -> base SQLite + exports CSV/JSONL.
+
+Un fichier déjà traité et inchangé (même SHA-1) n'est pas re-parsé : la
+collecte périodique ne coûte presque rien tant qu'aucune source ne change."""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+from pathlib import Path
+
+import pandas as pd
+
+from . import config
+from .dedup import deduplicate
+from .parsers import parse_book
+from .schema import Subject
+from .locations import extract_location
+from .skills import get_extractor
+from .store import Store
+
+log = logging.getLogger(__name__)
+
+
+LAYOUT_KEYS = ("exclude_pages", "subject_pages")  # indications de mise en page (<book>.meta.json)
+
+
+def sha1_file(path: Path) -> str:
+    return hashlib.sha1(path.read_bytes()).hexdigest()
+
+
+def book_key_sha(pdf: Path) -> str:
+    """SHA-1 du PDF, complété par ses indications de mise en page éventuelles :
+    modifier ces indications suffit à faire re-parser le book."""
+    sha = sha1_file(pdf)
+    meta = pdf.with_suffix(".meta.json")
+    if meta.exists():
+        try:
+            hints = {k: v for k, v in json.loads(meta.read_text(encoding="utf-8")).items() if k in LAYOUT_KEYS}
+        except ValueError:
+            hints = {}
+        if hints:
+            sha += "+" + hashlib.sha1(json.dumps(hints, sort_keys=True).encode()).hexdigest()[:12]
+    return sha
+
+
+_SKILL_CACHE: dict | None = None
+
+
+def nlp_skills(s: Subject) -> dict | None:
+    """Extraction NLP des compétences (config.SKILL_METHOD), mise en cache par contenu."""
+    global _SKILL_CACHE
+    from .skill_nlp import current_method, extract_skills_nlp, requirement_text
+    method = current_method()
+    if method == "dict":
+        return None
+    path = config.PROCESSED / "skill_cache.json"
+    if _SKILL_CACHE is None:
+        _SKILL_CACHE = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    key = f"{method}|{s.content_hash}"
+    if key not in _SKILL_CACHE:
+        r = extract_skills_nlp(s.skill_text(), requirement_text(s), method=method)
+        _SKILL_CACHE[key] = {"taxonomy": r["taxonomy"], "extra": r["extra"]}
+        path.write_text(json.dumps(_SKILL_CACHE, ensure_ascii=False), encoding="utf-8")
+    return _SKILL_CACHE[key]
+
+
+def enrich(subjects: list[Subject]) -> list[Subject]:
+    ext = get_extractor()
+    for s in subjects:
+        s.finalize()
+        # les compétences explicitement demandées pèsent plus : on les extrait du
+        # texte complet (titre + description + exigences + profil)
+        s.skills = ext.extract_list(s.skill_text())
+        nlp = nlp_skills(s)
+        if nlp:  # compétences liées par NLP (+ leurs parents) et hors taxonomie
+            s.skills = sorted(set(s.skills) | set(ext.extract_list("; ".join(nlp["taxonomy"]))))
+            s.extra_skills = nlp["extra"]
+        # localisation : 1) mise en page, normalisée (« El jem ‒ SATE » -> « El Jem ») ;
+        # 2) gazetteer sur le texte du sujet ; 3) métadonnées de la source (repli)
+        if s.location:
+            s.location = extract_location(s.location) or s.location
+        else:
+            parts = (s.profile, s.description, s.tasks, s.requirements)
+            meta_loc = getattr(s, "_meta_location", "")
+            s.location = (extract_location("\n".join(x for x in parts if x))
+                          or extract_location(meta_loc) or meta_loc)
+    return subjects
+
+
+def apply_meta(subjects: list[Subject], pdf: Path, parser: str) -> None:
+    """Complète les sujets d'un book téléchargé avec les métadonnées de sa source
+    (fichier <book>.meta.json écrit par le collecteur)."""
+    meta_path = pdf.with_suffix(".meta.json")
+    if not meta_path.exists():
+        return
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for s in subjects:
+        # les parsers génériques déduisent l'entreprise du nom de fichier : la source fait foi
+        if meta.get("company") and (parser in ("generic", "ocr") or not s.company):
+            s.company = meta["company"]
+        s.campaign = s.campaign or meta.get("campaign", "")
+        s.source_url = meta.get("source_url", "")
+        s._meta_location = meta.get("location", "")  # repli si la page n'indique rien
+        s.domain = s.domain or meta.get("domain", "")
+        s.apply_contact = s.apply_contact or meta.get("website", "") or meta.get("source_url", "")
+
+
+def filter_extras(subjects: list[Subject]) -> None:
+    """Écarte des compétences hors taxonomie les noms d'entreprises / produits du corpus
+    (« TPUB », « AEROLINK », « Weentime ») et les mots génériques (« Technicien », « Technos »)."""
+    from .skill_nlp import GENERIC_EXTRA
+    from .text_utils import normalize
+    names = {normalize(s.company) for s in subjects if s.company}
+    for s in subjects:
+        own = normalize(f"{s.company} {s.title}")
+        s.extra_skills = [e for e in s.extra_skills
+                          if normalize(e) not in GENERIC_EXTRA and normalize(e) not in names
+                          and not (len(e) > 3 and normalize(e) in own and e.isupper())]
+
+
+def load_web_subjects() -> list[Subject]:
+    """Sujets produits par les collecteurs web (data/raw/web/*.jsonl)."""
+    src_loc = {}
+    if config.SOURCES.exists():  # localisation déclarée par la source (ex. adresse JSON-LD)
+        src_loc = {s["name"]: s.get("location", "") for s in
+                   json.loads(config.SOURCES.read_text(encoding="utf-8"))["sources"]}
+    out = []
+    for f in sorted(config.RAW_WEB.glob("*.jsonl")):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                s = Subject.from_dict(json.loads(line))
+                s.location = s.location or src_loc.get(f.stem, "")
+                out.append(s)
+    return out
+
+
+def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
+    store = store or Store()
+    all_subjects: list[Subject] = []
+    report = {"files": []}
+    pending_files = []  # enregistrés seulement après l'écriture en base (cohérence du cache)
+    # books déposés à la main (racine) et books téléchargés (web/<source>/)
+    for pdf in sorted(config.RAW_BOOKS.rglob("*.pdf")):
+        key = pdf.relative_to(config.RAW_BOOKS).as_posix()
+        sha = book_key_sha(pdf)
+        info =None if force else store.file_info(key)
+        unchanged = info is not None and info["sha1"] == sha
+        cached = store.subjects_from_file(key) if unchanged else []
+        # fichier inchangé : on reprend ses sujets en base ; s'il n'en avait aucun
+        # (ex. book scanné illisible), on ne le re-parse pas (évite un OCR à chaque collecte)
+        if unchanged and (cached or info["n_subjects"] == 0):
+            subs = cached
+            report["files"].append({"file": key, "parser": "cache", "subjects": len(subs)})
+        else:
+            try:
+                parser, subs = parse_book(pdf)
+            except Exception as e:  # PDF corrompu / chiffré : on continue avec les autres
+                log.warning("échec du parsing de %s : %s", key, e)
+                parser, subs = "erreur", []
+            for s in subs:
+                s.source_file = key
+            apply_meta(subs, pdf, parser)
+            subs = enrich(subs)
+            pending_files.append((key, sha, parser, len(subs)))
+            report["files"].append({"file": key, "parser": parser, "subjects": len(subs)})
+        all_subjects.extend(subs)
+
+    web = enrich(load_web_subjects())
+    by_src: dict[str, int] = {}
+    for s in web:
+        by_src[s.source_file] = by_src.get(s.source_file, 0) + 1
+    for name, n in sorted(by_src.items()):
+        report["files"].append({"file": f"web:{name}", "parser": "html", "subjects": n})
+    all_subjects.extend(web)
+
+    unique, removed = deduplicate(all_subjects)
+    filter_extras(unique)
+    new, updated = store.upsert(unique)
+    for rec in pending_files:
+        store.record_file(*rec)
+    gone = store.deactivate_missing({s.id for s in unique})
+    store.record_run(len(unique), new, updated)
+    export(store)
+    report.update(total=len(unique), duplicates_removed=len(removed), new=new,
+                  updated=updated, deactivated=gone)
+    return report
+
+
+def export(store: Store) -> None:
+    subs = store.subjects()
+    with open(config.PROCESSED / "subjects.jsonl", "w", encoding="utf-8") as f:
+        for s in subs:
+            f.write(json.dumps(s.to_dict(), ensure_ascii=False) + "\n")
+    rows = []
+    for s in subs:
+        d = s.to_dict()
+        d["skills"] = "; ".join(s.skills)
+        d["specialties"] = "; ".join(s.specialties)
+        rows.append(d)
+    pd.DataFrame(rows).to_csv(config.PROCESSED / "subjects.csv", index=False, encoding="utf-8-sig")

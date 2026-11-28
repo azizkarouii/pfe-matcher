@@ -1,0 +1,19 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Élève ingénieur(e) en Systèmes Embarqués et IoT
+
+Formation
+Cycle ingénieur Électronique / Systèmes embarqués (2022-2027)
+
+Expériences
+Stage 2025 - Équipementier automobile : tests de calculateurs (ECU) sur bus CAN avec CANoe, scripts Python d'automatisation des tests, sensibilisation ISO 26262 et AUTOSAR.
+Stage 2024 - Station météo connectée : ESP32, capteurs, MQTT, tableau de bord Node-RED.
+
+Projets
+Robot suiveur de ligne sur STM32 (C embarqué, FreeRTOS).
+Système de détection de chute avec Raspberry Pi et TensorFlow Lite.
+
+Compétences
+C, C++, Python, STM32, Arduino, ESP32, Raspberry Pi, FreeRTOS, IoT, MQTT, Linux, MATLAB/Simulink, Git, électronique, PCB (Altium)
+
+Langues
+Français, Anglais, Allemand (notions)

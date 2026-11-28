@@ -1,0 +1,24 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Élève ingénieur(e) en Génie Informatique - Data Science & IA
+
+Profil
+Passionné(e) par le NLP et l'IA générative, à la recherche d'un PFE en Data Science.
+
+Formation
+2022-2027 : Cycle ingénieur Génie Informatique, option Data Science & IA
+2020-2022 : Classes préparatoires intégrées
+
+Expériences professionnelles
+Stage d'été 2025 - Startup IA : développement d'un chatbot RAG avec LangChain et une base vectorielle FAISS, API FastAPI, déploiement Docker.
+Stage d'été 2024 - ESN : tableau de bord Power BI et scripts Python (Pandas) d'analyse de données de ventes.
+
+Projets
+Classification de textes juridiques avec BERT (Hugging Face), fine-tuning et évaluation F1.
+Système de recommandation de films (filtrage collaboratif, scikit-learn).
+Détection d'objets avec YOLO et OpenCV sur images de drones.
+
+Compétences techniques
+Python, SQL, Java, PyTorch, TensorFlow, scikit-learn, Pandas, NLP, LLM, LangChain, RAG, Docker, Git, Linux, FastAPI, Streamlit, PostgreSQL, MongoDB
+
+Langues
+Français, Anglais (B2), Arabe

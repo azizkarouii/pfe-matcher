@@ -1,0 +1,141 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Subject as RxSubject, debounceTime } from 'rxjs';
+
+import { ApiService, Meta, Subject, SubjectLight } from '../../api.service';
+import { sourceLabel, tidy } from '../../shared';
+
+@Component({
+  selector: 'app-catalog',
+  imports: [
+    FormsModule, MatAutocompleteModule, MatButtonModule, MatChipsModule, MatFormFieldModule, MatIconModule,
+    MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule, MatSortModule, MatTableModule,
+    MatTooltipModule,
+  ],
+  templateUrl: './catalog.html',
+  styleUrl: './catalog.css',
+})
+export class CatalogPage {
+  private api = inject(ApiService);
+  private search$ = new RxSubject<void>();
+
+  readonly meta = signal<Meta | null>(null);
+  readonly rows = signal<SubjectLight[]>([]);
+  readonly total = signal(0);
+  readonly loading = signal(false);
+  readonly selected = signal<Subject | null>(null);
+  readonly skillInput = signal('');
+
+  readonly tidy = tidy;
+  readonly sourceLabel = sourceLabel;
+  /** Petit écran : colonnes essentielles et filtres repliables. */
+  readonly small = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 700px)').pipe(map((r) => r.matches)),
+    { initialValue: false },
+  );
+  readonly showFilters = signal(false);
+  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'source'];
+  readonly columns = computed(() => (this.small() ? ['company', 'title'] : this.allColumns));
+
+  /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
+  activeFilters(): number {
+    return [this.q, this.company, this.skill, this.source].filter((x) => !!x).length;
+  }
+  q = '';
+  company = '';
+  campaign = '';
+  skill = '';
+  source = '';
+  pageIndex = 0;
+  pageSize = 25;
+  sort = 'company';
+
+  readonly skillOptions = computed(() => {
+    const t = this.skillInput().toLowerCase();
+    return (this.meta()?.skills ?? []).filter((s) => s.name.toLowerCase().includes(t)).slice(0, 30);
+  });
+
+  constructor() {
+    this.api.meta().subscribe((m) => {
+      this.meta.set(m);
+      this.campaign = m.campaigns[0] ?? '';
+      this.load();
+    });
+    this.search$.pipe(debounceTime(300)).subscribe(() => {
+      this.pageIndex = 0;
+      this.load();
+    });
+  }
+
+  changed(): void {
+    this.search$.next();
+  }
+
+  pickSkill(name: string): void {
+    this.skill = name;
+    this.skillInput.set(name);
+    this.changed();
+  }
+
+  clearSkill(): void {
+    this.skill = '';
+    this.skillInput.set('');
+    this.changed();
+  }
+
+  reset(): void {
+    this.q = this.company = this.skill = this.source = '';
+    this.skillInput.set('');
+    this.campaign = this.meta()?.campaigns[0] ?? '';
+    this.changed();
+  }
+
+  onPage(e: PageEvent): void {
+    this.pageIndex = e.pageIndex;
+    this.pageSize = e.pageSize;
+    this.load();
+  }
+
+  onSort(s: Sort): void {
+    this.sort = s.direction === 'desc' ? `-${s.active}` : s.active || 'company';
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.api
+      .subjects({
+        q: this.q, company: this.company, campaign: this.campaign, skill: this.skill, source: this.source,
+        offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
+      })
+      .subscribe((p) => {
+        this.rows.set(p.items);
+        this.total.set(p.total);
+        this.loading.set(false);
+      });
+  }
+
+  open(row: SubjectLight): void {
+    this.api.subject(row.id).subscribe((s) => this.selected.set(s));
+  }
+
+  link(s: SubjectLight): string | null {
+    const u = s.source_url || s.apply_contact;
+    return u && /^https?:/.test(u) ? u : null;
+  }
+}

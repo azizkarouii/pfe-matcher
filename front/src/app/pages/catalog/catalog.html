@@ -1,0 +1,141 @@
+<h1 class="page-title">Catalogue des sujets</h1>
+<p class="page-sub">Tous les sujets collectés (PFE books, sites carrières, catalogues). Cliquez sur une ligne pour le détail.</p>
+
+@if (small()) {
+  <button mat-stroked-button class="filters-toggle" (click)="showFilters.set(!showFilters())">
+    <mat-icon>tune</mat-icon> Filtres@if (activeFilters()) { ({{ activeFilters() }}) }
+    <mat-icon iconPositionEnd>{{ showFilters() ? 'expand_less' : 'expand_more' }}</mat-icon>
+  </button>
+}
+<div class="panel filters" [class.hidden]="small() && !showFilters()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="grow">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Recherche</mat-label>
+    <input matInput [(ngModel)]="q" (ngModelChange)="changed()" placeholder="titre, entreprise, mot-clé…" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Campagne</mat-label>
+    <mat-select [(ngModel)]="campaign" (selectionChange)="changed()">
+      <mat-option value="">Toutes</mat-option>
+      @for (c of meta()?.campaigns ?? []; track c) {
+        <mat-option [value]="c">{{ c }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Entreprise</mat-label>
+    <mat-select [(ngModel)]="company" (selectionChange)="changed()">
+      <mat-option value="">Toutes</mat-option>
+      @for (c of meta()?.companies ?? []; track c.name) {
+        <mat-option [value]="c.name">{{ c.name }} ({{ c.count }})</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Compétence</mat-label>
+    <input matInput [matAutocomplete]="auto" [ngModel]="skillInput()" (ngModelChange)="skillInput.set($event)" />
+    @if (skill) {
+      <button matSuffix mat-icon-button aria-label="Effacer" (click)="clearSkill()"><mat-icon>close</mat-icon></button>
+    }
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="pickSkill($event.option.value)">
+      @for (s of skillOptions(); track s.name) {
+        <mat-option [value]="s.name">{{ s.name }} <span class="muted">({{ s.count }})</span></mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Type de source</mat-label>
+    <mat-select [(ngModel)]="source" (selectionChange)="changed()">
+      <mat-option value="">Toutes</mat-option>
+      <mat-option value="pfebook">PFE books (PDF)</mat-option>
+      <mat-option value="web">Pages web</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-button (click)="reset()"><mat-icon>restart_alt</mat-icon> Réinitialiser</button>
+</div>
+
+<div class="split" [class.with-detail]="selected()">
+  <div class="panel table-wrap">
+    @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+    <div class="count"><strong>{{ total() }}</strong> sujets</div>
+    <div class="scroll">
+      <table mat-table [dataSource]="rows()" matSort (matSortChange)="onSort($event)">
+        <ng-container matColumnDef="company">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Entreprise</th>
+          <td mat-cell *matCellDef="let r">{{ r.company }}</td>
+        </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Titre</th>
+          <td mat-cell *matCellDef="let r" class="title-cell">{{ r.title }}</td>
+        </ng-container>
+        <ng-container matColumnDef="campaign">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Campagne</th>
+          <td mat-cell *matCellDef="let r">{{ r.campaign }}</td>
+        </ng-container>
+        <ng-container matColumnDef="skills">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Compétences</th>
+          <td mat-cell *matCellDef="let r">
+            <div class="tags">
+              @for (s of r.skills.slice(0, 4); track s) { <span class="tag">{{ s }}</span> }
+              @if (r.skills.length > 4) { <span class="tag more">+{{ r.skills.length - 4 }}</span> }
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="source">
+          <th mat-header-cell *matHeaderCellDef>Source</th>
+          <td mat-cell *matCellDef="let r">
+            <mat-icon class="src-icon" [matTooltip]="sourceLabel(r)">
+              {{ r.source.startsWith('web') ? 'language' : r.extraction_method.includes('ocr') ? 'document_scanner' : 'picture_as_pdf' }}
+            </mat-icon>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
+        <tr mat-row *matRowDef="let r; columns: columns()" (click)="open(r)" [class.sel]="selected()?.id === r.id"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell empty" [attr.colspan]="columns().length">Aucun sujet ne correspond aux filtres.</td>
+        </tr>
+      </table>
+    </div>
+    <mat-paginator [length]="total()" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[10, 25, 50, 100]"
+                   (page)="onPage($event)" showFirstLastButtons aria-label="Pagination" />
+  </div>
+
+  @if (selected(); as s) {
+    <aside class="panel detail">
+      <div class="detail-head">
+        <div>
+          <div class="muted small">{{ s.company }} · {{ s.campaign || '—' }}</div>
+          <h2>{{ s.title }}</h2>
+        </div>
+        <button mat-icon-button aria-label="Fermer" (click)="selected.set(null)"><mat-icon>close</mat-icon></button>
+      </div>
+      <div class="facts">
+        @if (s.domain) { <div><mat-icon inline>category</mat-icon> {{ s.domain }}</div> }
+        @if (s.duration) { <div><mat-icon inline>schedule</mat-icon> {{ s.duration }}</div> }
+        @if (s.location) { <div><mat-icon inline>place</mat-icon> {{ s.location }}</div> }
+        @if (s.nb_interns) { <div><mat-icon inline>group</mat-icon> {{ s.nb_interns }} stagiaire(s)</div> }
+        @if (s.profile) { <div><mat-icon inline>badge</mat-icon> {{ s.profile }}</div> }
+      </div>
+      <mat-chip-set>
+        @for (k of s.skills; track k) { <mat-chip>{{ k }}</mat-chip> }
+      </mat-chip-set>
+      @if (s.extra_skills?.length) {
+        <p class="muted small"><strong>Hors taxonomie (NLP) :</strong> {{ s.extra_skills!.join(', ') }}</p>
+      }
+      @if (s.description) { <h4>Description</h4><p class="desc">{{ tidy(s.description) }}</p> }
+      @if (s.tasks && s.tasks !== s.description) { <h4>Tâches / livrables</h4><p class="desc">{{ tidy(s.tasks) }}</p> }
+      @if (s.requirements) { <h4>Exigences</h4><p class="desc">{{ tidy(s.requirements) }}</p> }
+      <div class="actions">
+        @if (link(s); as l) {
+          <a mat-flat-button [href]="l" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> Voir la source</a>
+        }
+        <span class="muted small">Source : {{ sourceLabel(s) }}@if (s.page) { · p.{{ s.page }} }</span>
+      </div>
+    </aside>
+  }
+</div>
