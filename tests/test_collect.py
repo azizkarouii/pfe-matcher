@@ -54,7 +54,7 @@ class FakeFetcher:
 def test_jobposting():
     s = jobposting_from_html(JOB, "u")
     assert s.company == "ACME" and s.title == "Stage PFE : Agent IA"
-    assert "Python, LangChain" in s.requirements and s.location == "Tunis, TN"
+    assert "Python, LangChain" in s.requirements and s.location == "Tunis"
 
 
 def test_sections_page():

@@ -14,7 +14,7 @@ $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday, Thursday -At 8am
 # (la mise en veille pendant la collecte est empêchée par scripts\watch_task.py)
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 30) `
-    -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+    -ExecutionTimeLimit (New-TimeSpan -Hours 4)
 Register-ScheduledTask -TaskName "PFE-Matcher-Watch" -Action $action -Trigger $trigger -Settings $settings `
     -Description "Collecte des sujets PFE (lundi et jeudi), ingestion et notifications" -Force | Out-Null
 Write-Host "Tache planifiee : PFE-Matcher-Watch (lundi et jeudi a 08:00, log : data\notifications\watch.log)"

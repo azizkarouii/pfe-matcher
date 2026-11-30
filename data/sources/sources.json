@@ -86,6 +86,28 @@
    "label": "ATS Digital — offres de stage"
   },
   {
+   "name": "pfebooks_stages",
+   "label": "PFEBooks — catalogue des PFE books et stages",
+   "type": "jobposting_sitemap",
+   "nature": "periodique",
+   "enabled": true,
+   "tos_checked": true,
+   "url": "https://pfebooks.com/catalogue/",
+   "sitemaps": [
+    "https://pfebooks.com/sitemap_index.xml"
+   ],
+   "sitemap_pattern": "job_listing-sitemap",
+   "url_pattern": "^https://pfebooks\\.com/stages/[^/]+/$",
+   "countries": [
+    "TN"
+   ],
+   "max_new_per_run": 900,
+   "campaign": "2026-2027",
+   "delay_s": 2,
+   "verification": "Agrégateur de PFE books 2026-2027 (une fiche par sujet). Collecte via job_listing-sitemap*.xml (lastmod) et JSON-LD JobPosting des pages /stages/. robots.txt : tout est autorisé sauf /wp-content/uploads/_pda/ (PDF protégés, jamais téléchargés). Aucune condition d'utilisation publiée (seulement une politique de confidentialité). Offres hors Tunisie et expirées ignorées ; rattrapage initial plafonné à 900 pages par passage.",
+   "dedup": "secondary"
+  },
+  {
    "name": "itserv_book_2026",
    "type": "pdf_url",
    "nature": "statique",

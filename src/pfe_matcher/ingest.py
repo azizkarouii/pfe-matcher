@@ -26,6 +26,14 @@ log = logging.getLogger(__name__)
 LAYOUT_KEYS = ("exclude_pages", "subject_pages")  # indications de mise en page (<book>.meta.json)
 
 
+def _meta(pdf: Path) -> dict:
+    meta = pdf.with_suffix(".meta.json")
+    try:
+        return json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {}
+    except ValueError:
+        return {}
+
+
 def sha1_file(path: Path) -> str:
     return hashlib.sha1(path.read_bytes()).hexdigest()
 
@@ -165,6 +173,9 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
             subs = enrich(subs)
             pending_files.append((key, sha, parser, len(subs)))
             report["files"].append({"file": key, "parser": parser, "subjects": len(subs)})
+        prefer = _meta(pdf).get("prefer_source")
+        for s in subs:  # book mal extrait : remplacé par la source indiquée si elle publie ses sujets
+            s._prefer_source = prefer
         all_subjects.extend(subs)
 
     web = enrich(load_web_subjects())
@@ -175,7 +186,20 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
         report["files"].append({"file": f"web:{name}", "parser": "html", "subjects": n})
     all_subjects.extend(web)
 
-    unique, removed = deduplicate(all_subjects)
+    from .dedup import same_company
+    web_companies: dict[str, set[str]] = {}
+    for s in web:
+        web_companies.setdefault(s.source_file, set()).add(s.company)
+    superseded = [s for s in all_subjects if getattr(s, "_prefer_source", None)
+                  and any(same_company(s.company, c) for c in web_companies.get(s._prefer_source, ()))]
+    if superseded:
+        ids = {id(s) for s in superseded}
+        all_subjects = [s for s in all_subjects if id(s) not in ids]
+        report["superseded"] = len(superseded)
+    # agrégateurs (« dedup": "secondary » dans sources.json) : leurs doublons d'un book déjà présent sont écartés
+    secondary = frozenset(f"web:{s['name']}" for s in json.loads(config.SOURCES.read_text(encoding="utf-8"))["sources"]
+                          if s.get("dedup") == "secondary")
+    unique, removed = deduplicate(all_subjects, secondary=secondary)
     filter_extras(unique)
     new, updated = store.upsert(unique)
     for rec in pending_files:

@@ -114,7 +114,7 @@ def _save_pdf(source: dict, url: str, content: bytes, meta: dict) -> Path:
     if meta_path.exists():
         try:
             kept = {k: v for k, v in json.loads(meta_path.read_text(encoding="utf-8")).items()
-                    if k in ("exclude_pages", "subject_pages")}
+                    if k in ("exclude_pages", "subject_pages", "prefer_source")}
         except ValueError:
             pass
     meta = {"source": source["name"], "source_url": url, "fetched_at": now(),
@@ -242,32 +242,84 @@ def collect_html_catalog(src: dict, st: dict, f: Fetcher) -> str:
     return f"{len(links)} fiches listées, {n_new} nouvelle(s), {removed} retirée(s)"
 
 
-def collect_jobposting_sitemap(src: dict, st: dict, f: Fetcher) -> str:
-    """Sitemap(s) d'offres -> URLs filtrées (`url_pattern`) -> JSON-LD JobPosting.
-    La date <lastmod> évite de re-télécharger les offres inchangées."""
+_LOC_RE = re.compile(r"<loc>\s*([^<]+?)\s*</loc>(?:\s*<lastmod>\s*([^<]+?)\s*</lastmod>)?")
+
+
+def _sitemap_entries(src: dict, f: Fetcher) -> dict[str, str]:
+    """URL -> lastmod. Un index de sitemaps (<sitemapindex>) est suivi : seuls les sitemaps
+    dont l'adresse correspond à `sitemap_pattern` sont lus (nouveaux sitemaps pris en compte)."""
     pat = re.compile(src.get("url_pattern", r"(?i)pfe|stage|intern|sujet"))
+    sm_pat = re.compile(src.get("sitemap_pattern", r"."))
     entries: dict[str, str] = {}
-    for sm in src["sitemaps"]:
+    todo, seen = list(src["sitemaps"]), set()
+    while todo:
+        sm = todo.pop(0)
+        if sm in seen:
+            continue
+        seen.add(sm)
         xml = _html(f.get(sm))
-        for loc, lastmod in re.findall(r"<loc>\s*([^<]+?)\s*</loc>(?:\s*<lastmod>\s*([^<]+?)\s*</lastmod>)?", xml):
+        if "<sitemapindex" in xml:
+            todo += [loc for loc, _ in _LOC_RE.findall(xml) if sm_pat.search(loc)]
+            continue
+        for loc, lastmod in _LOC_RE.findall(xml):
             if pat.search(loc):
                 entries[loc] = lastmod
+    return entries
+
+
+def collect_jobposting_sitemap(src: dict, st: dict, f: Fetcher) -> str:
+    """Sitemap(s) d'offres -> URLs filtrées (`url_pattern`) -> JSON-LD JobPosting.
+    La date <lastmod> évite de re-télécharger les offres inchangées. Options :
+    `countries` (codes pays gardés, ex. ["TN"]), `max_new_per_run` (plafond de pages
+    téléchargées par passage : le rattrapage initial s'étale sur plusieurs collectes)."""
+    entries = _sitemap_entries(src, f)
     old = _load_jsonl(src)
     lastmods = st.setdefault("lastmod", {})
-    current, n_new = {}, 0
+    skipped = st.setdefault("skipped", {})  # hors pays / expirées : non re-téléchargées si inchangées
+    countries = {c.upper() for c in src.get("countries", [])}
+    limit = src.get("max_new_per_run", 10_000)
+    today = now()[:10]
+    current, n_new, n_skip, n_fetch = {}, 0, 0, 0
     for u, lm in entries.items():
         if u in old and lastmods.get(u) == lm:
             current[u] = old[u]
             continue
-        s = jobposting_from_html(_html(f.get(u)), u)
-        if s:
-            current[u] = _finish_subject(src, s, u)
-            lastmods[u] = lm
-            n_new += 1
+        if skipped.get(u) == lm:
+            continue
+        if n_fetch >= limit:
+            if u in old:  # modifiée mais plafond atteint : on garde l'ancienne version
+                current[u] = old[u]
+            continue
+        n_fetch += 1
+        try:
+            s = jobposting_from_html(_html(f.get(u)), u)
+        except requests.RequestException as e:  # page en échec (réseau, veille) : reprise au passage suivant
+            log.warning("offre ignorée pour ce passage (%s) : %s", e.__class__.__name__, u)
+            if u in old:
+                current[u] = old[u]
+            continue
+        if not s:
+            continue
+        country = getattr(s, "_country", "")
+        expired = getattr(s, "_valid_through", "") and s._valid_through < today
+        if (countries and country and country not in countries) or expired:
+            skipped[u] = lm
+            n_skip += 1
+            continue
+        current[u] = _finish_subject(src, s, u)
+        lastmods[u] = lm
+        n_new += 1
     _write_jsonl(src, current)
     st["checked"] = now()
-    return f"{len(entries)} offres PFE dans le sitemap, {n_new} nouvelle(s)/modifiée(s), " \
-           f"{len(set(old) - set(entries))} retirée(s)"
+    pending = sum(1 for u, lm in entries.items()
+                  if not (u in current and lastmods.get(u) == lm) and skipped.get(u) != lm)
+    msg = f"{len(entries)} offres PFE dans le sitemap, {n_new} nouvelle(s)/modifiée(s), " \
+          f"{len(set(old) - set(entries))} retirée(s)"
+    if n_skip:
+        msg += f", {n_skip} ignorée(s) (hors pays ou expirées)"
+    if pending:
+        msg += f", {pending} restant à collecter aux prochains passages"
+    return msg
 
 
 COLLECTORS = {"pdf_url": collect_pdf_url, "pdf_index_table": collect_pdf_index_table,

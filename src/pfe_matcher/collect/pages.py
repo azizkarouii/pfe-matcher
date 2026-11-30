@@ -14,6 +14,7 @@ import re
 from bs4 import BeautifulSoup, NavigableString
 
 from ..schema import Subject
+from ..text_utils import find_duration
 
 SECTION_MAP = {
     "description": ("contexte", "context", "description", "objectif", "objective", "présentation",
@@ -134,21 +135,35 @@ def jobposting_from_html(html: str, url: str) -> Subject | None:
     if isinstance(loc, list):
         loc = loc[0] if loc else {}
     addr = loc.get("address", {}) if isinstance(loc, dict) else {}
+    country = ""
     if isinstance(addr, dict):
-        location = ", ".join(x for x in (addr.get("addressLocality"), addr.get("addressCountry")) if isinstance(x, str))
+        country = addr.get("addressCountry") or ""
+        if isinstance(country, dict):
+            country = country.get("name", "")
+        locality = addr.get("addressLocality") if isinstance(addr.get("addressLocality"), str) else ""
+        # code pays ISO -> nom lisible ; pour la Tunisie, la ville suffit (le gazetteer complète)
+        cname = COUNTRY_NAMES.get(country.upper(), country) if isinstance(country, str) else ""
+        location = ", ".join(x for x in (locality, "" if cname == "Tunisie" and locality else cname) if x)
     else:
         location = str(addr)
     desc = _html_to_text(jp.get("description", ""))
     parts = re.split(r"(?im)^\s*(?:technos?|technologies|comp[ée]tences|profil(?: recherch[ée])?|skills)\s*:?", desc, maxsplit=1)
-    return Subject(
+    s = Subject(
         company=org.get("name", "") if isinstance(org, dict) else str(org),
         title=htmlmod.unescape(jp.get("title", "")),
         description=desc,
         requirements=parts[1].strip() if len(parts) > 1 else "",
         location=location,
-        duration=f"publié {jp.get('datePosted', '')[:10]}" + (
-            f", jusqu'au {jp['validThrough'][:10]}" if jp.get("validThrough") else ""),
+        duration=find_duration(desc),
     )
+    # métadonnées utiles au collecteur (filtre pays, offres expirées) ; non stockées
+    s._country = country.upper() if isinstance(country, str) else ""
+    s._valid_through = str(jp.get("validThrough") or "")[:10]
+    return s
+
+
+COUNTRY_NAMES = {"TN": "Tunisie", "MA": "Maroc", "FR": "France", "DZ": "Algérie", "DE": "Allemagne",
+                 "BE": "Belgique", "CA": "Canada", "SN": "Sénégal", "CI": "Côte d'Ivoire"}
 
 
 PAGE_PARSERS = {"sections": sections_page, "generic": generic_page, "jobposting": jobposting_from_html}
