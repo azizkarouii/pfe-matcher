@@ -1,18 +1,18 @@
 # Résultats expérimentaux
 
-## Classement (5 CV, 422 jugements)
+## Classement (5 CV, 557 jugements)
 
 P@K, R@K, MAP : pertinent = note ≥ 1. P2@K, MAP2 : pertinent = note 2 (strict). nDCG gradué. Les sujets non annotés comptent comme non pertinents (voir judged@K).
 
 | method                     |   P@5 |   R@5 |   nDCG@5 |   P2@5 |   judged@5 |   P@10 |   R@10 |   nDCG@10 |   P2@10 |   judged@10 |   MAP |   MAP2 |
 |:---------------------------|------:|------:|---------:|-------:|-----------:|-------:|-------:|----------:|--------:|------------:|------:|-------:|
-| exact                      |  1    | 0.089 |    0.858 |   0.76 |          1 |   0.9  |  0.156 |     0.8   |    0.7  |           1 | 0.501 |  0.453 |
-| tfidf                      |  1    | 0.089 |    0.915 |   0.88 |          1 |   0.98 |  0.173 |     0.885 |    0.82 |           1 | 0.61  |  0.585 |
-| embedding                  |  0.88 | 0.078 |    0.731 |   0.64 |          1 |   0.88 |  0.155 |     0.73  |    0.64 |           1 | 0.503 |  0.428 |
-| hybrid (poids défaut)      |  1    | 0.089 |    0.926 |   0.92 |          1 |   1    |  0.178 |     0.934 |    0.92 |           1 | 0.66  |  0.659 |
-| hybrid (poids appris, LOO) |  1    | 0.089 |    0.907 |   0.88 |          1 |   1    |  0.178 |     0.931 |    0.92 |           1 | 0.706 |  0.674 |
+| exact                      |  1    | 0.066 |    0.908 |   0.84 |          1 |   0.98 |  0.128 |     0.838 |    0.72 |        1    | 0.356 |  0.334 |
+| tfidf                      |  1    | 0.066 |    0.858 |   0.8  |          1 |   0.98 |  0.128 |     0.884 |    0.86 |        1    | 0.377 |  0.385 |
+| embedding                  |  0.96 | 0.064 |    0.784 |   0.64 |          1 |   0.96 |  0.126 |     0.809 |    0.72 |        1    | 0.374 |  0.344 |
+| hybrid (poids défaut)      |  1    | 0.066 |    0.952 |   0.92 |          1 |   1    |  0.132 |     0.949 |    0.92 |        1    | 0.496 |  0.548 |
+| hybrid (poids appris, LOO) |  1    | 0.066 |    0.971 |   0.96 |          1 |   0.98 |  0.13  |     0.958 |    0.94 |        0.98 | 0.516 |  0.575 |
 
-Poids hybrides appris sur tous les CV : `{'exact': 0.2, 'tfidf': 0.3, 'embedding': 0.5}`
+Poids hybrides appris sur tous les CV : `{'exact': 0.3, 'tfidf': 0.3, 'embedding': 0.4}`
 
 ## Extraction de compétences (40 sujets annotés)
 
@@ -48,3 +48,18 @@ Sensibilité au seuil de liaison τ (dict+emb) :
 | entreprise | 1.000 | 0.975 | 0.987 | 39 | 0 | 1 |
 | durée | 1.000 | 0.963 | 0.981 | 26 | 0 | 1 |
 | localisation | 0.880 | 0.846 | 0.863 | 22 | 3 | 4 |
+
+## Dédoublonnage (97 paires annotées)
+
+Précision = part des paires fusionnées qui sont réellement le même sujet (échantillon stratifié par règle, tiré avant la correction de la règle « titre+description »).
+
+| Règle | Paires jugées | Précision | Fusions dans le corpus |
+|---|---|---|---|
+| sémantique (agrégateur écarté) | 15 | 1.00 | 86 |
+| sémantique (titre défectueux remplacé) | 15 | 0.93 | 24 |
+| titre (agrégateur) | 15 | 1.00 | 653 |
+| titre+contenu (sources différentes) | 1 | 1.00 | 1 |
+| titre+description | 11 | 0.36 | 11 |
+
+Précision globale (échantillon) : 0.86. Paires juste sous le seuil sémantique : 18% de doublons manqués sur 40 jugées.
+Rappel estimé (borne haute : les doublons manqués hors de cette bande ne sont pas comptés) : 0.98.

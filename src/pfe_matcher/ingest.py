@@ -74,10 +74,58 @@ def nlp_skills(s: Subject) -> dict | None:
     return _SKILL_CACHE[key]
 
 
+PARSE_CACHE = config.PROCESSED / "parse_cache"
+
+
+def _parsed_path(key: str, sha: str) -> Path:
+    return PARSE_CACHE / (hashlib.sha1(f"{key}|{sha}".encode()).hexdigest()[:20] + ".json")
+
+
+def _save_parsed(key: str, sha: str, subs: list[Subject]) -> None:
+    """Sujets d'un book analysé, conservés même s'ils sont ensuite écartés comme doublons :
+    un book inchangé n'est plus jamais ré-analysé (ni ré-OCRisé)."""
+    PARSE_CACHE.mkdir(parents=True, exist_ok=True)
+    _parsed_path(key, sha).write_text(json.dumps([s.to_dict() for s in subs], ensure_ascii=False),
+                                      encoding="utf-8")
+
+
+def _load_parsed(key: str, sha: str) -> list[Subject]:
+    f = _parsed_path(key, sha)
+    if not f.exists():
+        return []
+    return [Subject.from_dict(d) for d in json.loads(f.read_text(encoding="utf-8"))]
+
+
+_ENRICH_CACHE: dict | None = None
+ENRICH_CACHE_PATH = config.PROCESSED / "enrich_cache.json"
+
+
+def _enrich_cache() -> dict:
+    global _ENRICH_CACHE
+    if _ENRICH_CACHE is None:
+        _ENRICH_CACHE = json.loads(ENRICH_CACHE_PATH.read_text(encoding="utf-8")) if ENRICH_CACHE_PATH.exists() else {}
+    return _ENRICH_CACHE
+
+
+def _enrich_signature() -> str:
+    """Change quand la taxonomie ou la méthode d'extraction change (le cache est alors ignoré)."""
+    from .skill_nlp import current_method
+    tax = config.TAXONOMY.stat()
+    return f"{current_method()}|{tax.st_size}|{int(tax.st_mtime)}"
+
+
 def enrich(subjects: list[Subject]) -> list[Subject]:
+    """Compétences (dictionnaire + NLP) et localisation. Résultat mis en cache par contenu :
+    un sujet inchangé n'est pas ré-analysé à la collecte suivante."""
     ext = get_extractor()
+    cache, sig = _enrich_cache(), _enrich_signature()
     for s in subjects:
         s.finalize()
+        meta_loc = getattr(s, "_meta_location", "")
+        ckey = hashlib.sha1(f"{sig}|{s.content_hash}|{s.location}|{meta_loc}".encode()).hexdigest()[:24]
+        if ckey in cache:
+            s.skills, s.extra_skills, s.location = cache[ckey]
+            continue
         # les compétences explicitement demandées pèsent plus : on les extrait du
         # texte complet (titre + description + exigences + profil)
         s.skills = ext.extract_list(s.skill_text())
@@ -91,9 +139,10 @@ def enrich(subjects: list[Subject]) -> list[Subject]:
             s.location = extract_location(s.location) or s.location
         else:
             parts = (s.profile, s.description, s.tasks, s.requirements)
-            meta_loc = getattr(s, "_meta_location", "")
             s.location = (extract_location("\n".join(x for x in parts if x))
                           or extract_location(meta_loc) or meta_loc)
+        cache[ckey] = [s.skills, s.extra_skills, s.location]
+    ENRICH_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
     return subjects
 
 
@@ -144,8 +193,9 @@ def load_web_subjects() -> list[Subject]:
     return out
 
 
-def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
-    store = store or Store()
+def gather_subjects(store: Store, force: bool = False):
+    """Tous les sujets avant dédoublonnage (books + web), le rapport par fichier, les fichiers
+    à enregistrer et l'ensemble des sources secondaires (agrégateurs)."""
     all_subjects: list[Subject] = []
     report = {"files": []}
     pending_files = []  # enregistrés seulement après l'écriture en base (cohérence du cache)
@@ -155,9 +205,10 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
         sha = book_key_sha(pdf)
         info =None if force else store.file_info(key)
         unchanged = info is not None and info["sha1"] == sha
-        cached = store.subjects_from_file(key) if unchanged else []
-        # fichier inchangé : on reprend ses sujets en base ; s'il n'en avait aucun
-        # (ex. book scanné illisible), on ne le re-parse pas (évite un OCR à chaque collecte)
+        # fichier inchangé : sujets repris du cache d'analyse (y compris ceux écartés comme
+        # doublons, absents de la base), sinon de la base ; un book sans sujet n'est pas
+        # re-parsé (évite un OCR à chaque collecte)
+        cached = (_load_parsed(key, sha) or store.subjects_from_file(key)) if unchanged else []
         if unchanged and (cached or info["n_subjects"] == 0):
             subs = cached
             report["files"].append({"file": key, "parser": "cache", "subjects": len(subs)})
@@ -171,6 +222,7 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
                 s.source_file = key
             apply_meta(subs, pdf, parser)
             subs = enrich(subs)
+            _save_parsed(key, sha, subs)
             pending_files.append((key, sha, parser, len(subs)))
             report["files"].append({"file": key, "parser": parser, "subjects": len(subs)})
         prefer = _meta(pdf).get("prefer_source")
@@ -199,6 +251,12 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
     # agrégateurs (« dedup": "secondary » dans sources.json) : leurs doublons d'un book déjà présent sont écartés
     secondary = frozenset(f"web:{s['name']}" for s in json.loads(config.SOURCES.read_text(encoding="utf-8"))["sources"]
                           if s.get("dedup") == "secondary")
+    return all_subjects, report, pending_files, secondary
+
+
+def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
+    store = store or Store()
+    all_subjects, report, pending_files, secondary = gather_subjects(store, force)
     unique, removed = deduplicate(all_subjects, secondary=secondary)
     filter_extras(unique)
     new, updated = store.upsert(unique)

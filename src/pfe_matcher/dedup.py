@@ -2,7 +2,9 @@
 puis quasi-doublons (même entreprise, titres et contenus très proches)."""
 from __future__ import annotations
 
+import hashlib
 import re
+from functools import lru_cache
 
 from rapidfuzz import fuzz
 
@@ -14,18 +16,31 @@ def _richness(s: Subject) -> int:
     return len(s.full_text()) + 50 * len(s.skills)
 
 
-def same_company(a: str, b: str) -> bool:
-    """Noms proches (« Telnet » / « TELNET Holding ») ou sigle (« IID » /
-    « International Information Developments »)."""
-    na, nb = normalize(a), normalize(b)
+@lru_cache(maxsize=None)
+def _same_company_norm(na: str, nb: str) -> bool:
     if not na or not nb:
         return False
     if fuzz.token_set_ratio(na, nb) >= 90:
         return True
+
     def initials(x):
         return "".join(w[0] for w in x.split() if len(w) >= 3)
     sa, sb = na.replace(" ", ""), nb.replace(" ", "")
     return (len(sa) >= 2 and sa == initials(nb)) or (len(sb) >= 2 and sb == initials(na))
+
+
+def same_company(a: str, b: str) -> bool:
+    """Noms proches (« Telnet » / « TELNET Holding ») ou sigle (« IID » /
+    « International Information Developments »)."""
+    return _same_company_norm(*sorted((normalize(a), normalize(b))))
+
+
+_REF = re.compile(r"\b[A-Z]{2,}[A-Z0-9]*[-_/]?[A-Z]*\d{1,3}(?:[-/]\d{1,3})?\b")
+
+
+def _ref_codes(text: str) -> set[str]:
+    """Codes de référence cités en début de description (« SCM-01 », « TAC-DIG002/27 »)."""
+    return set(_REF.findall(text[:400]))
 
 
 def is_duplicate(k: Subject, s: Subject, threshold: int = 92,
@@ -35,34 +50,105 @@ def is_duplicate(k: Subject, s: Subject, threshold: int = 92,
     — entre deux sources différentes (book PDF et site publiant la même offre) — même contenu
     une fois reformaté. Face à un agrégateur (source secondaire, ex. PFEBooks, qui reformule
     les sujets des books), des titres très proches suffisent."""
+    return duplicate_reason(k, s, threshold, secondary) is not None
+
+
+def duplicate_reason(k: Subject, s: Subject, threshold: int = 92,
+                     secondary: frozenset[str] = frozenset()) -> str | None:
+    """Règle qui fait de `s` un doublon de `k` (None sinon) : voir is_duplicate."""
     if not same_company(k.company, s.company):
-        return False
+        return None
+    # une même source ne publie pas deux fois le même sujet sous deux titres : des titres
+    # différents y désignent des variantes distinctes (« (Tunis) » / « (Sfax) », « - Ingénieur
+    # mécanique » / « - Ingénieur automatisme », « CRM » / « SRM ») au texte d'introduction commun
+    if k.source_file == s.source_file:
+        if normalize(k.title) != normalize(s.title):
+            return None
+        # même titre mais références différentes (« TAC-DIG002/27 » / « TAC-DIG003/27 »)
+        ra, rb = _ref_codes(k.description), _ref_codes(s.description)
+        if ra and rb and ra != rb:
+            return None
     title = fuzz.token_set_ratio(normalize(k.title), normalize(s.title))
-    if title >= threshold and             fuzz.ratio(normalize(k.description[:300]), normalize(s.description[:300])) >= 80:
-        return True
+    if title >= threshold and \
+            fuzz.ratio(normalize(k.description[:300]), normalize(s.description[:300])) >= 80:
+        return "titre+description"
     if k.source_file == s.source_file or title < 90:
-        return False
+        return None
     if k.source in secondary or s.source in secondary:
-        return True
-    return fuzz.token_set_ratio(normalize(k.description[:800]), normalize(s.description[:800])) >= 78
+        return "titre (agrégateur)"
+    if fuzz.token_set_ratio(normalize(k.description[:800]), normalize(s.description[:800])) >= 78:
+        return "titre+contenu (sources différentes)"
+    return None
 
 
-def deduplicate(subjects: list[Subject], threshold: int = 92,
-                secondary: frozenset[str] = frozenset()) -> tuple[list[Subject], list[tuple[str, str]]]:
+def deduplicate(subjects: list[Subject], threshold: int = 92, secondary: frozenset[str] = frozenset(),
+                reasons: dict[str, str] | None = None) -> tuple[list[Subject], list[tuple[str, str]]]:
     """Retourne (sujets uniques, paires (gardé, supprimé)). Les sujets des sources secondaires
-    (agrégateurs) passent en dernier : en cas de doublon, la version d'origine est gardée."""
+    (agrégateurs) passent en dernier : en cas de doublon, la version d'origine est gardée.
+    Les comparaisons se font uniquement entre sujets d'entreprises au nom proche (index par
+    entreprise) : le coût ne croît plus avec le carré de la taille du corpus."""
     kept: list[Subject] = []
+    kept_ids: dict[str, Subject] = {}
+    by_company: dict[str, list[Subject]] = {}
     removed: list[tuple[str, str]] = []
     for s in sorted(subjects, key=lambda x: (x.source in secondary, -_richness(x))):
-        dup = next((k for k in kept if k.id == s.id or is_duplicate(k, s, threshold, secondary)), None)
+        dup = kept_ids.get(s.id)
+        why = "identifiant identique" if dup is not None else None
+        if dup is None:
+            ns = normalize(s.company)
+            for name, group in by_company.items():
+                if _same_company_norm(*sorted((name, ns))):
+                    for k in group:
+                        why = duplicate_reason(k, s, threshold, secondary)
+                        if why:
+                            dup = k
+                            break
+                    if dup:
+                        break
         if dup:
             removed.append((dup.id, s.id))
+            if reasons is not None:
+                reasons[s.id] = why
         else:
             kept.append(s)
+            kept_ids[s.id] = s
+            by_company.setdefault(normalize(s.company), []).append(s)
     if secondary and any(s.source in secondary for s in kept):
         kept, extra = semantic_dedup(kept, secondary)
         removed += extra
+        if reasons is not None:
+            sec_ids = {s.id for s in subjects if s.source in secondary}
+            for _, rem_id in extra:
+                reasons[rem_id] = ("sémantique (agrégateur écarté)" if rem_id in sec_ids
+                                   else "sémantique (titre défectueux remplacé)")
     return kept, removed
+
+
+_EMB: dict | None = None
+
+
+def encode_cached(texts: list[str]):
+    """Embeddings normalisés, mis en cache sur disque par texte : le dédoublonnage sémantique
+    ne recalcule que les textes nouveaux."""
+    import pickle
+
+    import numpy as np
+
+    from . import config
+    from .matching.rankers import embed
+    global _EMB
+    path = config.PROCESSED / "emb_cache" / "dedup_texts.pkl"
+    if _EMB is None:
+        _EMB = pickle.loads(path.read_bytes()) if path.exists() else {}
+    keys = [hashlib.sha1((config.EMBEDDING_MODEL + "|" + t).encode()).hexdigest()[:20] for t in texts]
+    todo = [i for i, k in enumerate(keys) if k not in _EMB]
+    if todo:
+        vecs = embed([texts[i] for i in todo])
+        for i, v in zip(todo, vecs):
+            _EMB[keys[i]] = v.astype(np.float32)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(pickle.dumps(_EMB))
+    return np.stack([_EMB[k] for k in keys]) if keys else np.zeros((0, 1), dtype=np.float32)
 
 
 def _short_title(title: str) -> str:
@@ -79,7 +165,6 @@ def semantic_dedup(subjects: list[Subject], secondary: frozenset[str], threshold
     import numpy as np
     from scipy.optimize import linear_sum_assignment
 
-    from .matching.rankers import get_model
 
     sec = [s for s in subjects if s.source in secondary]
     orig = [s for s in subjects if s.source not in secondary]
@@ -91,13 +176,12 @@ def semantic_dedup(subjects: list[Subject], secondary: frozenset[str], threshold
             groups.setdefault(tuple(o.id for o in cands), (cands, []))[1].append(s)
     if not groups:
         return subjects, []
-    model = get_model()
     drop: dict[str, str] = {}      # sujet de l'agrégateur écarté -> sujet d'origine gardé
     replaced: dict[str, str] = {}  # sujet d'origine mal extrait écarté -> sujet de l'agrégateur gardé
     for cands, ws in groups.values():
         items = ws + cands
-        full = model.encode([f"{x.title}. {x.description[:600]}" for x in items], normalize_embeddings=True)
-        short = model.encode([_short_title(x.title) for x in items], normalize_embeddings=True)
+        full = encode_cached([f"{x.title}. {x.description[:600]}" for x in items])
+        short = encode_cached([_short_title(x.title) for x in items])
         k = len(ws)
         sim = 0.5 * (full[:k] @ full[k:].T) + 0.5 * (short[:k] @ short[k:].T)
         for i, j in zip(*linear_sum_assignment(-sim)):
@@ -110,8 +194,8 @@ def semantic_dedup(subjects: list[Subject], secondary: frozenset[str], threshold
         rest = [s for s in ws if s.id not in drop]
         bad = [o for o in cands if o.id not in matched and bad_title(o.title)]
         if rest and bad:
-            a = model.encode([f"{x.title}. {x.description[:800]}" for x in rest], normalize_embeddings=True)
-            b = model.encode([_body(x.description) for x in bad], normalize_embeddings=True)
+            a = encode_cached([f"{x.title}. {x.description[:800]}" for x in rest])
+            b = encode_cached([_body(x.description) for x in bad])
             sim2 = a @ b.T
             for i, j in zip(*linear_sum_assignment(-sim2)):
                 if float(sim2[i, j]) >= bad_threshold:

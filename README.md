@@ -66,7 +66,7 @@ la remplace.
 .venv\Scripts\python -m pfe_matcher evaluate              # toutes les métriques -> results/report.md
 .venv\Scripts\python -m pfe_matcher watch --once          # collecte + ingestion + notifications
 .venv\Scripts\python scripts\segmentation_report.py       # sujets extraits vs annoncés, par book
-.venv\Scripts\python -m pytest                            # 36 tests
+.venv\Scripts\python -m pytest                            # 41 tests
 ```
 
 **Tâche planifiée** : `PFE-Matcher-Watch` exécute la collecte, l'ingestion et les notifications
@@ -115,8 +115,8 @@ data/raw/web/           sujets collectés sur le web (JSONL)
 data/sources/           sources.json (configuration) + state.json (état incrémental)
 data/taxonomy/          skills.json (153 compétences, alias FR/EN)
 data/models/            GLiNER (optionnel)
-data/annotations/       pertinence, compétences de référence, champs de référence
-data/processed/         pfe.sqlite, subjects.csv / .jsonl, caches (embeddings, compétences)
+data/annotations/       pertinence, compétences, champs et paires de doublons de référence
+data/processed/         pfe.sqlite, subjects.csv / .jsonl, caches (books analysés, enrichissement, embeddings)
 results/                report.md et métriques CSV
 src/pfe_matcher/
   parsers/        capgemini, draxlmaier, etafakna, tradrly (+ tradrly 2027 par OCR ciblé),
@@ -127,24 +127,28 @@ src/pfe_matcher/
   locations.py    gazetteer des lieux (villes, gouvernorats, zones, télétravail / hybride)
   cv_parser.py    lecture du CV (PDF/DOCX/TXT, OCR, accents LaTeX), sections, compétences
   cv_structure.py formation (diplôme, école, années), expériences (rôle, entreprise, durée), projets
-  ingest.py       pipeline : parsing, enrichissement, dédoublonnage, base, exports
+  dedup.py        dédoublonnage multi-sources (règles, appariement sémantique, titres défectueux)
+  ingest.py       pipeline : parsing, enrichissement, dédoublonnage, base, exports (caches)
   matching/       rankers.py (4 approches) + explain.py (explications)
-  evaluation/     metrics, annotation, evaluate (classement), fields (champs), skills_nlp (compétences)
+  evaluation/     metrics, annotation, evaluate (classement), fields (champs), skills_nlp (compétences),
+                  dedup_eval (dédoublonnage)
   notify.py       notifications (JSON + e-mail)
 api/main.py · front/ (Angular) · app/streamlit_app.py · scripts/ · tests/
 ```
 
-## Corpus (au 20/11/2026)
+## Corpus (au 01/12/2026)
 
-**800 sujets actifs**, dont **592 pour la campagne 2026-2027** et 208 pour 2025-2026, issus de
-38 books PDF et de 2 sites web. Taux de remplissage des champs :
+**3 046 sujets actifs**, dont **2 838 pour la campagne 2026-2027** et 208 pour 2025-2026, proposés
+par 184 entreprises et issus de 80 books PDF et de 3 sites web. Répartition par source (après
+dédoublonnage) : PFEBooks 1 671, books de TheTunisianEngineers 853, books déposés à la main 276,
+Nuthora 172, books statiques téléchargés 69, site ATS Digital 5.
 
 | Titre | Entreprise | Description | Compétences | Localisation | Durée | Lien ou contact |
 |---|---|---|---|---|---|---|
-| 100 % | 100 % | 95 % | 87 % | 80 % | 77 % | 84 % |
+| 100 % | 100 % | 99 % | 94 % | 94 % | 63 % | 96 % |
 
-La localisation est passée de 57 % à 80 % grâce au gazetteer et aux métadonnées des sources.
-30 % des sujets (237) ont au moins une compétence hors taxonomie détectée par NLP.
+37 % des sujets (1 114) ont au moins une compétence hors taxonomie détectée par NLP. 43 sujets
+gardent un titre mal extrait (« DIRECTION MARKETING REF 16 ») faute d'une autre version.
 
 ## Collecte web (sources et éthique)
 
@@ -156,6 +160,7 @@ si bien qu'un passage sans nouveauté ne fait qu'une requête par source.
 |---|---|---|---|
 | thetunisianengineers.com/pfe/2027 | **périodique** (colonne « Date Added ») | `pdf_index_table` | 25 PFE books 2027, avec métadonnées (entreprise, lieu, domaine, nombre de stages) |
 | edu.nuthora.com/pfe | **périodique** (campagne jusqu'au 31/01/2027) | `html_catalog` | 172 fiches (contexte, objectif, livrables, compétences) |
+| pfebooks.com (fiches /stages/) | **périodique** (agrégateur de PFE books) | `jobposting_sitemap` | environ 2 800 offres en JSON-LD `JobPosting` ; offres hors Tunisie et expirées ignorées, 900 pages au plus par passage ; **source secondaire** pour le dédoublonnage |
 | ats-digital.com (jobs) | **périodique** (site carrières) | `jobposting_sitemap` | offres PFE en JSON-LD `JobPosting`, détection par `lastmod` |
 | itserv.tn, NeoXam, ODDO BHF, Medianet, ENET'Com | **statique** (un PDF par book) | `pdf_url` | books 2025-2026 (requête conditionnelle, puis comparaison SHA-1) |
 | VCM Tunisia | statique | `pdf_url` | **désactivé** : mise en page en tableaux illisible, 0 sujet |
@@ -172,6 +177,35 @@ TheTunisianEngineers est respecté : aucun modèle n'est entraîné sur ce conte
 bandes, choisit le titre par taille de police et exclut les pages de présentation. Les pages en
 image passent par l'OCR. Pour Tradrly 2027 (diapositives en image), seules la colonne de texte et
 le bandeau du bas sont OCRisés, à 300 dpi, ce qui évite le bruit des maquettes d'écran.
+
+## Dédoublonnage multi-sources
+
+Un même sujet peut arriver par plusieurs canaux : un PFE book déposé à la main et le même book
+téléchargé sur TheTunisianEngineers, une offre de site carrières reprise dans un book, et surtout
+PFEBooks, qui republie les sujets des books en les **reformulant** (« Un coach personnel IA dans
+l'application. » devient « Coach personnel IA pour application de sport - Singleton »).
+`dedup.py` compare uniquement des sujets d'entreprises au nom proche (« Telnet » / « TELNET
+Holding », sigles « IID » / « International Information Developments ») et de même campagne :
+
+1. **règles de surface** : titres très proches (RapidFuzz) et début de description quasi identique ;
+   entre deux sources différentes, contenu proche une fois reformaté ; face à un agrégateur, titre
+   très proche. Dans une même source, deux titres différents sont deux variantes distinctes
+   (« (Tunis) » / « (Sfax) », « - Ingénieur mécanique » / « - Ingénieur automatisme »), de même
+   qu'un même titre avec deux références (« TAC-DIG002/27 » / « TAC-DIG003/27 ») ;
+2. **appariement sémantique un à un** : pour chaque entreprise, les sujets de l'agrégateur sont
+   affectés aux sujets d'origine (algorithme hongrois sur la similarité des embeddings, moyenne
+   titre seul / titre + description, seuil 0,67) ; la version d'origine est gardée ;
+3. **titres mal extraits** : un sujet d'origine au titre défectueux (« Description du sujet »,
+   « DIRECTION TECHNOLOGIE REF 10 ») est remplacé par la version de l'agrégateur si leurs
+   descriptions concordent (similarité ≥ 0,78) ;
+4. **réglage par book** : `prefer_source` dans le `.meta.json` remplace un book trop mal découpé
+   (Orange) par la source indiquée, tant qu'elle publie les sujets de l'entreprise.
+
+**Performances de l'intégration** : chaque book analysé est conservé dans
+`data/processed/parse_cache/` (y compris ceux dont tous les sujets sont des doublons),
+l'enrichissement (compétences, localisation) et les embeddings du dédoublonnage sont mis en cache
+par contenu, et les comparaisons ne se font qu'à l'intérieur d'une même entreprise. Une intégration
+sans nouveauté passe de 807 s à 31 s : seuls les books et offres nouveaux ou modifiés sont traités.
 
 ## Extraction des compétences : dictionnaire et NLP
 
@@ -216,23 +250,30 @@ front. Les noms d'entreprises ou de produits internes et les mots génériques e
 
 Annotations (dans `data/annotations/`), établies par annotation assistée par LLM selon des
 critères écrits :
-- `relevance_<cv>.csv` : **422 jugements de pertinence** (5 CV, corpus de 781 sujets) sur des
-  pools = union du top 15 de chaque méthode + 10 sujets aléatoires, présentés mélangés. Notes :
+- `relevance_<cv>.csv` : **557 jugements de pertinence** (5 CV) : 422 sur le corpus de 781 sujets
+  (union du top 15 de chaque méthode + 10 sujets aléatoires, présentés mélangés), puis 135 ajoutés
+  pour couvrir le top 10 de chaque méthode (y compris l'hybride) sur le corpus de 3 046 sujets. Notes :
   **2** sujet adapté au profil, **1** envisageable avec des lacunes importantes, **0** hors profil ;
 - `extraction_gold.csv` : compétences réellement demandées pour 40 sujets (noms de la taxonomie) ;
 - `fields_gold.csv` : titre, entreprise, durée et localisation de 40 sujets, établis à partir du
   **texte brut des pages** (sans voir la sortie du système) ;
-- `extra_skills_judged.csv` : chaque terme hors taxonomie trouvé, jugé « compétence » ou non.
+- `extra_skills_judged.csv` : chaque terme hors taxonomie trouvé, jugé « compétence » ou non ;
+- `dedup_gold.csv` : 97 paires de sujets (fusionnées, par règle, ou juste sous le seuil
+  sémantique), jugées « même sujet » ou non.
 
-**Classement** (moyenne sur les 5 CV ; tous les sujets du top 10 sont annotés) :
+**Classement** (moyenne sur les 5 CV, corpus de 3 046 sujets ; 98 à 100 % du top 10 annoté) :
 
-| Méthode | P@10 | P2@10 (strict) | nDCG@10 | MAP |
-|---|---|---|---|---|
-| Compétences (exact) | 0,90 | 0,70 | 0,80 | 0,50 |
-| TF-IDF | 0,98 | 0,82 | 0,89 | 0,61 |
-| Sémantique (embeddings) | 0,88 | 0,64 | 0,73 | 0,50 |
-| **Hybride** | **1,00** | **0,92** | **0,93** | 0,66 |
-| Hybride, poids appris (LOO) | 1,00 | 0,92 | 0,93 | **0,71** |
+| Méthode | P@10 | P2@10 (strict) | nDCG@10 | MAP | nDCG@10 sur 781 sujets |
+|---|---|---|---|---|---|
+| Compétences (exact) | 0,98 | 0,72 | 0,84 | 0,35 | 0,80 |
+| TF-IDF | 0,98 | 0,86 | 0,88 | 0,38 | 0,89 |
+| Sémantique (embeddings) | 0,96 | 0,72 | 0,81 | 0,37 | 0,73 |
+| **Hybride** | **1,00** | 0,92 | 0,95 | 0,50 | **0,93** |
+| Hybride, poids appris (LOO) | 0,98 | **0,94** | **0,96** | **0,52** | 0,93 |
+
+Le classement des méthodes est stable quand le corpus quadruple. La MAP baisse mécaniquement : il
+y a beaucoup plus de sujets pertinents par CV, dont la plupart ne sont pas annotés (ils ne sont
+jugés que s'ils entrent dans un top). Poids appris sur les 5 CV : 0,3 / 0,3 / 0,4.
 
 L'extraction NLP des compétences améliore aussi le matching : la méthode « exacte » passe de
 0,74 à 0,80 de nDCG@10 avec dict+gliner, qui relie plus de termes à la taxonomie.
@@ -265,6 +306,20 @@ lieu, texte de la page prioritaire sur les métadonnées de la source) ont été
 d'erreurs sur **ce même échantillon** : le score « après » est donc optimiste, et un échantillon
 neuf serait nécessaire pour une mesure indépendante.
 
+**Dédoublonnage** (97 paires) :
+
+| Règle | Fusions dans le corpus | Précision (échantillon) |
+|---|---|---|
+| Titre très proche face à l'agrégateur | 653 | 1,00 (15/15) |
+| Sémantique, version de l'agrégateur écartée | 86 | 1,00 (15/15) |
+| Sémantique, titre défectueux remplacé | 24 | 0,93 (14/15) |
+| Titre + début de description | 11 → 4 | 0,36 (4/11) avant correction, 4/4 après |
+
+L'analyse des 7 erreurs de la règle « titre + description » a montré qu'il s'agissait toutes de
+variantes d'un même sujet publiées par une même source (sites, profils, références) : la règle
+ne fusionne plus deux titres différents d'une même source. Parmi 40 paires juste sous le seuil
+sémantique, 7 sont des doublons manqués (18 %) : le rappel est estimé à 0,98 au plus.
+
 ## Limites connues
 
 - Le F1 d'extraction des compétences est probablement optimiste : la taxonomie et les compétences
@@ -277,5 +332,10 @@ neuf serait nécessaire pour une mesure indépendante.
   parser `auto` couvre la plupart des books (voir `scripts/segmentation_report.py`).
 - Quelques noms de produits internes restent parmi les compétences hors taxonomie (« Weentime »,
   « SIOTH »).
-- Le corpus reste déséquilibré : quelques sources (Nuthora, Capgemini, The Bridge, Designet)
-  fournissent une grande part des sujets.
+- Le corpus reste déséquilibré : PFEBooks fournit plus de la moitié des sujets, et quelques
+  entreprises (SFBT, EY, Capgemini, Orange) une grande part.
+- Les seuils du dédoublonnage (0,67 et 0,78) ont été fixés sur quelques exemples ; l'échantillon
+  de 97 paires les valide, mais la règle « titre + description » a été corrigée sur ce même
+  échantillon.
+- Les sujets d'un book inchangé sont repris de la base : un sujet remplacé par sa version
+  PFEBooks ne réapparaît que si le book change ou si l'agrégateur ne le publie plus.

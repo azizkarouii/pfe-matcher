@@ -27,3 +27,6 @@ data/notify_config.json
 data/models/
 data/processed/skill_cache.json
 
+
+# rapport LaTeX (sources et PDF, hors dépôt)
+rapport/

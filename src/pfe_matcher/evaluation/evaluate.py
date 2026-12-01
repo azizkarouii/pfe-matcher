@@ -128,7 +128,8 @@ def evaluate_extraction(subjects: list[Subject]) -> dict | None:
 
 
 def write_report(df: pd.DataFrame, info: dict, extraction: dict | None,
-                 fields: dict | None = None, skills_cmp: dict | None = None) -> Path:
+                 fields: dict | None = None, skills_cmp: dict | None = None,
+                 dedup: dict | None = None) -> Path:
     config.RESULTS.mkdir(exist_ok=True)
     lines = ["# Résultats expérimentaux\n"]
     if not df.empty:
@@ -177,6 +178,21 @@ def write_report(df: pd.DataFrame, info: dict, extraction: dict | None,
             if not name.startswith("_"):
                 lines.append(f"| {name} | {v['precision']:.3f} | {v['recall']:.3f} | {v['f1']:.3f} | "
                              f"{v['tp']} | {v['fp']} | {v['fn']} |")
+    if dedup:
+        lines += ["", f"## Dédoublonnage ({dedup['n_pairs']} paires annotées)\n",
+                  "Précision = part des paires fusionnées qui sont réellement le même sujet "
+                  "(échantillon stratifié par règle, tiré avant la correction de la règle "
+                  "« titre+description »).\n",
+                  "| Règle | Paires jugées | Précision | Fusions dans le corpus |", "|---|---|---|---|"]
+        pop = dedup.get("population", {})
+        for r, v in dedup["per_reason"].items():
+            lines.append(f"| {r} | {v['n']} | {v['precision']:.2f} | {pop.get(r, '')} |")
+        lines.append(f"\nPrécision globale (échantillon) : {dedup['precision']:.2f}. Paires juste sous le "
+                     f"seuil sémantique : {dedup['near_dup_rate']:.0%} de doublons manqués sur "
+                     f"{dedup['near_n']} jugées.")
+        if dedup.get("recall_est") is not None:
+            lines.append(f"Rappel estimé (borne haute : les doublons manqués hors de cette bande ne sont "
+                         f"pas comptés) : {dedup['recall_est']:.2f}.")
     path = config.RESULTS / "report.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path

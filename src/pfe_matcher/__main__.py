@@ -67,8 +67,9 @@ def cmd_evaluate(a):
     subjects = Store().subjects()
     df, info = evaluate_ranking(subjects)
     methods = ("dict", "dict+emb") + (("dict+gliner", "dict+gliner+emb") if gliner_available() else ())
+    from .evaluation.dedup_eval import evaluate_dedup
     path = write_report(df, info, evaluate_extraction(subjects), evaluate_fields(subjects),
-                        compare(subjects, methods=methods))
+                        compare(subjects, methods=methods), evaluate_dedup())
     print(path.read_text(encoding="utf-8"))
 
 

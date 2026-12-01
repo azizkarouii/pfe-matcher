@@ -56,9 +56,11 @@ def test_extraction_scores():
 
 # --- dédoublonnage ---------------------------------------------------------------
 def test_dedup_near_duplicate():
-    a = Subject(company="X", title="Prevention of Ergonomic Risks", description="Reduce MSD risk in plant").finalize()
+    # même sujet publié dans deux books (sources différentes)
+    a = Subject(company="X", title="Prevention of Ergonomic Risks", description="Reduce MSD risk in plant",
+                source_file="book_2026.pdf").finalize()
     b = Subject(company="X", title="Prevention of Ergonomic Risks in the plant",
-                description="Reduce MSD risk in plant").finalize()
+                description="Reduce MSD risk in plant", source_file="book_2027.pdf").finalize()
     c = Subject(company="Y", title="Prevention of Ergonomic Risks", description="Reduce MSD risk in plant").finalize()
     kept, removed = deduplicate([a, b, c])
     assert len(kept) == 2 and len(removed) == 1
