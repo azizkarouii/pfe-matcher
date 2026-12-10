@@ -180,3 +180,16 @@ h4 {
     max-height: none;
   }
 }
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.filters .skills-field {
+  width: 300px;
+}
+
+.filters .mode {
+  height: 40px;
+  align-items: center;
+}

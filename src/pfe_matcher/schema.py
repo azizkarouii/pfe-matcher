@@ -23,6 +23,7 @@ class Subject:
     domain: str = ""
     apply_contact: str = ""
     campaign: str = ""              # campagne PFE, ex. « 2026-2027 »
+    published: str = ""             # date de publication à la source (AAAA-MM-JJ), si elle la donne
     source_url: str = ""            # URL d'origine (PDF ou page web)
     source: str = ""                # nom de la source (book, site...)
     source_file: str = ""

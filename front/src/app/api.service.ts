@@ -12,6 +12,7 @@ export interface SubjectLight {
   company: string;
   title: string;
   campaign: string;
+  published?: string;
   domain: string;
   location: string;
   duration: string;
@@ -137,6 +138,8 @@ export interface SubjectQuery {
   skill?: string;
   campaign?: string;
   source?: string;
+  skill_mode?: string;
+  added?: string;
   offset?: number;
   limit?: number;
   sort?: string;

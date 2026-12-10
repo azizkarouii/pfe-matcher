@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,7 +24,7 @@ import { sourceLabel, tidy } from '../../shared';
 @Component({
   selector: 'app-catalog',
   imports: [
-    FormsModule, MatAutocompleteModule, MatButtonModule, MatChipsModule, MatFormFieldModule, MatIconModule,
+    FormsModule, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatChipsModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule, MatSortModule, MatTableModule,
     MatTooltipModule,
   ],
@@ -49,25 +50,31 @@ export class CatalogPage {
     { initialValue: false },
   );
   readonly showFilters = signal(false);
-  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'source'];
+  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'added', 'source'];
   readonly columns = computed(() => (this.small() ? ['company', 'title'] : this.allColumns));
 
   /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
   activeFilters(): number {
-    return [this.q, this.company, this.skill, this.source].filter((x) => !!x).length;
+    return [this.q, this.company, this.source, this.added].filter((x) => !!x).length + this.skills().length;
   }
   q = '';
   company = '';
   campaign = '';
-  skill = '';
+  /** Compétences sélectionnées ; mode « all » (toutes demandées) ou « any » (au moins une). */
+  readonly skills = signal<string[]>([]);
+  skillMode: 'all' | 'any' = 'all';
   source = '';
+  added = '';
   pageIndex = 0;
   pageSize = 25;
   sort = 'company';
 
   readonly skillOptions = computed(() => {
     const t = this.skillInput().toLowerCase();
-    return (this.meta()?.skills ?? []).filter((s) => s.name.toLowerCase().includes(t)).slice(0, 30);
+    const picked = new Set(this.skills());
+    return (this.meta()?.skills ?? [])
+      .filter((s) => !picked.has(s.name) && s.name.toLowerCase().includes(t))
+      .slice(0, 30);
   });
 
   constructor() {
@@ -86,20 +93,28 @@ export class CatalogPage {
     this.search$.next();
   }
 
-  pickSkill(name: string): void {
-    this.skill = name;
-    this.skillInput.set(name);
+  pickSkill(name: string, input: HTMLInputElement): void {
+    if (!this.skills().includes(name)) this.skills.update((l) => [...l, name]);
+    input.value = '';
+    this.skillInput.set('');
     this.changed();
   }
 
-  clearSkill(): void {
-    this.skill = '';
+  removeSkill(name: string): void {
+    this.skills.update((l) => l.filter((k) => k !== name));
+    this.changed();
+  }
+
+  clearSkills(): void {
+    this.skills.set([]);
     this.skillInput.set('');
     this.changed();
   }
 
   reset(): void {
-    this.q = this.company = this.skill = this.source = '';
+    this.q = this.company = this.source = this.added = '';
+    this.skills.set([]);
+    this.skillMode = 'all';
     this.skillInput.set('');
     this.campaign = this.meta()?.campaigns[0] ?? '';
     this.changed();
@@ -120,8 +135,9 @@ export class CatalogPage {
     this.loading.set(true);
     this.api
       .subjects({
-        q: this.q, company: this.company, campaign: this.campaign, skill: this.skill, source: this.source,
-        offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
+        q: this.q, company: this.company, campaign: this.campaign, skill: this.skills().join('|'),
+        skill_mode: this.skills().length > 1 ? this.skillMode : '', source: this.source,
+        added: this.added, offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
       })
       .subscribe((p) => {
         this.rows.set(p.items);
@@ -132,6 +148,13 @@ export class CatalogPage {
 
   open(row: SubjectLight): void {
     this.api.subject(row.id).subscribe((s) => this.selected.set(s));
+  }
+
+  /** Date lisible (« 10/12/2026 ») : ISO complet (ajout) ou AAAA-MM-JJ (publication). */
+  addedOn(iso?: string | null): string {
+    if (!iso) return '—';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : new Date(iso).toLocaleDateString('fr-FR');
   }
 
   link(s: SubjectLight): string | null {

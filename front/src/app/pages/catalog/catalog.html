@@ -34,18 +34,36 @@
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Compétence</mat-label>
-    <input matInput [matAutocomplete]="auto" [ngModel]="skillInput()" (ngModelChange)="skillInput.set($event)" />
-    @if (skill) {
-      <button matSuffix mat-icon-button aria-label="Effacer" (click)="clearSkill()"><mat-icon>close</mat-icon></button>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="skills-field">
+    <mat-label>Compétences</mat-label>
+    <mat-chip-grid #chips aria-label="Compétences sélectionnées">
+      @for (k of skills(); track k) {
+        <mat-chip-row (removed)="removeSkill(k)">
+          {{ k }}
+          <button matChipRemove [attr.aria-label]="'Retirer ' + k"><mat-icon>cancel</mat-icon></button>
+        </mat-chip-row>
+      }
+      <input #skillBox [matChipInputFor]="chips" [matAutocomplete]="auto"
+             [placeholder]="skills().length ? '' : 'ex. Python, React…'"
+             [ngModel]="skillInput()" (ngModelChange)="skillInput.set($event)" />
+    </mat-chip-grid>
+    @if (skills().length) {
+      <button matSuffix mat-icon-button aria-label="Tout effacer" (click)="clearSkills()"><mat-icon>close</mat-icon></button>
     }
-    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="pickSkill($event.option.value)">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="pickSkill($event.option.value, skillBox)">
       @for (s of skillOptions(); track s.name) {
         <mat-option [value]="s.name">{{ s.name }} <span class="muted">({{ s.count }})</span></mat-option>
       }
     </mat-autocomplete>
   </mat-form-field>
+
+  @if (skills().length > 1) {
+    <mat-button-toggle-group [(ngModel)]="skillMode" (change)="changed()" hideSingleSelectionIndicator
+                             aria-label="Combinaison des compétences" class="mode">
+      <mat-button-toggle value="all" matTooltip="Le sujet demande toutes les compétences choisies">Toutes</mat-button-toggle>
+      <mat-button-toggle value="any" matTooltip="Le sujet demande au moins une des compétences choisies">Au moins une</mat-button-toggle>
+    </mat-button-toggle-group>
+  }
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
     <mat-label>Type de source</mat-label>
@@ -53,6 +71,17 @@
       <mat-option value="">Toutes</mat-option>
       <mat-option value="pfebook">PFE books (PDF)</mat-option>
       <mat-option value="web">Pages web</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Date d'ajout</mat-label>
+    <mat-select [(ngModel)]="added" (selectionChange)="changed()">
+      <mat-option value="">Toutes</mat-option>
+      <mat-option value="last">Dernière collecte</mat-option>
+      <mat-option value="1d">Dernières 24 h</mat-option>
+      <mat-option value="7d">7 derniers jours</mat-option>
+      <mat-option value="30d">30 derniers jours</mat-option>
     </mat-select>
   </mat-form-field>
 
@@ -86,6 +115,11 @@
             </div>
           </td>
         </ng-container>
+        <ng-container matColumnDef="added">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc"
+              matTooltip="Date d'entrée du sujet dans la plateforme">Ajouté le</th>
+          <td mat-cell *matCellDef="let r" class="nowrap">{{ addedOn(r.first_seen) }}</td>
+        </ng-container>
         <ng-container matColumnDef="source">
           <th mat-header-cell *matHeaderCellDef>Source</th>
           <td mat-cell *matCellDef="let r">
@@ -115,6 +149,7 @@
         <button mat-icon-button aria-label="Fermer" (click)="selected.set(null)"><mat-icon>close</mat-icon></button>
       </div>
       <div class="facts">
+        @if (s.first_seen) { <div><mat-icon inline>download_done</mat-icon> Ajouté le {{ addedOn(s.first_seen) }}</div> }
         @if (s.domain) { <div><mat-icon inline>category</mat-icon> {{ s.domain }}</div> }
         @if (s.duration) { <div><mat-icon inline>schedule</mat-icon> {{ s.duration }}</div> }
         @if (s.location) { <div><mat-icon inline>place</mat-icon> {{ s.location }}</div> }

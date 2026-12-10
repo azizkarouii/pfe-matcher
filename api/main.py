@@ -24,19 +24,24 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:4200", "http
                    allow_methods=["*"], allow_headers=["*"])
 store = Store()
 Method = Literal["exact", "tfidf", "embedding", "hybrid"]
-LIGHT = ("id", "company", "title", "campaign", "domain", "location", "duration", "skills", "extra_skills", "source",
+LIGHT = ("id", "company", "title", "campaign", "published", "domain", "location", "duration", "skills", "extra_skills", "source",
          "source_url", "source_file", "page", "extraction_method", "apply_contact")
 
 
 def _filter(subs: list[Subject], campaign: str = "", company: str = "", skill: str = "", q: str = "",
-            source: str = "") -> list[Subject]:
+            source: str = "", skill_mode: str = "all") -> list[Subject]:
+    """`skill` : une ou plusieurs compétences séparées par « | » ; `skill_mode` : « all » (le sujet
+    les demande toutes) ou « any » (au moins une)."""
+    wanted = [k for k in skill.split("|") if k]
     out = []
     for s in subs:
+        if wanted:
+            hits = sum(k in s.skills for k in wanted)
+            if hits == 0 or (skill_mode != "any" and hits < len(wanted)):
+                continue
         if campaign and s.campaign != campaign:
             continue
         if company and normalize(company) != normalize(s.company):
-            continue
-        if skill and skill not in s.skills:
             continue
         if source and not s.source.startswith(source):
             continue
@@ -65,15 +70,39 @@ def meta():
     }
 
 
+def _last_collect() -> tuple[str | None, set[str]]:
+    """Date et sujets de la dernière intégration ayant apporté des sujets nouveaux."""
+    for r in store.runs(50):
+        ids = json.loads(r["new_ids"] or "[]")
+        if ids:
+            return r["ts"], set(ids)
+    return None, set()
+
+
 @app.get("/subjects")
-def list_subjects(q: str = "", company: str = "", skill: str = "", campaign: str = "", source: str = "",
-                  offset: int = 0, limit: int = 25, sort: str = "company"):
-    subs = _filter(store.subjects(), campaign, company, skill, q, source)
+def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: str = "all", campaign: str = "",
+                  source: str = "", added: str = "", offset: int = 0, limit: int = 25, sort: str = "company"):
+    """`added` : « last » (dernière collecte avec nouveautés) ou « 7d », « 30d »… (ajoutés depuis N jours).
+    `sort` : company, title, campaign, skills, added, published (préfixe « - » = décroissant ;
+    les sujets sans date de publication restent en fin de liste)."""
+    subs = _filter(store.subjects(), campaign, company, skill, q, source, skill_mode)
+    if added == "last":
+        ids = _last_collect()[1]
+        subs = [s for s in subs if s.id in ids]
+    elif added.endswith("d") and added[:-1].isdigit():
+        from datetime import datetime, timedelta, timezone
+        since = (datetime.now(timezone.utc) - timedelta(days=int(added[:-1]))).isoformat()
+        subs = [s for s in subs if getattr(s, "first_seen", "") >= since]
     key = {"company": lambda s: (s.company.lower(), s.title.lower()), "title": lambda s: s.title.lower(),
-           "campaign": lambda s: s.campaign, "skills": lambda s: -len(s.skills)}.get(sort.lstrip("-"))
-    if key:
+           "campaign": lambda s: s.campaign, "skills": lambda s: -len(s.skills),
+           "added": lambda s: getattr(s, "first_seen", "")}.get(sort.lstrip("-"))
+    if sort.lstrip("-") == "published":
+        dated = sorted((s for s in subs if s.published), key=lambda s: s.published, reverse=sort.startswith("-"))
+        subs = dated + [s for s in subs if not s.published]
+    elif key:
         subs.sort(key=key, reverse=sort.startswith("-"))
-    items = [{k: s.to_dict()[k] for k in LIGHT} for s in subs[offset:offset + limit]]
+    items = [{k: s.to_dict()[k] for k in LIGHT} | {"first_seen": getattr(s, "first_seen", None)}
+             for s in subs[offset:offset + limit]]
     return {"total": len(subs), "items": items}
 
 
@@ -82,7 +111,7 @@ def get_subject(sid: str):
     s = store.get(sid)
     if not s:
         raise HTTPException(404, "Sujet introuvable")
-    return s.to_dict()
+    return s.to_dict() | {"first_seen": store.first_seen_map().get(sid)}
 
 
 # Les routes de calcul (analyse de CV, recommandation) sont synchrones : FastAPI les exécute

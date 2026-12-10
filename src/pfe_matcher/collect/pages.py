@@ -125,6 +125,15 @@ def _html_to_text(s: str) -> str:
     return re.sub(r"\n\s*\n+", "\n", htmlmod.unescape(s)).strip()
 
 
+def published_date(html: str) -> str:
+    """Date de publication déclarée par la page (JSON-LD datePosted / datePublished), AAAA-MM-JJ."""
+    for d in _iter_jsonld(BeautifulSoup(html, "html.parser")):
+        v = d.get("datePosted") or d.get("datePublished")
+        if v:
+            return str(v)[:10]
+    return ""
+
+
 def jobposting_from_html(html: str, url: str) -> Subject | None:
     soup = BeautifulSoup(html, "html.parser")
     jp = next((d for d in _iter_jsonld(soup) if "JobPosting" in str(d.get("@type"))), None)
@@ -155,6 +164,7 @@ def jobposting_from_html(html: str, url: str) -> Subject | None:
         requirements=parts[1].strip() if len(parts) > 1 else "",
         location=location,
         duration=find_duration(desc),
+        published=str(jp.get("datePosted") or "")[:10],
     )
     # métadonnées utiles au collecteur (filtre pays, offres expirées) ; non stockées
     s._country = country.upper() if isinstance(country, str) else ""

@@ -31,7 +31,7 @@ import requests
 
 from .. import config
 from ..schema import Subject
-from .pages import PAGE_PARSERS, jobposting_from_html
+from .pages import PAGE_PARSERS, jobposting_from_html, published_date
 
 log = logging.getLogger(__name__)
 USER_AGENT = "PFE-Matcher/0.1 (projet academique NLP; collecte respectueuse)"
@@ -232,8 +232,16 @@ def collect_html_catalog(src: dict, st: dict, f: Fetcher) -> str:
             continue
         if n_new >= limit:
             continue
-        s = parse(_html(f.get(u)), u)
+        try:
+            html = _html(f.get(u))
+        except requests.RequestException as e:
+            log.warning("fiche ignorée pour ce passage (%s) : %s", e.__class__.__name__, u)
+            if u in old:
+                current[u] = old[u]
+            continue
+        s = parse(html, u)
         if s:
+            s.published = s.published or published_date(html)
             current[u] = _finish_subject(src, s, u)
             n_new += 1
     _write_jsonl(src, current)
@@ -312,7 +320,8 @@ def collect_jobposting_sitemap(src: dict, st: dict, f: Fetcher) -> str:
     _write_jsonl(src, current)
     st["checked"] = now()
     pending = sum(1 for u, lm in entries.items()
-                  if not (u in current and lastmods.get(u) == lm) and skipped.get(u) != lm)
+                  if not (u in current and lastmods.get(u) == lm)
+                  and skipped.get(u) != lm)
     msg = f"{len(entries)} offres PFE dans le sitemap, {n_new} nouvelle(s)/modifiée(s), " \
           f"{len(set(old) - set(entries))} retirée(s)"
     if n_skip:
