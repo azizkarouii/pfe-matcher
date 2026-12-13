@@ -70,6 +70,19 @@ def meta():
     }
 
 
+_apply_cache: dict[tuple[str, str], tuple[str, bool]] = {}
+
+
+def _apply_of(s: Subject) -> tuple[str, bool]:
+    """(mode de candidature, lettre de motivation demandée), mis en cache par version du sujet."""
+    from pfe_matcher.apply import apply_info
+    key = (s.id, s.content_hash + s.apply_contact)
+    if key not in _apply_cache:
+        i = apply_info(s)
+        _apply_cache[key] = (i["mode"], i["cover_letter"])
+    return _apply_cache[key]
+
+
 def _last_collect() -> tuple[str | None, set[str]]:
     """Date et sujets de la dernière intégration ayant apporté des sujets nouveaux."""
     for r in store.runs(50):
@@ -81,8 +94,11 @@ def _last_collect() -> tuple[str | None, set[str]]:
 
 @app.get("/subjects")
 def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: str = "all", campaign: str = "",
-                  source: str = "", added: str = "", offset: int = 0, limit: int = 25, sort: str = "company"):
+                  source: str = "", added: str = "", apply: str = "", cover: bool = False,
+                  offset: int = 0, limit: int = 25, sort: str = "company"):
     """`added` : « last » (dernière collecte avec nouveautés) ou « 7d », « 30d »… (ajoutés depuis N jours).
+    `apply` : « email » (candidature par e-mail), « site » (site ou formulaire de l'entreprise),
+    « offre » (via la page de l'offre / sans contact). `cover` : lettre de motivation demandée.
     `sort` : company, title, campaign, skills, added, published (préfixe « - » = décroissant ;
     les sujets sans date de publication restent en fin de liste)."""
     subs = _filter(store.subjects(), campaign, company, skill, q, source, skill_mode)
@@ -93,6 +109,11 @@ def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: s
         from datetime import datetime, timedelta, timezone
         since = (datetime.now(timezone.utc) - timedelta(days=int(added[:-1]))).isoformat()
         subs = [s for s in subs if getattr(s, "first_seen", "") >= since]
+    if apply:
+        modes = {"site": ("site", "formulaire")}.get(apply, (apply,))
+        subs = [s for s in subs if _apply_of(s)[0] in modes]
+    if cover:
+        subs = [s for s in subs if _apply_of(s)[1]]
     key = {"company": lambda s: (s.company.lower(), s.title.lower()), "title": lambda s: s.title.lower(),
            "campaign": lambda s: s.campaign, "skills": lambda s: -len(s.skills),
            "added": lambda s: getattr(s, "first_seen", "")}.get(sort.lstrip("-"))
@@ -102,6 +123,7 @@ def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: s
     elif key:
         subs.sort(key=key, reverse=sort.startswith("-"))
     items = [{k: s.to_dict()[k] for k in LIGHT} | {"first_seen": getattr(s, "first_seen", None)}
+             | dict(zip(("apply_mode", "cover_letter"), _apply_of(s)))
              for s in subs[offset:offset + limit]]
     return {"total": len(subs), "items": items}
 
@@ -139,6 +161,51 @@ def recommend_endpoint(file: UploadFile = File(...), method: Method = Form("hybr
                    "sections": list(cv.sections), "structured": cv.structured,
                    "extra": cv.extra_skills},
             "method": method, "campaign": campaign, "n_subjects": len(subs), "results": results}
+
+
+@app.get("/subjects/{sid}/apply")
+def apply_mode(sid: str):
+    """Mode de candidature (formulaire / site / e-mail / offre) déterminé par règles."""
+    from pfe_matcher.apply import apply_info
+    s = store.get(sid)
+    if not s:
+        raise HTTPException(404, "Sujet introuvable")
+    return apply_info(s) | {"llm_configured": bool(config.GEMINI_API_KEY), "provider": config.LLM_PROVIDER}
+
+
+_profile_cache: dict = {}
+
+
+def _profile_cv():
+    """CV du profil (data/raw/cvs), analysé une seule fois tant que le fichier ne change pas."""
+    from pfe_matcher.notify import profile_cvs
+    paths = profile_cvs()
+    if not paths:
+        return None
+    p = paths[0]
+    key = (str(p), p.stat().st_mtime)
+    if _profile_cache.get("key") != key:
+        _profile_cache.update(key=key, cv=parse_cv(p))
+    return _profile_cache["cv"]
+
+
+@app.post("/subjects/{sid}/mail")
+def generate_mail_endpoint(sid: str, file: UploadFile | None = File(None),
+                           provider: Literal["", "gemini", "ollama"] = Form("")):
+    """E-mail de candidature (destinataire, objet, corps) rédigé par un LLM à partir de l'offre et
+    du CV envoyé (ou, à défaut, du CV du profil dans data/raw/cvs). Rien n'est envoyé : le front
+    affiche le brouillon, à relire avant de l'ouvrir dans la messagerie."""
+    from pfe_matcher.apply import LLMError, generate_mail
+    s = store.get(sid)
+    if not s:
+        raise HTTPException(404, "Sujet introuvable")
+    cv = parse_cv(data=file.file.read(), filename=file.filename) if file else _profile_cv()
+    if cv is None:
+        raise HTTPException(409, "Aucun CV : en joindre un ou en placer un dans data/raw/cvs")
+    try:
+        return generate_mail(s, cv, provider or None)
+    except LLMError as e:
+        raise HTTPException(503, f"Génération impossible : {e}")
 
 
 @app.post("/ingest")

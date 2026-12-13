@@ -236,6 +236,9 @@
                 <p class="desc">{{ tidy(rec.subject.requirements) }}</p>
               }
 
+              <h4>Postuler</h4>
+              <app-apply-panel [subjectId]="rec.subject.id" [cvFile]="file()" />
+
               <div class="actions">
                 @if (sourceLink(rec.subject); as link) {
                   <a mat-stroked-button [href]="link" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> Source</a>

@@ -246,6 +246,28 @@ front. Les noms d'entreprises ou de produits internes et les mots génériques e
 | `embedding` | Sentence Transformers multilingue. Sujet et CV sont découpés en passages ; pour chaque passage du sujet, on prend le passage du CV le plus proche, puis on fait la moyenne (le titre compte double) |
 | `hybrid` | combinaison des 3 scores normalisés. Poids par défaut 0,4 / 0,15 / 0,45, et variante aux poids appris (leave-one-CV-out) |
 
+## Postuler : mode de candidature et e-mail généré (`apply.py`)
+
+- **Mode de candidature** (par règles, sans IA) : formulaire en ligne, lien de candidature sur le
+  site de l'entreprise, e-mail cité dans l'offre, ou à défaut la page de l'offre. Sur un agrégateur
+  (PFEBooks), le lien pointe vers l'offre elle-même : l'e-mail de l'entreprise est alors prioritaire.
+  Le catalogue filtre par mode (e-mail : 1 486 sujets ; site ou formulaire : 1 090 ; page de l'offre
+  ou sans contact : 1 063).
+- **Lettre de motivation demandée** (406 offres) : l'expression doit apparaître dans un contexte de
+  candidature (« envoyez votre CV et une lettre de motivation à… »), ce qui écarte les sujets qui
+  portent sur les lettres de motivation. Filtre dédié dans le catalogue ; le mail généré annonce
+  alors les deux pièces jointes.
+- **E-mail de candidature** : le destinataire est extrait de l'offre (jamais généré). L'objet et le
+  corps sont rédigés par un LLM à partir de l'offre et du CV (compétences, formation, expériences,
+  projets ; ni téléphone ni adresse). Fournisseur : **Gemini** (`gemini-3.5-flash-lite`) par défaut,
+  avec repli sur un modèle local **Ollama** (`gemma3:4b`). Rien n'est envoyé automatiquement : le
+  brouillon est modifiable puis ouvert dans Gmail (compte choisi par numéro, comme `/mail/u/2`,
+  ou par adresse) ou dans la messagerie.
+- Configuration : copier `.env.example` en `.env` et renseigner `GEMINI_API_KEY`
+  (https://aistudio.google.com/apikey).
+- API : `GET /subjects/{id}/apply`, `POST /subjects/{id}/mail` (CV en pièce jointe facultatif ;
+  à défaut, CV du profil dans `data/raw/cvs`).
+
 ## Protocole et résultats d'évaluation (`results/report.md`)
 
 Annotations (dans `data/annotations/`), établies par annotation assistée par LLM selon des

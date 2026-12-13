@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,14 +20,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Subject as RxSubject, debounceTime } from 'rxjs';
 
 import { ApiService, Meta, Subject, SubjectLight } from '../../api.service';
+import { ApplyPanel } from '../../apply-panel';
 import { sourceLabel, tidy } from '../../shared';
 
 @Component({
   selector: 'app-catalog',
   imports: [
-    FormsModule, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatChipsModule, MatFormFieldModule, MatIconModule,
+    FormsModule, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule, MatSortModule, MatTableModule,
-    MatTooltipModule,
+    MatTooltipModule, ApplyPanel,
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css',
@@ -50,12 +52,12 @@ export class CatalogPage {
     { initialValue: false },
   );
   readonly showFilters = signal(false);
-  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'added', 'source'];
+  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'added', 'apply', 'source'];
   readonly columns = computed(() => (this.small() ? ['company', 'title'] : this.allColumns));
 
   /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
   activeFilters(): number {
-    return [this.q, this.company, this.source, this.added].filter((x) => !!x).length + this.skills().length;
+    return [this.q, this.company, this.source, this.added, this.apply, this.cover].filter((x) => !!x).length + this.skills().length;
   }
   q = '';
   company = '';
@@ -65,6 +67,9 @@ export class CatalogPage {
   skillMode: 'all' | 'any' = 'all';
   source = '';
   added = '';
+  /** Mode de candidature : email | site (site ou formulaire) | offre ; lettre de motivation demandée. */
+  apply = '';
+  cover = false;
   pageIndex = 0;
   pageSize = 25;
   sort = 'company';
@@ -112,7 +117,8 @@ export class CatalogPage {
   }
 
   reset(): void {
-    this.q = this.company = this.source = this.added = '';
+    this.q = this.company = this.source = this.added = this.apply = '';
+    this.cover = false;
     this.skills.set([]);
     this.skillMode = 'all';
     this.skillInput.set('');
@@ -137,13 +143,22 @@ export class CatalogPage {
       .subjects({
         q: this.q, company: this.company, campaign: this.campaign, skill: this.skills().join('|'),
         skill_mode: this.skills().length > 1 ? this.skillMode : '', source: this.source,
-        added: this.added, offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
+        added: this.added, apply: this.apply, cover: this.cover || undefined, offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
       })
       .subscribe((p) => {
         this.rows.set(p.items);
         this.total.set(p.total);
         this.loading.set(false);
       });
+  }
+
+  applyIcon(mode?: string): string {
+    return ({ email: 'mail', site: 'language', formulaire: 'assignment', offre: 'article' } as Record<string, string>)[mode ?? ''] ?? '';
+  }
+
+  applyLabel(mode?: string): string {
+    return ({ email: 'Candidature par e-mail', site: "Candidature sur le site de l'entreprise",
+              formulaire: 'Formulaire en ligne', offre: "Via la page de l'offre / sans contact" } as Record<string, string>)[mode ?? ''] ?? '';
   }
 
   open(row: SubjectLight): void {

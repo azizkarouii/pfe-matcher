@@ -25,6 +25,8 @@ export interface SubjectLight {
   apply_contact: string;
   extra_skills?: string[];
   first_seen?: string;
+  apply_mode?: 'formulaire' | 'site' | 'email' | 'offre';
+  cover_letter?: boolean;
 }
 
 export interface Subject extends SubjectLight {
@@ -132,6 +134,30 @@ export interface Evaluation {
   report?: string;
 }
 
+export interface ApplyInfo {
+  mode: 'formulaire' | 'site' | 'email' | 'offre';
+  url: string;
+  email: string;
+  emails: string[];
+  label: string;
+  source_url: string;
+  cover_letter: boolean;
+  llm_configured: boolean;
+  provider: string;
+}
+
+export interface MailDraft {
+  to: string;
+  alternatives: string[];
+  subject: string;
+  body: string;
+  provider: 'gemini' | 'ollama';
+  model: string;
+  mode: string;
+  cover_letter: boolean;
+  fallback_reason: string;
+}
+
 export interface SubjectQuery {
   q?: string;
   company?: string;
@@ -140,6 +166,8 @@ export interface SubjectQuery {
   source?: string;
   skill_mode?: string;
   added?: string;
+  apply?: string;
+  cover?: boolean;
   offset?: number;
   limit?: number;
   sort?: string;
@@ -163,6 +191,18 @@ export class ApiService {
 
   subject(id: string): Observable<Subject> {
     return this.http.get<Subject>(`${API}/subjects/${id}`);
+  }
+
+  applyInfo(id: string): Observable<ApplyInfo> {
+    return this.http.get<ApplyInfo>(`${API}/subjects/${id}/apply`);
+  }
+
+  /** Brouillon d'e-mail de candidature (LLM). Sans fichier, l'API utilise le CV du profil. */
+  generateMail(id: string, file: File | null, provider: '' | 'gemini' | 'ollama' = ''): Observable<MailDraft> {
+    const form = new FormData();
+    if (file) form.append('file', file);
+    form.append('provider', provider);
+    return this.http.post<MailDraft>(`${API}/subjects/${id}/mail`, form);
   }
 
   recommend(file: File, method: Method, topK: number, campaign: string): Observable<RecommendResponse> {

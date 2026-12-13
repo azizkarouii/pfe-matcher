@@ -7,6 +7,7 @@ projet_nlp.pdf
 # secrets / environnement local
 .env
 .env.*
+!.env.example
 .claude/
 *.log
 # données générées (base, exports dérivés des books, caches) : régénérées par `python -m pfe_matcher ingest`

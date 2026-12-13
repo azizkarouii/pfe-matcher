@@ -15,6 +15,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, Method, RecommendResponse } from '../../api.service';
+import { ApplyPanel } from '../../apply-panel';
 import { sourceLabel, tidy } from '../../shared';
 
 @Component({
@@ -23,7 +24,7 @@ import { sourceLabel, tidy } from '../../shared';
     FormsModule, DecimalPipe, PercentPipe,
     MatButtonModule, MatButtonToggleModule, MatChipsModule, MatExpansionModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule, MatSliderModule,
-    MatSnackBarModule, MatTooltipModule,
+    MatSnackBarModule, MatTooltipModule, ApplyPanel,
   ],
   templateUrl: './recommend.html',
   styleUrl: './recommend.css',

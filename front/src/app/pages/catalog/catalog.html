@@ -85,6 +85,19 @@
     </mat-select>
   </mat-form-field>
 
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Candidature</mat-label>
+    <mat-select [(ngModel)]="apply" (selectionChange)="changed()">
+      <mat-option value="">Toutes</mat-option>
+      <mat-option value="email">Par e-mail</mat-option>
+      <mat-option value="site">Sur le site / formulaire</mat-option>
+      <mat-option value="offre">Via la page de l'offre / sans contact</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-checkbox [(ngModel)]="cover" (change)="changed()"
+                matTooltip="Offres qui demandent une lettre de motivation en plus du CV">Lettre de motivation demandée</mat-checkbox>
+
   <button mat-button (click)="reset()"><mat-icon>restart_alt</mat-icon> Réinitialiser</button>
 </div>
 
@@ -119,6 +132,15 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header start="desc"
               matTooltip="Date d'entrée du sujet dans la plateforme">Ajouté le</th>
           <td mat-cell *matCellDef="let r" class="nowrap">{{ addedOn(r.first_seen) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="apply">
+          <th mat-header-cell *matHeaderCellDef>Candidature</th>
+          <td mat-cell *matCellDef="let r" class="nowrap">
+            <mat-icon class="src-icon" [matTooltip]="applyLabel(r.apply_mode)">{{ applyIcon(r.apply_mode) }}</mat-icon>
+            @if (r.cover_letter) {
+              <mat-icon class="src-icon" matTooltip="Lettre de motivation demandée">history_edu</mat-icon>
+            }
+          </td>
         </ng-container>
         <ng-container matColumnDef="source">
           <th mat-header-cell *matHeaderCellDef>Source</th>
@@ -165,6 +187,8 @@
       @if (s.description) { <h4>Description</h4><p class="desc">{{ tidy(s.description) }}</p> }
       @if (s.tasks && s.tasks !== s.description) { <h4>Tâches / livrables</h4><p class="desc">{{ tidy(s.tasks) }}</p> }
       @if (s.requirements) { <h4>Exigences</h4><p class="desc">{{ tidy(s.requirements) }}</p> }
+      <h4>Postuler</h4>
+      <app-apply-panel [subjectId]="s.id" />
       <div class="actions">
         @if (link(s); as l) {
           <a mat-flat-button [href]="l" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon> Voir la source</a>
