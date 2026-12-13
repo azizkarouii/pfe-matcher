@@ -151,6 +151,7 @@
             <mat-select [value]="sortBy()" (selectionChange)="sortBy.set($event.value)" aria-label="Trier">
               <mat-option value="score">Trier par score</mat-option>
               <mat-option value="gap">Moins de lacunes</mat-option>
+              <mat-option value="added">Date d'ajout (récents d'abord)</mat-option>
               <mat-option value="company">Entreprise (A→Z)</mat-option>
             </mat-select>
           </mat-form-field>
@@ -176,6 +177,9 @@
                     @if (rec.subject.domain) { <span>· {{ rec.subject.domain }}</span> }
                     @if (rec.subject.location) { <span>· {{ rec.subject.location }}</span> }
                     @if (rec.subject.duration) { <span>· {{ rec.subject.duration }}</span> }
+                    @if (rec.subject.first_seen) {
+                      <span class="added" matTooltip="Date d'entrée du sujet dans la plateforme">· <mat-icon inline>download_done</mat-icon> Ajouté le {{ addedOn(rec.subject.first_seen) }}</span>
+                    }
                   </div>
                   <div class="skills-line">
                     @for (s of rec.explanation.matched_skills.slice(0, 6); track s) {

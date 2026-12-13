@@ -16,7 +16,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, Method, RecommendResponse } from '../../api.service';
 import { ApplyPanel } from '../../apply-panel';
-import { sourceLabel, tidy } from '../../shared';
+import { addedOn, sourceLabel, tidy } from '../../shared';
 
 @Component({
   selector: 'app-recommend',
@@ -96,7 +96,8 @@ export class RecommendPage {
 
   /** Filtre rapide (puces) et tri des résultats. */
   readonly quick = signal<'all' | 'nogap' | 'new'>('all');
-  readonly sortBy = signal<'score' | 'gap' | 'company'>('score');
+  readonly sortBy = signal<'score' | 'gap' | 'company' | 'added'>('score');
+  readonly addedOn = addedOn;
   readonly totalSubjects = signal(0);
 
   readonly filtered = computed(() => {
@@ -111,6 +112,8 @@ export class RecommendPage {
     const sort = this.sortBy();
     if (sort === 'gap') {
       items = [...items].sort((a, b) => a.explanation.missing_skills.length - b.explanation.missing_skills.length || b.score - a.score);
+    } else if (sort === 'added') {
+      items = [...items].sort((a, b) => (b.subject.first_seen ?? '').localeCompare(a.subject.first_seen ?? '') || b.score - a.score);
     } else if (sort === 'company') {
       items = [...items].sort((a, b) => a.subject.company.localeCompare(b.subject.company, 'fr') || b.score - a.score);
     }
@@ -140,11 +143,11 @@ export class RecommendPage {
     if (!r) return;
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\s+/g, ' ').trim()}"`;
     const head = ['Rang', 'Score', 'Titre', 'Entreprise', 'Lieu', 'Durée', 'Compétences communes',
-      'Compétences à acquérir', 'Source / contact'];
+      'Compétences à acquérir', 'Ajouté le', 'Source / contact'];
     const rows = this.filtered().map((x) => [
       x.rank, Math.round(x.score * 100) + ' %', x.subject.title, x.subject.company, x.subject.location,
       x.subject.duration, x.explanation.matched_skills.join(', '), x.explanation.missing_skills.join(', '),
-      x.subject.source_url || x.subject.apply_contact,
+      addedOn(x.subject.first_seen), x.subject.source_url || x.subject.apply_contact,
     ]);
     const csv = '﻿' + [head, ...rows].map((row) => row.map(esc).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

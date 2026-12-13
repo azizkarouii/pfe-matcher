@@ -21,7 +21,7 @@ import { Subject as RxSubject, debounceTime } from 'rxjs';
 
 import { ApiService, Meta, Subject, SubjectLight } from '../../api.service';
 import { ApplyPanel } from '../../apply-panel';
-import { sourceLabel, tidy } from '../../shared';
+import { addedOn, sourceLabel, tidy } from '../../shared';
 
 @Component({
   selector: 'app-catalog',
@@ -166,11 +166,7 @@ export class CatalogPage {
   }
 
   /** Date lisible (« 10/12/2026 ») : ISO complet (ajout) ou AAAA-MM-JJ (publication). */
-  addedOn(iso?: string | null): string {
-    if (!iso) return '—';
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : new Date(iso).toLocaleDateString('fr-FR');
-  }
+  readonly addedOn = addedOn;
 
   link(s: SubjectLight): string | null {
     const u = s.source_url || s.apply_contact;

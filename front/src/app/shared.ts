@@ -23,3 +23,10 @@ export function sourceLabel(s: { source_file?: string; source_url?: string; sour
   const file = (s.source_file ?? '').split(/[\/]/).pop() ?? '';
   return file.replace(/\.pdf$/i, '') || '—';
 }
+
+/** Date d'ajout d'un sujet (ISO complet ou AAAA-MM-JJ) au format jj/mm/aaaa. */
+export function addedOn(iso?: string | null): string {
+  if (!iso) return '—';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : new Date(iso).toLocaleDateString('fr-FR');
+}
