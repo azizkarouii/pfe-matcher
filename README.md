@@ -137,19 +137,19 @@ src/pfe_matcher/
 api/main.py · front/ (Angular) · app/streamlit_app.py · scripts/ · tests/
 ```
 
-## Corpus (au 01/12/2026)
+## Corpus (au 17/12/2026)
 
-**3 046 sujets actifs**, dont **2 838 pour la campagne 2026-2027** et 208 pour 2025-2026, proposés
-par 184 entreprises et issus de 80 books PDF et de 3 sites web. Répartition par source (après
-dédoublonnage) : PFEBooks 1 671, books de TheTunisianEngineers 853, books déposés à la main 276,
+**4 401 sujets actifs**, dont **4 193 pour la campagne 2026-2027** et 208 pour 2025-2026, proposés
+par près de 300 entreprises et issus de 191 books PDF et de 3 sites web. Répartition par source (après
+dédoublonnage) : PFEBooks 1 751, books de TheTunisianEngineers 2 129, books déposés à la main 275,
 Nuthora 172, books statiques téléchargés 69, site ATS Digital 5.
 
 | Titre | Entreprise | Description | Compétences | Localisation | Durée | Lien ou contact |
 |---|---|---|---|---|---|---|
-| 100 % | 100 % | 99 % | 94 % | 94 % | 63 % | 96 % |
+| 100 % | 100 % | 97 % | 93 % | 96 % | 59 % | 97 % |
 
-37 % des sujets (1 114) ont au moins une compétence hors taxonomie détectée par NLP. 43 sujets
-gardent un titre mal extrait (« DIRECTION MARKETING REF 16 ») faute d'une autre version.
+38 % des sujets ont au moins une compétence hors taxonomie détectée par NLP. Les règles de
+détection signalent 92 titres mal extraits (« DIRECTION MARKETING REF 16 ») sans autre version.
 
 ## Collecte web (sources et éthique)
 
@@ -252,9 +252,9 @@ front. Les noms d'entreprises ou de produits internes et les mots génériques e
 - **Mode de candidature** (par règles, sans IA) : formulaire en ligne, lien de candidature sur le
   site de l'entreprise, e-mail cité dans l'offre, ou à défaut la page de l'offre. Sur un agrégateur
   (PFEBooks), le lien pointe vers l'offre elle-même : l'e-mail de l'entreprise est alors prioritaire.
-  Le catalogue filtre par mode (e-mail : 1 486 sujets ; site ou formulaire : 1 090 ; page de l'offre
-  ou sans contact : 1 063).
-- **Lettre de motivation demandée** (406 offres) : l'expression doit apparaître dans un contexte de
+  Le catalogue filtre par mode (e-mail : 1 407 sujets ; site ou formulaire : 1 863 ; page de l'offre
+  ou sans contact : 1 131).
+- **Lettre de motivation demandée** (302 offres) : l'expression doit apparaître dans un contexte de
   candidature (« envoyez votre CV et une lettre de motivation à… »), ce qui écarte les sujets qui
   portent sur les lettres de motivation. Filtre dédié dans le catalogue ; le mail généré annonce
   alors les deux pièces jointes.
