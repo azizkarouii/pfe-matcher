@@ -23,10 +23,14 @@ def get_fitted(method: str, subjects: list[Subject]) -> Ranker:
 
 
 def recommend(cv: CVProfile, subjects: list[Subject], method: str = "hybrid",
-              top_k: int | None = 20) -> list[dict]:
+              top_k: int | None = 20, only: set[str] | None = None) -> list[dict]:
+    """`only` : ne classer que ces sujets (ids). Les scores restent calculés sur tout `subjects`,
+    donc comparables à ceux d'une recommandation normale."""
     ranker = get_fitted(method, subjects)
     scores = ranker.score(cv)
     order = np.argsort(-scores, kind="stable")
+    if only is not None:
+        order = [i for i in order if subjects[i].id in only]
     if top_k:
         order = order[:top_k]
 

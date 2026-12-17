@@ -1,14 +1,15 @@
 import { DatePipe, PercentPipe } from '@angular/common';
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { ApplyPanel } from '../../apply-panel';
 import { NotificationsService } from '../../notifications.service';
 
 @Component({
   selector: 'app-notifications',
-  imports: [DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatTooltipModule, ApplyPanel],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css',
 })
@@ -17,6 +18,9 @@ export class NotificationsPage implements OnDestroy {
   /** Date de dernière visite au moment d'ouvrir la page (pour garder les « Nouveau » visibles). */
   readonly seenAtOpen = this.notif.lastSeen();
 
+  /** Ligne dont le panneau « Postuler » est ouvert (un seul à la fois, chargé à la demande). */
+  private readonly applying = signal('');
+
   constructor() {
     // lu dès l'affichage ; les lots arrivés depuis la dernière visite restent marqués « Nouveau »
     this.notif.refresh(() => this.notif.markSeen());
@@ -24,6 +28,14 @@ export class NotificationsPage implements OnDestroy {
 
   ngOnDestroy(): void {
     this.notif.markSeen();
+  }
+
+  isApplying(batch: string, profile: string, id: string): boolean {
+    return this.applying() === `${batch}|${profile}|${id}`;
+  }
+
+  toggleApply(batch: string, profile: string, id: string): void {
+    this.applying.set(this.isApplying(batch, profile, id) ? '' : `${batch}|${profile}|${id}`);
   }
 
   isNew(ts: string): boolean {

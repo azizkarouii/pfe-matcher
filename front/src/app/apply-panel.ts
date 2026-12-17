@@ -99,6 +99,8 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
           </div>
         }
       </div>
+    } @else if (error()) {
+      <p class="error"><mat-icon inline>error</mat-icon> {{ error() }}</p>
     }
   `,
   styles: `
@@ -132,7 +134,10 @@ export class ApplyPanel {
       this.info.set(null);
       this.draft.set(null);
       this.error.set('');
-      const sub = this.api.applyInfo(id).subscribe({ next: (i) => this.info.set(i) });
+      const sub = this.api.applyInfo(id).subscribe({
+        next: (i) => this.info.set(i),
+        error: (e) => this.error.set(e?.status === 404 ? "Ce sujet n'est plus dans la base." : 'Mode de candidature indisponible.'),
+      });
       onCleanup(() => sub.unsubscribe());
     });
   }

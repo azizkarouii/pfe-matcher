@@ -52,3 +52,14 @@ def test_cover_letter_requested_vs_topic():
     assert not needs_cover_letter(subj(description="Accompagner les candidats dans l'amélioration de leur CV et de leurs lettres de motivation."))
     assert not needs_cover_letter(subj(description="AI helps craft customized resumes and cover letters."))
     assert not needs_cover_letter(subj(description="Le sujet DARIJA-LM : petit modèle de langage."))
+
+
+def test_notifications_linked_to_active_subject(monkeypatch):
+    from api import main
+    s = subj(description="x")
+    monkeypatch.setattr(main.store, "subjects", lambda: [s])
+    items = [{"company": "ACME", "title": "Stage PFE"},                            # ancien format
+             {"company": "ACME", "title": "Stage PFE", "subject_id": "remplace"},  # sujet remplacé
+             {"company": "Autre", "title": "Retiré", "subject_id": "vieux"}]
+    main._link_subjects([{"batches": [{"items": items}]}])
+    assert [(i["subject_id"], i["active"]) for i in items] == [(s.id, True), (s.id, True), ("vieux", False)]

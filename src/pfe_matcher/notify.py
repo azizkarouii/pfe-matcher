@@ -1,16 +1,17 @@
-"""Notifications : après une collecte, signale à chaque profil (CV de data/raw/cvs/) les
-sujets de la campagne en cours qui entrent dans son top-N et ne lui ont pas encore été
-signalés. Sortie : fichier JSON dans data/notifications/ (affiché par le front) et,
+"""Notifications : après une collecte, envoie à chaque profil (CV de data/raw/cvs/) les N
+meilleurs sujets (20 par défaut) parmi les seuls nouveaux de la campagne en cours. Les offres
+déjà connues et simplement republiées ne comptent pas comme nouvelles. Sortie : fichier JSON dans data/notifications/ (affiché par le front) et,
 si configuré, un e-mail.
 
 Configuration e-mail (au choix) :
-- variables d'environnement PFE_SMTP_HOST, PFE_SMTP_PORT (587), PFE_SMTP_USER,
+- variables d'environnement ou fichier .env : PFE_SMTP_HOST, PFE_SMTP_PORT (587), PFE_SMTP_USER,
   PFE_SMTP_PASSWORD, PFE_NOTIFY_TO ;
 - ou fichier data/notify_config.json : {"smtp_host": "...", "smtp_port": 587,
   "smtp_user": "...", "smtp_password": "...", "to": "..."} (non versionné)."""
 from __future__ import annotations
 
 import json
+import logging
 import os
 import smtplib
 from email.message import EmailMessage
@@ -47,20 +48,21 @@ def current_campaign(subjects) -> str:
     return camps[0] if camps else ""
 
 
-def compute_notifications(store: Store, top_n: int = 15, method: str = "hybrid") -> list[dict]:
+def compute_notifications(store: Store, new_ids: set[str], top_n: int = 20, method: str = "hybrid") -> list[dict]:
+    """Top `top_n` de chaque profil parmi les sujets `new_ids` ; le rang est celui parmi les nouveaux."""
     subjects = store.subjects()
     camp = current_campaign(subjects)
     if camp:
         subjects = [s for s in subjects if s.campaign == camp]
-    if not subjects:
+    new_ids = store.truly_new(new_ids) & {s.id for s in subjects}
+    if not new_ids:
         return []
     first_seen = store.first_seen_map()
     out = []
     for cv_path in profile_cvs():
         cv = parse_cv(cv_path)
         done = store.already_notified(cv.name)
-        recs = recommend(cv, subjects, method=method, top_k=top_n)
-        fresh = [r for r in recs if r["subject"]["id"] not in done]
+        fresh = recommend(cv, subjects, method=method, top_k=top_n, only=new_ids - done)
         if fresh:
             out.append({"profile": cv.name, "campaign": camp, "items": [{
                 "subject_id": r["subject"]["id"], "rank": r["rank"], "score": r["score"],
@@ -91,11 +93,14 @@ def send(notifs: list[dict]) -> Path | None:
             body += [f"  #{i['rank']} {i['title']} — {i['company']}\n     {i['why']}\n     {i['source_url'] or i['contact']}"
                      for i in n["items"]]
         msg.set_content("\n".join(body))
-        with smtplib.SMTP(cfg["smtp_host"], int(cfg.get("smtp_port", 587))) as s:
-            s.starttls()
-            if cfg.get("smtp_user"):
-                s.login(cfg["smtp_user"], cfg.get("smtp_password", ""))
-            s.send_message(msg)
+        try:
+            with smtplib.SMTP(cfg["smtp_host"], int(cfg.get("smtp_port", 587)), timeout=30) as s:
+                s.starttls()
+                if cfg.get("smtp_user"):
+                    s.login(cfg["smtp_user"], cfg.get("smtp_password", ""))
+                s.send_message(msg)
+        except (OSError, smtplib.SMTPException) as e:  # la notification reste visible dans l'interface
+            logging.getLogger(__name__).error("e-mail de notification non envoyé : %s", e)
     return path
 
 

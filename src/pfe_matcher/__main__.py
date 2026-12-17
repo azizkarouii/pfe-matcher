@@ -99,8 +99,10 @@ def cmd_watch(a):
     while True:
         collect_all()
         r = run_ingestion()
-        notifs = compute_notifications(Store(), top_n=a.top)
-        path = send(notifs)
+        store = Store()
+        run_id, new_ids = store.pending_runs()
+        path = send(compute_notifications(store, new_ids, top_n=a.top))
+        store.mark_run_notified(run_id)
         print(f"[watch] {len(r['new'])} nouveau(x) sujet(s) ; notifications : {path or 'aucune'}")
         if a.once:
             break
@@ -123,7 +125,7 @@ def main(argv=None):
     s = sub.add_parser("agreement"); s.add_argument("-n", type=int, default=40); s.set_defaults(f=cmd_agreement)
     s = sub.add_parser("collect"); s.add_argument("--only", nargs="*"); s.set_defaults(f=cmd_collect)
     s = sub.add_parser("watch"); s.add_argument("--every-hours", type=float, default=24)
-    s.add_argument("--once", action="store_true"); s.add_argument("--top", type=int, default=15)
+    s.add_argument("--once", action="store_true"); s.add_argument("--top", type=int, default=20)
     s.set_defaults(f=cmd_watch)
     a = p.parse_args(argv)
     a.f(a)

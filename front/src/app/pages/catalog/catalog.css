@@ -97,14 +97,28 @@ tr.sel {
   top: 84px;
   max-height: calc(100vh - 110px);
   overflow: auto;
-  display: grid;
+  display: flex; /* pas « grid » : un élément sticky y resterait limité à sa propre ligne */
+  flex-direction: column;
   gap: 10px;
 }
 
+.detail > * {
+  flex-shrink: 0;
+}
+
+/* bouton « Fermer » : reste en haut à droite pendant le défilement de l'offre */
+.detail > .close {
+  position: sticky;
+  top: 20px;
+  z-index: 2;
+  align-self: flex-end;
+  margin-bottom: -50px; /* hauteur du bouton (40) + gap (10) : superposé à l'en-tête */
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
 .detail-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  padding-right: 56px;
 }
 
 .detail h2 {
@@ -153,6 +167,11 @@ h4 {
   .detail {
     position: static;
     max-height: none;
+    overflow: visible;
+  }
+
+  .detail > .close {
+    top: 84px; /* ici c'est la page qui défile : sous la barre du haut */
   }
 }
 

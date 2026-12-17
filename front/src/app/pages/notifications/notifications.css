@@ -90,6 +90,10 @@ code {
   color: var(--muted);
 }
 
+.gone {
+  color: var(--warn);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -123,4 +127,17 @@ code {
   font-weight: 600;
   color: var(--good);
   font-variant-numeric: tabular-nums;
+}
+
+/* panneau « Postuler » : sous la ligne, sur toute la largeur */
+.apply-row {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .side {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
 }

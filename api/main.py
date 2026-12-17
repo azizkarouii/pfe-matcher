@@ -265,6 +265,23 @@ def evaluation():
             "report": report}
 
 
+def _link_subjects(lots: list[dict]) -> list[dict]:
+    """Relie chaque sujet notifié à la base (bouton « Postuler ») : `subject_id` et `active`.
+    Les notifications de l'ancien format n'ont pas d'identifiant, et un sujet a pu être remplacé
+    depuis : on retrouve alors le sujet actif de même entreprise et même titre."""
+    subs = store.subjects()
+    active = {s.id for s in subs}
+    by_key = {s.key(): s.id for s in subs}
+    for lot in lots:
+        for b in lot["batches"]:
+            for it in b["items"]:
+                sid = it.get("subject_id", "")
+                if sid not in active:
+                    sid = by_key.get(normalize(f"{it['company']} {it['title']}"), sid)
+                it["subject_id"], it["active"] = sid, sid in active
+    return lots
+
+
 @app.get("/notifications")
 def notifications(limit: int = 20):
     """Lots de notifications (les plus récents d'abord) + état de la configuration e-mail."""
@@ -273,4 +290,4 @@ def notifications(limit: int = 20):
     to = cfg.get("to", "")
     masked = (to[:2] + "***" + to[to.find("@"):]) if "@" in to else ""
     return {"email_configured": bool(cfg.get("smtp_host") and to), "email_to": masked,
-            "profiles": [p.stem for p in profile_cvs()], "items": list_notifications(limit)}
+            "profiles": [p.stem for p in profile_cvs()], "items": _link_subjects(list_notifications(limit))}

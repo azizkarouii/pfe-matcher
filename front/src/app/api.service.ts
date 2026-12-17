@@ -77,6 +77,7 @@ export interface NotificationItem {
   first_seen?: string;
   matched_skills?: string[];   // absents des notifications de l'ancien format
   missing_skills?: string[];
+  active?: boolean;            // faux : l'offre n'est plus dans la dernière collecte
   why: string;
 }
 

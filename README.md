@@ -87,7 +87,8 @@ uvicorn n'a pas besoin d'être lancé pour la collecte.
  "smtp_password": "mot-de-passe-d-application", "to": "moi@gmail.com"}
 ```
 ou définir les variables `PFE_SMTP_HOST`, `PFE_SMTP_PORT`, `PFE_SMTP_USER`, `PFE_SMTP_PASSWORD`
-et `PFE_NOTIFY_TO`. Les CVs suivis sont ceux placés directement dans `data/raw/cvs/`.
+et `PFE_NOTIFY_TO` (possibles aussi dans `.env`). Chaque collecte signale les 20 meilleurs sujets
+parmi les seuls nouveaux (`--top`), hors offres déjà connues et republiées. Les CVs suivis sont ceux placés directement dans `data/raw/cvs/`.
 
 ### Ajouter un PFE book à la main
 

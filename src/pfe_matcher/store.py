@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import config
 from .schema import Subject
+from .text_utils import normalize
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS subjects (
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS runs (
 CREATE TABLE IF NOT EXISTS notified (
     profile TEXT, subject_id TEXT, ts TEXT, PRIMARY KEY (profile, subject_id)
 );
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
 
@@ -115,6 +117,29 @@ class Store:
 
     def runs(self, limit: int = 20) -> list[dict]:
         return [dict(r) for r in self.conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT ?", (limit,))]
+
+    def pending_runs(self) -> tuple[int, set[str]]:
+        """(dernière exécution, sujets nouveaux depuis la dernière notification). Une collecte
+        interrompue avant ses notifications est ainsi rattrapée à la suivante."""
+        runs = self.runs(200)
+        if not runs:
+            return 0, set()
+        r = self.conn.execute("SELECT value FROM meta WHERE key='last_notified_run'").fetchone()
+        done = int(r["value"]) if r else runs[0]["id"] - 1  # premier passage : dernière exécution
+        ids = {i for run in runs if run["id"] > done for i in json.loads(run["new_ids"] or "[]")}
+        return runs[0]["id"], ids
+
+    def mark_run_notified(self, run_id: int) -> None:
+        self.conn.execute("INSERT OR REPLACE INTO meta VALUES ('last_notified_run', ?)", (str(run_id),))
+        self.conn.commit()
+
+    def truly_new(self, ids: set[str]) -> set[str]:
+        """Écarte les offres déjà connues mais republiées : un texte modifié à la source donne un
+        nouvel identifiant, et l'ancienne version (même entreprise, même titre) devient inactive."""
+        old = {normalize(f"{r['company']} {r['title']}") for r in
+               self.conn.execute("SELECT id, company, title FROM subjects WHERE active=0") if r["id"] not in ids}
+        return {r["id"] for r in self.conn.execute("SELECT id, company, title FROM subjects WHERE active=1")
+                if r["id"] in ids and normalize(f"{r['company']} {r['title']}") not in old}
 
     def already_notified(self, profile: str) -> set[str]:
         return {r["subject_id"] for r in

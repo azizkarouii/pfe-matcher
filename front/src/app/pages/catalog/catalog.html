@@ -163,12 +163,12 @@
 
   @if (selected(); as s) {
     <aside class="panel detail">
+      <button mat-icon-button class="close" aria-label="Fermer" (click)="selected.set(null)"><mat-icon>close</mat-icon></button>
       <div class="detail-head">
         <div>
           <div class="muted small">{{ s.company }} · {{ s.campaign || '—' }}</div>
           <h2>{{ s.title }}</h2>
         </div>
-        <button mat-icon-button aria-label="Fermer" (click)="selected.set(null)"><mat-icon>close</mat-icon></button>
       </div>
       <div class="facts">
         @if (s.first_seen) { <div><mat-icon inline>download_done</mat-icon> Ajouté le {{ addedOn(s.first_seen) }}</div> }

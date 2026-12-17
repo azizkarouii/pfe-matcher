@@ -2,7 +2,7 @@
   <div>
     <h1 class="page-title">Notifications</h1>
     <p class="page-sub">
-      Nouveaux sujets pertinents pour les profils suivis, calculés après chaque collecte (lundi et jeudi à 8 h).
+      Les 20 sujets les plus proches de votre CV parmi les nouveaux de chaque collecte (lundi et jeudi à 8 h).
     </p>
   </div>
   <button mat-stroked-button (click)="notif.refresh()"><mat-icon>refresh</mat-icon> Actualiser</button>
@@ -28,13 +28,14 @@
         <div class="panel">
           <div class="profile">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet(s)</div>
           <ul class="items">
-            @for (it of b.items; track it.subject_id) {
+            @for (it of b.items; track $index) {
               <li>
                 <div class="rank">#{{ it.rank }}</div>
                 <div class="main">
                   <div class="title">{{ it.title }}</div>
                   <div class="meta">
                     {{ it.company }}@if (it.location) { · {{ it.location }} }
+                    @if (it.active === false) { <span class="gone" matTooltip="Absente de la dernière collecte : vérifiez qu'elle est encore ouverte">· offre peut-être retirée</span> }
                   </div>
                   <div class="tags">
                     @for (s of it.matched_skills ?? []; track s) { <span class="tag good">{{ s }}</span> }
@@ -46,7 +47,17 @@
                   @if (link(it.source_url, it.contact); as l) {
                     <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir la source"><mat-icon>open_in_new</mat-icon></a>
                   }
+                  @if (it.subject_id) {
+                    <button mat-stroked-button (click)="toggleApply(n.id, b.profile, it.subject_id)"
+                            [attr.aria-expanded]="isApplying(n.id, b.profile, it.subject_id)">
+                      <mat-icon>{{ isApplying(n.id, b.profile, it.subject_id) ? 'expand_less' : 'send' }}</mat-icon>
+                      {{ isApplying(n.id, b.profile, it.subject_id) ? 'Fermer' : 'Postuler' }}
+                    </button>
+                  }
                 </div>
+                @if (it.subject_id && isApplying(n.id, b.profile, it.subject_id)) {
+                  <app-apply-panel class="apply-row" [subjectId]="it.subject_id" />
+                }
               </li>
             }
           </ul>
