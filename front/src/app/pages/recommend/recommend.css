@@ -222,6 +222,13 @@
 
 .why mat-icon {
   color: #e0a100;
+  flex: none;
+}
+
+.meta .added {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .components {

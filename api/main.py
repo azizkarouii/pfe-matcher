@@ -80,7 +80,7 @@ _apply_cache: dict[tuple[str, str], tuple[str, bool]] = {}
 def _apply_of(s: Subject) -> tuple[str, bool]:
     """(mode de candidature, lettre de motivation demandée), mis en cache par version du sujet."""
     from pfe_matcher.apply import apply_info
-    key = (s.id, s.content_hash + s.apply_contact)
+    key = (s.id, s.content_hash + s.apply_contact + str(s.alt_emails) + str(s.alt_cover_letter))
     if key not in _apply_cache:
         i = apply_info(s)
         _apply_cache[key] = (i["mode"], i["cover_letter"])
@@ -303,6 +303,7 @@ def _link_subjects(lots: list[dict]) -> list[dict]:
     subs = store.subjects()
     active = {s.id for s in subs}
     by_key = {s.key(): s.id for s in subs}
+    titles = {s.id: s.title for s in subs}  # titre actuel : il a pu être corrigé depuis l'envoi
     for lot in lots:
         for b in lot["batches"]:
             for it in b["items"]:
@@ -310,6 +311,7 @@ def _link_subjects(lots: list[dict]) -> list[dict]:
                 if sid not in active:
                     sid = by_key.get(normalize(f"{it['company']} {it['title']}"), sid)
                 it["subject_id"], it["active"] = sid, sid in active
+                it["title"] = titles.get(sid, it["title"])
     return lots
 
 

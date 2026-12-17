@@ -19,6 +19,7 @@ from .schema import Subject
 from .locations import extract_location
 from .skills import get_extractor
 from .store import Store
+from .text_utils import stable_id
 
 log = logging.getLogger(__name__)
 
@@ -238,6 +239,7 @@ def gather_subjects(store: Store, force: bool = False):
         report["files"].append({"file": f"web:{name}", "parser": "html", "subjects": n})
     all_subjects.extend(web)
 
+    all_subjects = clean_titles(all_subjects)
     from .dedup import same_company
     web_companies: dict[str, set[str]] = {}
     for s in web:
@@ -254,10 +256,51 @@ def gather_subjects(store: Store, force: bool = False):
     return all_subjects, report, pending_files, secondary
 
 
+def clean_titles(subjects: list[Subject]) -> list[Subject]:
+    """Titres mal extraits relus, sujets éclatés regroupés, pages hors sujet écartées (titles.py)."""
+    from .titles import apply_overrides, attach_continued, drop_non_subjects, merge_split, repair_titles
+    out = attach_continued(apply_overrides(drop_non_subjects(subjects)))
+    n = repair_titles(out)
+    out = drop_non_subjects(merge_split(out))
+    log.info("titres corrigés : %d, sujets regroupés ou écartés : %d", n, len(subjects) - len(out))
+    return out
+
+
+def enrich_from_duplicates(unique: list[Subject], removed: list[tuple[str, str]],
+                           all_subjects: list[Subject], secondary: frozenset[str]) -> None:
+    """La version d'origine est gardée, complétée par ce que seul le doublon de l'agrégateur indique :
+    e-mail de candidature, lettre de motivation demandée, et titre si le nôtre est défectueux."""
+    from .apply import apply_info
+    from .titles import aggregator_title
+    by_id: dict[str, list[Subject]] = {}
+    for s in all_subjects:
+        if s.source in secondary:
+            by_id.setdefault(s.id, []).append(s)
+    dups: dict[str, list[Subject]] = {}
+    for keep_id, rem_id in removed:
+        dups.setdefault(keep_id, []).extend(by_id.get(rem_id, []))
+    ext = get_extractor()
+    for s in unique:
+        others = dups.get(s.id, []) if s.source not in secondary else []
+        if others:
+            infos = [apply_info(o) for o in others]
+            s.alt_emails = list(dict.fromkeys(e for i in infos for e in i["emails"]))
+            s.alt_cover_letter = any(i["cover_letter"] for i in infos)
+            if s.extraction_method.startswith("auto") and not getattr(s, "_fixed", False):
+                title = aggregator_title(s.title, [o.title for o in others],
+                                         forced=getattr(s, "_unsure", False))
+                if title != s.title:
+                    s._bad_title, s.title = s.title, title
+        if getattr(s, "_bad_title", s.title) != s.title:
+            s.skills = sorted(set(s.skills) | set(ext.extract_list(s.title)))
+            s.content_hash = stable_id(s.full_text(), n=16)
+
+
 def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
     store = store or Store()
     all_subjects, report, pending_files, secondary = gather_subjects(store, force)
     unique, removed = deduplicate(all_subjects, secondary=secondary)
+    enrich_from_duplicates(unique, removed, all_subjects, secondary)
     filter_extras(unique)
     new, updated = store.upsert(unique)
     for rec in pending_files:

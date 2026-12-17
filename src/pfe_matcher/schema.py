@@ -22,6 +22,8 @@ class Subject:
     department: str = ""
     domain: str = ""
     apply_contact: str = ""
+    alt_emails: list[str] = field(default_factory=list)  # e-mails donnés par les doublons écartés
+    alt_cover_letter: bool = False  # lettre de motivation demandée dans un doublon écarté
     campaign: str = ""              # campagne PFE, ex. « 2026-2027 »
     published: str = ""             # date de publication à la source (AAAA-MM-JJ), si elle la donne
     source_url: str = ""            # URL d'origine (PDF ou page web)

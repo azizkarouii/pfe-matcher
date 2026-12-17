@@ -37,7 +37,7 @@ COVER_RE = re.compile(
 
 
 def needs_cover_letter(s: Subject) -> bool:
-    return bool(COVER_RE.search(" ".join([s.description, s.requirements, s.tasks, s.profile, s.apply_contact])))
+    return s.alt_cover_letter or bool(COVER_RE.search(" ".join([s.description, s.requirements, s.tasks, s.profile, s.apply_contact])))
 
 
 def apply_mode(s: Subject) -> str:
@@ -62,6 +62,7 @@ def apply_info(s: Subject) -> dict:
     emails = list(dict.fromkeys(m.lower() for m in EMAIL_RE.findall(contact)))
     for txt in (s.description, s.requirements, s.tasks, s.profile):
         emails += [m.lower() for m in EMAIL_RE.findall(txt or "") if m.lower() not in emails]
+    emails = emails or list(s.alt_emails)  # à défaut : contact donné par un doublon (ex. PFEBooks)
     m = URL_RE.search(contact)
     url = _url(m.group(0)) if m else (_url(contact) if DOMAIN_RE.match(contact) else "")
     # sur un agrégateur (ex. PFEBooks), le « lien » est la page de l'offre elle-même : ce n'est pas
