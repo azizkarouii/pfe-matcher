@@ -24,14 +24,27 @@
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>Entreprise</mat-label>
-    <mat-select [(ngModel)]="company" (selectionChange)="changed()">
-      <mat-option value="">Toutes</mat-option>
-      @for (c of meta()?.companies ?? []; track c.name) {
-        <mat-option [value]="c.name">{{ c.name }} ({{ c.count }})</mat-option>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="skills-field">
+    <mat-label>Entreprises</mat-label>
+    <mat-chip-grid #companyChips aria-label="Entreprises sélectionnées">
+      @for (c of companies(); track c) {
+        <mat-chip-row (removed)="removeCompany(c)">
+          {{ c }}
+          <button matChipRemove [attr.aria-label]="'Retirer ' + c"><mat-icon>cancel</mat-icon></button>
+        </mat-chip-row>
       }
-    </mat-select>
+      <input #companyBox [matChipInputFor]="companyChips" [matAutocomplete]="companyAuto"
+             [placeholder]="companies().length ? '' : 'ex. Deloitte, Capgemini…'"
+             [ngModel]="companyInput()" (ngModelChange)="companyInput.set($event)" />
+    </mat-chip-grid>
+    @if (companies().length) {
+      <button matSuffix mat-icon-button aria-label="Tout effacer" (click)="clearCompanies()"><mat-icon>close</mat-icon></button>
+    }
+    <mat-autocomplete #companyAuto="matAutocomplete" (optionSelected)="pickCompany($event.option.value, companyBox)">
+      @for (c of companyOptions(); track c.name) {
+        <mat-option [value]="c.name">{{ c.name }} <span class="muted">({{ c.count }})</span></mat-option>
+      }
+    </mat-autocomplete>
   </mat-form-field>
 
   <mat-form-field appearance="outline" subscriptSizing="dynamic" class="skills-field">
@@ -134,7 +147,7 @@
           <td mat-cell *matCellDef="let r" class="nowrap">{{ addedOn(r.first_seen) }}</td>
         </ng-container>
         <ng-container matColumnDef="apply">
-          <th mat-header-cell *matHeaderCellDef>Candidature</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Candidature</th>
           <td mat-cell *matCellDef="let r" class="nowrap">
             <mat-icon class="src-icon" [matTooltip]="applyLabel(r.apply_mode)">{{ applyIcon(r.apply_mode) }}</mat-icon>
             @if (r.cover_letter) {
@@ -143,7 +156,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="source">
-          <th mat-header-cell *matHeaderCellDef>Source</th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Source</th>
           <td mat-cell *matCellDef="let r">
             <mat-icon class="src-icon" [matTooltip]="sourceLabel(r)">
               {{ r.source.startsWith('web') ? 'language' : r.extraction_method.includes('ocr') ? 'document_scanner' : 'picture_as_pdf' }}

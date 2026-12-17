@@ -264,6 +264,13 @@ front. Les noms d'entreprises ou de produits internes et les mots génériques e
   avec repli sur un modèle local **Ollama** (`gemma3:4b`). Rien n'est envoyé automatiquement : le
   brouillon est modifiable puis ouvert dans Gmail (compte choisi par numéro, comme `/mail/u/2`,
   ou par adresse) ou dans la messagerie.
+- **Langue** : le mail est rédigé dans la langue de l'offre, avec le CV correspondant (`cv_fr …` /
+  `cv_eng …` dans `data/raw/cvs`, reconnus comme une seule personne) ; bouton FR / EN pour changer.
+- **Contrôle** : les compétences demandées mais absentes du CV sont interdites au modèle, et une
+  alerte montre la phrase concernée si le mail semble en attribuer une au candidat (hors nom de
+  l'entreprise, intitulé et description du projet).
+- **CV à joindre** : un lien Gmail ne peut pas porter de pièce jointe ; le bon CV se télécharge en un
+  clic sous le brouillon.
 - Configuration : copier `.env.example` en `.env` et renseigner `GEMINI_API_KEY`
   (https://aistudio.google.com/apikey).
 - API : `GET /subjects/{id}/apply`, `POST /subjects/{id}/mail` (CV en pièce jointe facultatif ;

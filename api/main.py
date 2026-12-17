@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from collections import Counter
 from typing import Literal
+from urllib.parse import quote
 
 import pandas as pd
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from pfe_matcher import config
@@ -30,9 +31,11 @@ LIGHT = ("id", "company", "title", "campaign", "published", "domain", "location"
 
 def _filter(subs: list[Subject], campaign: str = "", company: str = "", skill: str = "", q: str = "",
             source: str = "", skill_mode: str = "all") -> list[Subject]:
-    """`skill` : une ou plusieurs compétences séparées par « | » ; `skill_mode` : « all » (le sujet
+    """`company` : une ou plusieurs entreprises séparées par « | » (au moins une correspond).
+    `skill` : une ou plusieurs compétences séparées par « | » ; `skill_mode` : « all » (le sujet
     les demande toutes) ou « any » (au moins une)."""
     wanted = [k for k in skill.split("|") if k]
+    companies = {normalize(c) for c in company.split("|") if c.strip()}
     out = []
     for s in subs:
         if wanted:
@@ -41,7 +44,7 @@ def _filter(subs: list[Subject], campaign: str = "", company: str = "", skill: s
                 continue
         if campaign and s.campaign != campaign:
             continue
-        if company and normalize(company) != normalize(s.company):
+        if companies and normalize(s.company) not in companies:
             continue
         if source and not s.source.startswith(source):
             continue
@@ -70,6 +73,7 @@ def meta():
     }
 
 
+APPLY_ORDER = ("email", "formulaire", "site", "offre")  # tri de la colonne « Candidature »
 _apply_cache: dict[tuple[str, str], tuple[str, bool]] = {}
 
 
@@ -99,7 +103,7 @@ def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: s
     """`added` : « last » (dernière collecte avec nouveautés) ou « 7d », « 30d »… (ajoutés depuis N jours).
     `apply` : « email » (candidature par e-mail), « site » (site ou formulaire de l'entreprise),
     « offre » (via la page de l'offre / sans contact). `cover` : lettre de motivation demandée.
-    `sort` : company, title, campaign, skills, added, published (préfixe « - » = décroissant ;
+    `sort` : company, title, campaign, skills, added, apply, source, published (préfixe « - » = décroissant ;
     les sujets sans date de publication restent en fin de liste)."""
     subs = _filter(store.subjects(), campaign, company, skill, q, source, skill_mode)
     if added == "last":
@@ -116,7 +120,9 @@ def list_subjects(q: str = "", company: str = "", skill: str = "", skill_mode: s
         subs = [s for s in subs if _apply_of(s)[1]]
     key = {"company": lambda s: (s.company.lower(), s.title.lower()), "title": lambda s: s.title.lower(),
            "campaign": lambda s: s.campaign, "skills": lambda s: -len(s.skills),
-           "added": lambda s: getattr(s, "first_seen", "")}.get(sort.lstrip("-"))
+           "added": lambda s: getattr(s, "first_seen", ""),
+           "apply": lambda s: (APPLY_ORDER.index(_apply_of(s)[0]), not _apply_of(s)[1], s.company.lower()),
+           "source": lambda s: (s.source.split(":")[0], s.source_file.lower(), s.company.lower())}.get(sort.lstrip("-"))
     if sort.lstrip("-") == "published":
         dated = sorted((s for s in subs if s.published), key=lambda s: s.published, reverse=sort.startswith("-"))
         subs = dated + [s for s in subs if not s.published]
@@ -166,46 +172,71 @@ def recommend_endpoint(file: UploadFile = File(...), method: Method = Form("hybr
 @app.get("/subjects/{sid}/apply")
 def apply_mode(sid: str):
     """Mode de candidature (formulaire / site / e-mail / offre) déterminé par règles."""
-    from pfe_matcher.apply import apply_info
+    from pfe_matcher.apply import apply_info, mail_language
     s = store.get(sid)
     if not s:
         raise HTTPException(404, "Sujet introuvable")
-    return apply_info(s) | {"llm_configured": bool(config.GEMINI_API_KEY), "provider": config.LLM_PROVIDER}
+    return apply_info(s) | {"llm_configured": bool(config.GEMINI_API_KEY), "provider": config.LLM_PROVIDER,
+                            "language": mail_language(s)}
 
 
 _profile_cache: dict = {}
 
 
-def _profile_cv():
-    """CV du profil (data/raw/cvs), analysé une seule fois tant que le fichier ne change pas."""
-    from pfe_matcher.notify import profile_cvs
-    paths = profile_cvs()
-    if not paths:
-        return None
-    p = paths[0]
-    key = (str(p), p.stat().st_mtime)
-    if _profile_cache.get("key") != key:
-        _profile_cache.update(key=key, cv=parse_cv(p))
-    return _profile_cache["cv"]
+def _pick_cv(file: UploadFile | None, language: str) -> tuple[str, bytes, bool]:
+    """(nom, contenu, CV du profil ?) du CV à utiliser et à joindre. Sans fichier, ou si le fichier
+    envoyé est l'un des CV du profil (data/raw/cvs), on prend la version dans la langue du mail.
+    Un autre CV est gardé tel quel : on ne joint jamais le CV d'une personne au mail d'une autre."""
+    from pfe_matcher.notify import profile_variants
+    people = profile_variants()
+    if file:
+        data = file.file.read()
+        people = [v for v in people if any(p.read_bytes() == data for p in v.values())]
+        if not people:
+            return file.filename or "cv.pdf", data, False
+    if not people:
+        raise HTTPException(409, "Aucun CV : en joindre un ou en placer un dans data/raw/cvs")
+    path = people[0].get(language) or next(iter(people[0].values()))
+    return path.name, path.read_bytes(), True
+
+
+def _parsed(name: str, data: bytes):
+    """Analyse d'un CV, gardée en mémoire tant que son contenu ne change pas."""
+    key = (name, hash(data))
+    if key not in _profile_cache:
+        if len(_profile_cache) > 8:
+            _profile_cache.clear()
+        _profile_cache[key] = parse_cv(data=data, filename=name)
+    return _profile_cache[key]
+
+
+Lang = Literal["", "fr", "en"]
 
 
 @app.post("/subjects/{sid}/mail")
 def generate_mail_endpoint(sid: str, file: UploadFile | None = File(None),
-                           provider: Literal["", "gemini", "ollama"] = Form("")):
+                           provider: Literal["", "gemini", "ollama"] = Form(""), language: Lang = Form("")):
     """E-mail de candidature (destinataire, objet, corps) rédigé par un LLM à partir de l'offre et
-    du CV envoyé (ou, à défaut, du CV du profil dans data/raw/cvs). Rien n'est envoyé : le front
-    affiche le brouillon, à relire avant de l'ouvrir dans la messagerie."""
-    from pfe_matcher.apply import LLMError, generate_mail
+    du CV, dans la langue de l'offre (ou `language`). Rien n'est envoyé : le front affiche le
+    brouillon, à relire avant de l'ouvrir dans la messagerie."""
+    from pfe_matcher.apply import LLMError, generate_mail, mail_language
     s = store.get(sid)
     if not s:
         raise HTTPException(404, "Sujet introuvable")
-    cv = parse_cv(data=file.file.read(), filename=file.filename) if file else _profile_cv()
-    if cv is None:
-        raise HTTPException(409, "Aucun CV : en joindre un ou en placer un dans data/raw/cvs")
+    lang = language or mail_language(s)
+    name, data, own = _pick_cv(file, lang)
     try:
-        return generate_mail(s, cv, provider or None)
+        return generate_mail(s, _parsed(name, data), provider or None, lang) | {"cv_name": name, "cv_profile": own}
     except LLMError as e:
         raise HTTPException(503, f"Génération impossible : {e}")
+
+
+@app.get("/cv/{language}")
+def profile_cv_file(language: Literal["fr", "en"]):
+    """CV du profil dans la langue demandée (à joindre à la main)."""
+    name, data, _ = _pick_cv(None, language)
+    return Response(data, media_type="application/pdf" if name.lower().endswith(".pdf") else "application/octet-stream",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}"})
 
 
 @app.post("/ingest")

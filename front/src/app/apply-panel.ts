@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -18,7 +19,7 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
  */
 @Component({
   selector: 'app-apply-panel',
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatMenuModule,
+  imports: [FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatInputModule, MatMenuModule,
             MatProgressBarModule, MatSnackBarModule, MatTooltipModule],
   template: `
     @if (info(); as i) {
@@ -51,6 +52,12 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
               <button mat-menu-item (click)="generate('gemini')"><mat-icon>cloud</mat-icon> Gemini (API)</button>
               <button mat-menu-item (click)="generate('ollama')"><mat-icon>computer</mat-icon> Modèle local (Ollama)</button>
             </mat-menu>
+            <mat-button-toggle-group [value]="lang()" (change)="lang.set($event.value)" hideSingleSelectionIndicator
+                                     class="lang" aria-label="Langue du mail et du CV"
+                                     matTooltip="Langue du mail et du CV (par défaut : celle de l'offre)">
+              <mat-button-toggle value="fr">FR</mat-button-toggle>
+              <mat-button-toggle value="en">EN</mat-button-toggle>
+            </mat-button-toggle-group>
           }
         </div>
         @if (i.cover_letter) {
@@ -60,13 +67,21 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
           <p class="hint">Clé Gemini absente (GEMINI_API_KEY dans .env) : le modèle local Ollama sera utilisé.</p>
         }
         @if (i.email && !cvFile()) {
-          <p class="hint">Le mail s'appuie sur le CV du profil (data/raw/cvs).</p>
+          <p class="hint">Mail et CV {{ lang() === 'en' ? 'en anglais' : 'en français' }} (CV du profil).</p>
         }
         @if (busy()) { <mat-progress-bar mode="indeterminate" /> }
         @if (error()) { <p class="error"><mat-icon inline>error</mat-icon> {{ error() }}</p> }
 
         @if (draft(); as d) {
           <div class="draft">
+            @if (d.unsupported.length) {
+              <div class="error">
+                <mat-icon inline>warning</mat-icon> À vérifier : le mail semble vous attribuer des compétences absentes de votre CV.
+                <ul>
+                  @for (u of d.unsupported; track u.skill) { <li><strong>{{ u.skill }}</strong> : « {{ u.sentence }} »</li> }
+                </ul>
+              </div>
+            }
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Destinataire</mat-label>
               <input matInput [(ngModel)]="d.to" [attr.list]="'to-' + subjectId()" />
@@ -83,6 +98,11 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
               <textarea matInput [(ngModel)]="d.body" rows="12"></textarea>
             </mat-form-field>
             <div class="apply-actions">
+              <button type="button" class="cv" (click)="downloadCv(d)" matTooltip="Télécharger ce CV">
+                <mat-icon inline>attach_file</mat-icon> {{ d.cv_name }}
+              </button>
+            </div>
+            <div class="apply-actions">
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="account"
                               matTooltip="N° du compte Gmail connecté (0 = premier, 2 = troisième, comme /mail/u/2) ou son adresse">
                 <mat-label>Compte Gmail</mat-label>
@@ -94,7 +114,9 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
             </div>
             <p class="hint">
               Rédigé par {{ d.model }} ({{ d.provider === 'gemini' ? 'API Gemini' : 'local' }})@if (d.fallback_reason) { — repli : {{ d.fallback_reason }} }.
-              Relisez avant d'envoyer et joignez votre CV@if (d.cover_letter) { et votre lettre de motivation }.
+              Relisez avant d'envoyer.
+              Pensez à joindre le CV ci-dessus.
+              @if (d.cover_letter) { Ajoutez aussi votre lettre de motivation. }
             </p>
           </div>
         }
@@ -112,6 +134,10 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
     .draft { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     textarea { font-family: inherit; line-height: 1.45; }
     .account { width: 170px; }
+    .error ul { margin: 4px 0 0; padding-left: 20px; }
+    .lang { height: 36px; align-items: center; }
+    .cv { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--mat-sys-outline-variant, #ddd);
+          border-radius: 999px; background: none; font: inherit; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
     .cover { font-size: 13px; margin: 8px 0 0; color: var(--mat-sys-tertiary, #7d5260); }
   `,
 })
@@ -125,6 +151,8 @@ export class ApplyPanel {
   readonly info = signal<ApplyInfo | null>(null);
   readonly draft = signal<MailDraft | null>(null);
   readonly busy = signal(false);
+  /** Langue du mail et du CV : celle de l'offre, modifiable. */
+  readonly lang = signal<'fr' | 'en'>('fr');
   readonly error = signal('');
   readonly icons: Record<string, string> = { formulaire: 'assignment', site: 'language', email: 'mail', offre: 'article' };
 
@@ -135,7 +163,7 @@ export class ApplyPanel {
       this.draft.set(null);
       this.error.set('');
       const sub = this.api.applyInfo(id).subscribe({
-        next: (i) => this.info.set(i),
+        next: (i) => { this.lang.set(i.language); this.info.set(i); },
         error: (e) => this.error.set(e?.status === 404 ? "Ce sujet n'est plus dans la base." : 'Mode de candidature indisponible.'),
       });
       onCleanup(() => sub.unsubscribe());
@@ -145,10 +173,20 @@ export class ApplyPanel {
   generate(provider: '' | 'gemini' | 'ollama' = ''): void {
     this.busy.set(true);
     this.error.set('');
-    this.api.generateMail(this.subjectId(), this.cvFile(), provider).subscribe({
+    this.api.generateMail(this.subjectId(), this.cvFile(), provider, this.lang()).subscribe({
       next: (d) => { this.draft.set(d); this.busy.set(false); },
       error: (e) => { this.error.set(e?.error?.detail ?? 'Génération impossible'); this.busy.set(false); },
     });
+  }
+
+  downloadCv(d: MailDraft): void {
+    const file = d.cv_profile ? null : this.cvFile();
+    const url = file ? URL.createObjectURL(file) : this.api.profileCvUrl(d.language);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = d.cv_name;
+    a.click();
+    if (file) URL.revokeObjectURL(url);
   }
 
   /** Compte Gmail utilisé pour la rédaction : n° de session (/mail/u/N) ou adresse (authuser). */

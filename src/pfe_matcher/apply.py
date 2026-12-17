@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 import requests
 
@@ -121,7 +122,8 @@ def _subject_summary(s: Subject) -> dict:
 PROMPT = """Tu rédiges un e-mail de candidature spontanée à un stage de fin d'études (PFE) au nom du candidat.
 
 Règles :
-- Langue de l'e-mail : {lang}.
+- Langue de l'e-mail : {lang}, pour l'objet comme pour le corps, même si le CV, l'offre ou cette
+  consigne sont dans une autre langue.
 - Objet court et précis : type de stage + intitulé du sujet (+ entreprise si utile).
 - Corps de 150 à 230 mots : formule d'appel, intérêt pour le sujet et l'entreprise, 2 ou 3 éléments
   concrets du CV (projets, expériences, compétences) en lien direct avec le sujet, disponibilité,
@@ -132,6 +134,9 @@ Règles :
   ligne vide (\\n\\n), formule de politesse puis signature sur des lignes séparées.
 - N'invente RIEN : n'utilise que les informations fournies (pas de note, de date, d'école ou de
   chiffre absents du CV). Ton professionnel, naturel, sans superlatifs creux.
+- N'attribue au candidat que des compétences présentes dans la partie « Candidat ». L'offre demande
+  aussi celles-ci, que le CV ne mentionne PAS : {missing}. Ne dis jamais qu'il les maîtrise ou les a
+  pratiquées ; n'en parle pas.
 - Pas de placeholder sauf « [Prénom Nom] » si le nom est inconnu.
 
 Offre :
@@ -159,7 +164,11 @@ def _gemini(prompt: str) -> dict:
             "generationConfig": {"temperature": 0.6, "responseMimeType": "application/json",
                                  "responseSchema": SCHEMA}}
     try:
-        r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=60)
+        for wait in (3, 6, 0):  # 503 = modèle momentanément saturé : deux nouvelles tentatives
+            r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=60)
+            if r.status_code != 503 or not wait:
+                break
+            time.sleep(wait)
     except requests.RequestException as e:
         raise LLMError(f"Gemini injoignable : {e}") from e
     if r.status_code != 200:
@@ -188,16 +197,51 @@ def _ollama(prompt: str) -> dict:
 PROVIDERS = {"gemini": (_gemini, lambda: config.GEMINI_MODEL), "ollama": (_ollama, lambda: config.OLLAMA_MODEL)}
 
 
-def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None) -> dict:
-    """{to, cc, subject, body, provider, model, mode, fallback_reason}. Essaie le fournisseur
-    demandé (défaut : config.LLM_PROVIDER) puis l'autre en repli."""
+def mail_language(s: Subject) -> str:
+    """Langue du mail et du CV joint : celle de l'offre."""
+    return "en" if s.language == "en" else "fr"
+
+
+# Le candidat parle de lui (« mes compétences en… », « j'ai développé… », « I am proficient in… »)
+CLAIM_RE = re.compile(
+    r"\bj['’](?:ai|avais)\b|\bm['’](?:a|ont)\b|\bje (?:maîtrise|possède|dispose|connais|suis (?:à l['’]aise|familier|familière|compétente?))"
+    r"|\b(?:mes|ma|mon) (?:\w+ )?(?:compétences?|expériences?|expertise|maîtrise|connaissances?|projets?|parcours|formation|stages?)\b"
+    r"|\bI(?:['’]ve| (?:\w+ )?(?:have|possess|developed|built|worked|used|gained|master))\b|\b(?:proficient|skilled|experienced|familiar)\b"
+    r"|\bmy (?:\w+ )?(?:skills?|experiences?|expertise|knowledge|background|projects?|internships?|proficiency)\b", re.I)
+# « Ce projet juridique m'intéresse, car il correspond à mes compétences » : deux propositions
+CLAUSE_RE = re.compile(r"(?<=[.!?;])\s+|\n+|,?\s+(?=(?:car|puisque|parce que|because|since)\b)", re.I)
+
+
+def unsupported_skills(body: str, s: Subject, missing: list[str]) -> list[dict]:
+    """Compétences absentes du CV que le mail semble attribuer au candidat : [{skill, sentence}].
+    Contrôle par le dictionnaire, sans IA. Ne sont regardées que les propositions où le candidat
+    parle de lui ; l'intitulé du sujet et le nom de l'entreprise (« Nexor Robotics ») sont ignorés."""
+    from .skills import get_extractor
+    ext, out = get_extractor(), {}
+    names = [re.escape(n) for n in (s.title, s.company) if n.strip()]
+    for clause in CLAUSE_RE.split(body):
+        if not CLAIM_RE.search(clause):
+            continue
+        text = re.sub("|".join(names), " ", clause, flags=re.I) if names else clause
+        for k in ext.extract_list(text):
+            if k in missing:
+                out.setdefault(k, clause.strip())
+    return [{"skill": k, "sentence": c} for k, c in out.items()]
+
+
+def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None, language: str = "") -> dict:
+    """{to, cc, subject, body, language, provider, model, mode, fallback_reason}. Langue : celle de
+    l'offre sauf choix explicite (« fr » / « en »). Essaie le fournisseur demandé (défaut :
+    config.LLM_PROVIDER) puis l'autre en repli."""
     info = apply_info(s)
-    lang = "anglais" if s.language == "en" else "français"
+    language = language or mail_language(s)
+    lang = "anglais" if language == "en" else "français"
     if info["cover_letter"]:
-        attachments = "CV and cover letter" if s.language == "en" else "CV et lettre de motivation"
+        attachments = "CV and cover letter" if language == "en" else "CV et lettre de motivation"
     else:
         attachments = "CV"
-    prompt = PROMPT.format(lang=lang, attachments=attachments, subject=json.dumps(_subject_summary(s), ensure_ascii=False, indent=1),
+    missing = [k for k in s.skills if k not in cv.skills]
+    prompt = PROMPT.format(lang=lang, attachments=attachments, missing=", ".join(missing) or "aucune", subject=json.dumps(_subject_summary(s), ensure_ascii=False, indent=1),
                            cv=json.dumps(_cv_summary(cv), ensure_ascii=False, indent=1))
     first = provider or config.LLM_PROVIDER
     order = [first] + [p for p in PROVIDERS if p != first]
@@ -211,6 +255,7 @@ def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None) -> dic
             continue
         return {"to": info["email"], "alternatives": info["emails"][1:],
                 "subject": str(out.get("objet", "")).strip(), "body": str(out.get("corps", "")).strip(),
-                "provider": name, "model": model(), "mode": info["mode"], "cover_letter": info["cover_letter"],
+                "language": language, "provider": name, "model": model(), "mode": info["mode"], "cover_letter": info["cover_letter"],
+                "unsupported": unsupported_skills(str(out.get("corps", "")), s, missing),
                 "fallback_reason": errors[0] if errors else ""}
     raise LLMError(" | ".join(errors))

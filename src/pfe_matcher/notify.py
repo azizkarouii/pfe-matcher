@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import smtplib
 from email.message import EmailMessage
 from pathlib import Path
@@ -21,14 +22,34 @@ from . import config
 from .cv_parser import parse_cv
 from .matching import recommend
 from .store import Store, now
+from .text_utils import normalize
 
 CV_EXT = {".pdf", ".docx", ".txt"}
 CONFIG_FILE = config.DATA / "notify_config.json"
 
 
+LANG_TAG = re.compile(r"(?:^|[ _.-])(fr|french|francais|français|en|eng|english|anglais)(?=$|[ _.-])", re.I)
+
+
+def cv_language(path: Path) -> str:
+    """Langue d'un CV d'après son nom (« cv_eng Nom.pdf » -> en) ; français par défaut."""
+    m = LANG_TAG.search(path.stem)
+    return "en" if m and m.group(1).lower().startswith(("en", "an")) else "fr"
+
+
+def profile_variants() -> list[dict[str, Path]]:
+    """Une entrée par personne : {langue: CV}. « cv_fr Nom » et « cv_eng Nom » sont les deux
+    versions du même CV. Fichiers directement dans data/raw/cvs/ (pas les exemples)."""
+    people: dict[str, dict[str, Path]] = {}
+    for p in sorted(config.RAW_CVS.glob("*")):
+        if p.suffix.lower() in CV_EXT:
+            people.setdefault(normalize(LANG_TAG.sub(" ", p.stem)), {}).setdefault(cv_language(p), p)
+    return list(people.values())
+
+
 def profile_cvs() -> list[Path]:
-    """CVs suivis : fichiers directement dans data/raw/cvs/ (pas les sous-dossiers d'exemples)."""
-    return sorted(p for p in config.RAW_CVS.glob("*") if p.suffix.lower() in CV_EXT)
+    """CVs suivis : un seul par personne (la version française si elle existe)."""
+    return sorted(v.get("fr") or next(iter(v.values())) for v in profile_variants())
 
 
 def email_settings() -> dict:

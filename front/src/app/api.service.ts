@@ -144,6 +144,7 @@ export interface ApplyInfo {
   source_url: string;
   cover_letter: boolean;
   llm_configured: boolean;
+  language: 'fr' | 'en';
   provider: string;
 }
 
@@ -156,6 +157,11 @@ export interface MailDraft {
   model: string;
   mode: string;
   cover_letter: boolean;
+  language: 'fr' | 'en';
+  /** Compétences absentes du CV que le mail semble attribuer au candidat, avec la phrase. */
+  unsupported: { skill: string; sentence: string }[];
+  cv_name: string;        // CV utilisé, à joindre
+  cv_profile: boolean;    // CV du profil (data/raw/cvs), sinon fichier déposé
   fallback_reason: string;
 }
 
@@ -198,9 +204,15 @@ export class ApiService {
     return this.http.get<ApplyInfo>(`${API}/subjects/${id}/apply`);
   }
 
+  /** Lien de téléchargement du CV du profil, dans la langue demandée. */
+  profileCvUrl(language: string): string {
+    return `${API}/cv/${language}`;
+  }
+
   /** Brouillon d'e-mail de candidature (LLM). Sans fichier, l'API utilise le CV du profil. */
-  generateMail(id: string, file: File | null, provider: '' | 'gemini' | 'ollama' = ''): Observable<MailDraft> {
+  generateMail(id: string, file: File | null, provider: '' | 'gemini' | 'ollama' = '', language = ''): Observable<MailDraft> {
     const form = new FormData();
+    form.append('language', language);
     if (file) form.append('file', file);
     form.append('provider', provider);
     return this.http.post<MailDraft>(`${API}/subjects/${id}/mail`, form);

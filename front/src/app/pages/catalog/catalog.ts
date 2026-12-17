@@ -57,10 +57,12 @@ export class CatalogPage {
 
   /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
   activeFilters(): number {
-    return [this.q, this.company, this.source, this.added, this.apply, this.cover].filter((x) => !!x).length + this.skills().length;
+    return [this.q, this.source, this.added, this.apply, this.cover].filter((x) => !!x).length + this.skills().length + this.companies().length;
   }
   q = '';
-  company = '';
+  /** Entreprises sélectionnées (le sujet vient de l'une d'elles). */
+  readonly companies = signal<string[]>([]);
+  readonly companyInput = signal('');
   campaign = '';
   /** Compétences sélectionnées ; mode « all » (toutes demandées) ou « any » (au moins une). */
   readonly skills = signal<string[]>([]);
@@ -82,6 +84,14 @@ export class CatalogPage {
       .slice(0, 30);
   });
 
+  /** Suggestions d'entreprises : sans tenir compte des accents ni de la casse. */
+  readonly companyOptions = computed(() => {
+    const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const t = plain(this.companyInput().trim());
+    const picked = new Set(this.companies());
+    return (this.meta()?.companies ?? []).filter((c) => !picked.has(c.name) && plain(c.name).includes(t)).slice(0, 30);
+  });
+
   constructor() {
     this.api.meta().subscribe((m) => {
       this.meta.set(m);
@@ -96,6 +106,24 @@ export class CatalogPage {
 
   changed(): void {
     this.search$.next();
+  }
+
+  pickCompany(name: string, input: HTMLInputElement): void {
+    if (!this.companies().includes(name)) this.companies.update((l) => [...l, name]);
+    input.value = '';
+    this.companyInput.set('');
+    this.changed();
+  }
+
+  removeCompany(name: string): void {
+    this.companies.update((l) => l.filter((c) => c !== name));
+    this.changed();
+  }
+
+  clearCompanies(): void {
+    this.companies.set([]);
+    this.companyInput.set('');
+    this.changed();
   }
 
   pickSkill(name: string, input: HTMLInputElement): void {
@@ -117,8 +145,10 @@ export class CatalogPage {
   }
 
   reset(): void {
-    this.q = this.company = this.source = this.added = this.apply = '';
+    this.q = this.source = this.added = this.apply = '';
     this.cover = false;
+    this.companies.set([]);
+    this.companyInput.set('');
     this.skills.set([]);
     this.skillMode = 'all';
     this.skillInput.set('');
@@ -141,7 +171,7 @@ export class CatalogPage {
     this.loading.set(true);
     this.api
       .subjects({
-        q: this.q, company: this.company, campaign: this.campaign, skill: this.skills().join('|'),
+        q: this.q, company: this.companies().join('|'), campaign: this.campaign, skill: this.skills().join('|'),
         skill_mode: this.skills().length > 1 ? this.skillMode : '', source: this.source,
         added: this.added, apply: this.apply, cover: this.cover || undefined, offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
       })

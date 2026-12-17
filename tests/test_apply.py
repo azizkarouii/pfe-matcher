@@ -63,3 +63,79 @@ def test_notifications_linked_to_active_subject(monkeypatch):
              {"company": "Autre", "title": "Retiré", "subject_id": "vieux"}]
     main._link_subjects([{"batches": [{"items": items}]}])
     assert [(i["subject_id"], i["active"]) for i in items] == [(s.id, True), (s.id, True), ("vieux", False)]
+
+
+def _profiles(tmp_path, monkeypatch):
+    from pfe_matcher import config
+    for n in ("cv_fr Jean Dupont.pdf", "cv_eng Jean Dupont.pdf"):
+        (tmp_path / n).write_bytes(n.encode())
+    monkeypatch.setattr(config, "RAW_CVS", tmp_path)
+
+
+def test_two_languages_are_one_profile(tmp_path, monkeypatch):
+    from pfe_matcher.notify import profile_cvs, profile_variants
+    _profiles(tmp_path, monkeypatch)
+    assert [p.name for p in profile_cvs()] == ["cv_fr Jean Dupont.pdf"]
+    assert {k: v.name for k, v in profile_variants()[0].items()} == {
+        "fr": "cv_fr Jean Dupont.pdf", "en": "cv_eng Jean Dupont.pdf"}
+
+
+def test_cv_follows_mail_language_but_never_replaces_someone_elses(tmp_path, monkeypatch):
+    from io import BytesIO
+    from fastapi import UploadFile
+    from api.main import _pick_cv
+    _profiles(tmp_path, monkeypatch)
+    assert _pick_cv(None, "en")[0] == "cv_eng Jean Dupont.pdf" and _pick_cv(None, "fr")[0] == "cv_fr Jean Dupont.pdf"
+    mine = UploadFile(BytesIO(b"cv_fr Jean Dupont.pdf"), filename="copie.pdf")
+    assert _pick_cv(mine, "en")[0] == "cv_eng Jean Dupont.pdf"
+    assert _pick_cv(UploadFile(BytesIO(b"autre"), filename="autre.pdf"), "en") == ("autre.pdf", b"autre", False)
+
+
+def test_mail_language_follows_offer(monkeypatch):
+    prompts = []
+    monkeypatch.setitem(apply.PROVIDERS, "gemini", (lambda p: prompts.append(p) or {"objet": "o", "corps": "c"}, lambda: "g"))
+    cv = CVProfile(name="cv", text="", skills=["Java"])
+    s = subj(skills=["Java", "Python"], description="We are looking for an intern to work on the design of a platform with the team.")
+    assert generate_mail(s, cv, "gemini")["language"] == "en" and "Langue de l'e-mail : anglais" in prompts[-1]
+    assert "ne mentionne PAS : Python." in prompts[-1]  # compétence demandée mais absente du CV
+    assert generate_mail(s, cv, "gemini", "fr")["language"] == "fr" and "Langue de l'e-mail : français" in prompts[-1]
+
+
+def test_mail_citing_skills_absent_from_cv_is_flagged(monkeypatch):
+    monkeypatch.setitem(apply.PROVIDERS, "gemini", (lambda p: {"objet": "o", "corps": "I am proficient in Python and Java."}, lambda: "g"))
+    s = subj(skills=["Java", "Python", "Docker"])
+    assert generate_mail(s, CVProfile(name="cv", text="", skills=["Java"]), "gemini")["unsupported"] == [
+        {"skill": "Python", "sentence": "I am proficient in Python and Java."}]
+
+
+def test_unsupported_skills_ignores_company_and_project_description():
+    from pfe_matcher.apply import unsupported_skills
+    s = Subject(company="Nexor Robotics", title="LawyBot").finalize()
+    miss = ["Juridique", "Robotique", "Python", "LangChain", "PostgreSQL"]
+    found = lambda body: [u["skill"] for u in unsupported_skills(body, s, miss)]
+    assert found("Je vous propose ma candidature pour la plateforme LawyBot chez Nexor Robotics à Sousse.\n\n"
+                 "Ce projet d'assistance juridique intelligente retient toute mon attention, car il correspond "
+                 "parfaitement à mon parcours et à mes compétences techniques.") == []
+    assert found("Votre expertise en robotique m'intéresse.") == []
+    assert found("Je maîtrise la robotique.") == ["Robotique"]
+    assert found("De plus, mes compétences en Docker, Python et robotique sont solides.") == ["Python", "Robotique"]
+    assert found("I also have experience with LangChain.") == ["LangChain"]
+    assert found("I am interested in the use of PostgreSQL, skills I have previously demonstrated.") == ["PostgreSQL"]
+
+
+def test_catalog_sorts_by_application_mode(monkeypatch):
+    from api import main
+    subs = [Subject(company="A", title="t", apply_contact="https://a.com/jobs/1").finalize(),
+            Subject(company="B", title="t", apply_contact="rh@b.tn").finalize(),
+            Subject(company="C", title="t").finalize()]
+    monkeypatch.setattr(main.store, "subjects", lambda: list(subs))
+    order = lambda sort: [i["company"] for i in main.list_subjects(sort=sort)["items"]]
+    assert order("apply") == ["B", "A", "C"] and order("-apply") == ["C", "A", "B"]
+
+
+def test_catalog_filters_several_companies(monkeypatch):
+    from api import main
+    subs = [Subject(company=c, title="t").finalize() for c in ("Deloitte", "Capgemini", "Sonomi")]
+    monkeypatch.setattr(main.store, "subjects", lambda: list(subs))
+    names = lambda c: [i["company"] for i in main.list_subjects(company=c)["items"]]
+    assert names("deloitte") == ["Deloitte"] and names("Deloitte|Sonomi") == ["Deloitte", "Sonomi"] and len(names("")) == 3
