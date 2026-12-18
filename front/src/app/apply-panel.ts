@@ -217,6 +217,9 @@ export class ApplyPanel {
 
   copy(d: MailDraft): void {
     navigator.clipboard.writeText(`À : ${d.to}\nObjet : ${d.subject}\n\n${d.body}`)
-      .then(() => this.snack.open('Mail copié', undefined, { duration: 2000 }));
+      .then(
+        () => this.snack.open('Mail copié', undefined, { duration: 2000 }),
+        () => this.snack.open('Copie impossible : sélectionnez le texte à la main', undefined, { duration: 3000 }),
+      );
   }
 }

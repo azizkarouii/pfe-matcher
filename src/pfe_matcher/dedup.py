@@ -140,7 +140,7 @@ def encode_cached(texts: list[str]):
     path = config.PROCESSED / "emb_cache" / "dedup_texts.pkl"
     if _EMB is None:
         _EMB = pickle.loads(path.read_bytes()) if path.exists() else {}
-    keys = [hashlib.sha1((config.EMBEDDING_MODEL + "|" + t).encode()).hexdigest()[:20] for t in texts]
+    keys = [hashlib.sha1((config.EMBEDDING_MODEL + "|" + t).encode(), usedforsecurity=False).hexdigest()[:20] for t in texts]
     todo = [i for i, k in enumerate(keys) if k not in _EMB]
     if todo:
         vecs = embed([texts[i] for i in todo])

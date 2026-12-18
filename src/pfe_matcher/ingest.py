@@ -36,7 +36,7 @@ def _meta(pdf: Path) -> dict:
 
 
 def sha1_file(path: Path) -> str:
-    return hashlib.sha1(path.read_bytes()).hexdigest()
+    return hashlib.sha1(path.read_bytes(), usedforsecurity=False).hexdigest()
 
 
 def book_key_sha(pdf: Path) -> str:
@@ -50,7 +50,7 @@ def book_key_sha(pdf: Path) -> str:
         except ValueError:
             hints = {}
         if hints:
-            sha += "+" + hashlib.sha1(json.dumps(hints, sort_keys=True).encode()).hexdigest()[:12]
+            sha += "+" + hashlib.sha1(json.dumps(hints, sort_keys=True).encode(), usedforsecurity=False).hexdigest()[:12]
     return sha
 
 
@@ -79,7 +79,7 @@ PARSE_CACHE = config.PROCESSED / "parse_cache"
 
 
 def _parsed_path(key: str, sha: str) -> Path:
-    return PARSE_CACHE / (hashlib.sha1(f"{key}|{sha}".encode()).hexdigest()[:20] + ".json")
+    return PARSE_CACHE / (hashlib.sha1(f"{key}|{sha}".encode(), usedforsecurity=False).hexdigest()[:20] + ".json")
 
 
 def _save_parsed(key: str, sha: str, subs: list[Subject]) -> None:
@@ -123,7 +123,7 @@ def enrich(subjects: list[Subject]) -> list[Subject]:
     for s in subjects:
         s.finalize()
         meta_loc = getattr(s, "_meta_location", "")
-        ckey = hashlib.sha1(f"{sig}|{s.content_hash}|{s.location}|{meta_loc}".encode()).hexdigest()[:24]
+        ckey = hashlib.sha1(f"{sig}|{s.content_hash}|{s.location}|{meta_loc}".encode(), usedforsecurity=False).hexdigest()[:24]
         if ckey in cache:
             s.skills, s.extra_skills, s.location = cache[ckey]
             continue

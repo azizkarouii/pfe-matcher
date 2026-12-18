@@ -56,7 +56,7 @@ def normalize(text: str) -> str:
 
 def stable_id(*parts: str, n: int = 12) -> str:
     key = "|".join(normalize(p) for p in parts)
-    return hashlib.sha1(key.encode("utf-8")).hexdigest()[:n]
+    return hashlib.sha1(key.encode("utf-8"), usedforsecurity=False).hexdigest()[:n]
 
 
 def detect_language(text: str) -> str:

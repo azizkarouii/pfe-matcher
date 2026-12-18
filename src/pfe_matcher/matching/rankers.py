@@ -136,7 +136,7 @@ class EmbeddingRanker(Ranker):
 
     def _subject_emb(self, s: Subject) -> np.ndarray:
         chunks = subject_chunks(s)
-        key = hashlib.sha1((config.EMBEDDING_MODEL + "||".join(chunks)).encode()).hexdigest()[:20]
+        key = hashlib.sha1((config.EMBEDDING_MODEL + "||".join(chunks)).encode(), usedforsecurity=False).hexdigest()[:20]
         f = self.cache_dir / f"{key}.npy"
         if f.exists():
             return np.load(f)

@@ -137,7 +137,7 @@ def collect_pdf_url(src: dict, st: dict, f: Fetcher) -> str:
     r.raise_for_status()
     if not r.content.startswith(b"%PDF"):
         return "erreur : la réponse n'est pas un PDF"
-    sha = hashlib.sha1(r.content).hexdigest()
+    sha = hashlib.sha1(r.content, usedforsecurity=False).hexdigest()
     st.update(etag=r.headers.get("ETag", ""), last_modified=r.headers.get("Last-Modified", ""), checked=now())
     if st.get("sha1") == sha:  # serveur sans requêtes conditionnelles : on compare le contenu
         return "inchangé (contenu identique)"
