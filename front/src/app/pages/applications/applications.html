@@ -1,0 +1,90 @@
+<h1 class="page-title">Mes candidatures</h1>
+<p class="page-sub">
+  Sujets suivis, date d'envoi et relance prévue (10 jours après l'envoi par défaut, modifiable).
+  Ajoutez un sujet depuis les recommandations ou les notifications avec le bouton « Suivre ».
+</p>
+
+<div class="kpis">
+  <div class="kpi panel"><span class="kpi-num">{{ counts()['all'] }}</span><span>sujets suivis</span></div>
+  <div class="kpi panel"><span class="kpi-num">{{ (counts()['envoye']) + (counts()['relance']) }}</span><span>en attente de réponse</span></div>
+  <div class="kpi panel" [class.kpi-due]="counts()['due'] > 0"><span class="kpi-num">{{ counts()['due'] }}</span><span>relance(s) à faire</span></div>
+  <div class="kpi panel"><span class="kpi-num">{{ counts()['reponse'] }}</span><span>réponse(s) reçue(s)</span></div>
+</div>
+
+<mat-chip-listbox [value]="filter()" (change)="filter.set($event.value || 'all')" aria-label="Filtrer par statut" class="filters">
+  <mat-chip-option value="all">Toutes ({{ counts()['all'] }})</mat-chip-option>
+  <mat-chip-option value="due">Relances à faire ({{ counts()['due'] }})</mat-chip-option>
+  @for (s of statuses; track s.value) {
+    <mat-chip-option [value]="s.value">{{ s.label }} ({{ counts()[s.value] }})</mat-chip-option>
+  }
+</mat-chip-listbox>
+
+@for (a of items(); track a.subject_id) {
+  <article class="panel row" [class.due]="a.due">
+    <div class="main">
+      <div class="title">
+        {{ a.subject?.title ?? 'Sujet supprimé de la base' }}
+        @if (!a.active) { <span class="gone" matTooltip="Absent de la dernière collecte : l'offre a peut-être été retirée">offre peut-être retirée</span> }
+      </div>
+      <div class="meta">
+        {{ a.subject?.company }}@if (a.subject?.location) { · {{ a.subject?.location }} }
+        @if (email(a); as e) { · {{ e }} }
+      </div>
+      @if (a.due) {
+        <div class="due-msg"><mat-icon inline>alarm</mat-icon> Relance à faire (prévue le {{ frDate(a.follow_up) }})</div>
+      }
+    </div>
+
+    <div class="fields">
+      <app-status-picker [subjectId]="a.subject_id" />
+      @if (a.status !== 'a_postuler') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="date">
+          <mat-label>Envoyée le</mat-label>
+          <input matInput type="date" [ngModel]="a.applied_at" (change)="update(a, { applied_at: $any($event.target).value || null })" />
+        </mat-form-field>
+      }
+      @if (a.status === 'envoye' || a.status === 'relance') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="date">
+          <mat-label>Relance le</mat-label>
+          <input matInput type="date" [ngModel]="a.follow_up" (change)="update(a, { follow_up: $any($event.target).value || null })" />
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="note">
+        <mat-label>Note</mat-label>
+        <input matInput #note [value]="a.note" placeholder="contact, entretien, réponse…"
+               (blur)="saveNote(a, note.value)" (keyup.enter)="note.blur()" />
+      </mat-form-field>
+    </div>
+
+    <div class="actions">
+      @if (a.due) {
+        <button mat-flat-button (click)="followedUp(a)" matTooltip="Marquer la relance comme faite : prochaine relance dans 10 jours">
+          <mat-icon>replay</mat-icon> Relance faite
+        </button>
+      }
+      @if (link(a); as l) {
+        <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir l'offre"><mat-icon>open_in_new</mat-icon></a>
+      }
+      @if (a.subject && a.active) {
+        <button mat-stroked-button (click)="toggle(a.subject_id)" [attr.aria-expanded]="open() === a.subject_id">
+          <mat-icon>{{ open() === a.subject_id ? 'expand_less' : 'mail' }}</mat-icon>
+          {{ open() === a.subject_id ? 'Fermer' : a.status === 'a_postuler' ? 'Postuler' : 'Mail' }}
+        </button>
+      }
+    </div>
+
+    @if (open() === a.subject_id) {
+      <app-apply-panel class="apply-row" [subjectId]="a.subject_id" />
+    }
+  </article>
+} @empty {
+  <div class="panel empty">
+    <mat-icon>checklist</mat-icon>
+    @if (counts()['all']) {
+      Aucune candidature pour ce filtre.
+    } @else {
+      Aucune candidature suivie pour l'instant.
+      <a routerLink="/recommandations">Voir mes recommandations</a>
+    }
+  </div>
+}

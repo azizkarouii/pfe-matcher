@@ -11,6 +11,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, ApplyInfo, MailDraft } from './api.service';
+import { ApplicationsService, frDate } from './applications.service';
 
 /**
  * « Postuler » : mode de candidature d'un sujet (site, formulaire, e-mail) et, pour l'e-mail,
@@ -111,6 +112,11 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
               <a mat-flat-button [href]="gmail(d)" target="_blank" rel="noopener"><mat-icon>mail</mat-icon> Ouvrir dans Gmail</a>
               <a mat-stroked-button [href]="mailto(d)"><mat-icon>forward_to_inbox</mat-icon> Messagerie</a>
               <button mat-stroked-button (click)="copy(d)"><mat-icon>content_copy</mat-icon> Copier</button>
+              @if (!sent()) {
+                <button mat-stroked-button (click)="markSent()" matTooltip="Ajouter à mes candidatures, relance prévue dans 10 jours">
+                  <mat-icon>task_alt</mat-icon> Marquer comme envoyée
+                </button>
+              }
             </div>
             <p class="hint">
               Rédigé par {{ d.model }} ({{ d.provider === 'gemini' ? 'API Gemini' : 'local' }})@if (d.fallback_reason) { — repli : {{ d.fallback_reason }} }.
@@ -144,6 +150,7 @@ import { ApiService, ApplyInfo, MailDraft } from './api.service';
 export class ApplyPanel {
   private api = inject(ApiService);
   private snack = inject(MatSnackBar);
+  private apps = inject(ApplicationsService);
 
   readonly subjectId = input.required<string>();
   readonly cvFile = input<File | null>(null);
@@ -167,6 +174,19 @@ export class ApplyPanel {
         error: (e) => this.error.set(e?.status === 404 ? "Ce sujet n'est plus dans la base." : 'Mode de candidature indisponible.'),
       });
       onCleanup(() => sub.unsubscribe());
+    });
+  }
+
+  /** Déjà envoyée ou relancée (suivi des candidatures). */
+  sent(): boolean {
+    const s = this.apps.get(this.subjectId())?.status;
+    return s === 'envoye' || s === 'relance';
+  }
+
+  markSent(): void {
+    this.apps.save(this.subjectId(), { status: 'envoye' }).subscribe({
+      next: (a) => this.snack.open(`Candidature suivie · relance prévue le ${frDate(a.follow_up)}`, undefined, { duration: 3000 }),
+      error: (e) => this.snack.open(`Erreur : ${e?.error?.detail ?? e.message}`, 'OK', { duration: 5000 }),
     });
   }
 

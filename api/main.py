@@ -10,6 +10,7 @@ from urllib.parse import quote
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from pfe_matcher import config
 from pfe_matcher.cv_parser import parse_cv
@@ -324,3 +325,72 @@ def notifications(limit: int = 20):
     masked = (to[:2] + "***" + to[to.find("@"):]) if "@" in to else ""
     return {"email_configured": bool(cfg.get("smtp_host") and to), "email_to": masked,
             "profiles": [p.stem for p in profile_cvs()], "items": _link_subjects(list_notifications(limit))}
+
+
+# --- suivi des candidatures ----------------------------------------------------------
+class ApplicationIn(BaseModel):
+    status: str
+    applied_at: str | None = None
+    follow_up: str | None = None
+    note: str | None = None
+    reset_follow_up: bool = False  # « relance faite » : recalculer la prochaine relance
+
+
+def _application_out(app_row: dict, subject: Subject | None, active: bool) -> dict:
+    from pfe_matcher.tracking import LABELS, is_due
+    s = subject
+    return app_row | {
+        "label": LABELS.get(app_row["status"], app_row["status"]),
+        "due": is_due(app_row), "active": active,
+        "subject": {k: s.to_dict()[k] for k in LIGHT} if s else None,
+    }
+
+
+@app.get("/applications")
+def list_applications():
+    """Candidatures suivies, avec le sujet et l'indicateur « relance à faire »."""
+    rows = store.applications()
+    if not rows:
+        return []
+    subs = store.subjects()
+    active = {s.id: s for s in subs}
+    by_key = {s.key(): s.id for s in subs}
+    out = []
+    for r in rows:
+        sid = r["subject_id"]
+        s = active.get(sid)
+        if s is None:  # sujet modifié à la source : on suit la nouvelle version s'il y en a une
+            old = store.get(sid)
+            new_id = by_key.get(old.key()) if old else None
+            if new_id and not store.application(new_id):
+                store.move_application(sid, new_id)
+                r["subject_id"], s = new_id, active[new_id]
+            else:
+                s = old
+        out.append(_application_out(r, s, s is not None and s.id in active))
+    return out
+
+
+@app.put("/applications/{sid}")
+def save_application(sid: str, body: ApplicationIn):
+    """Crée ou met à jour le suivi d'un sujet. Dates complétées selon le statut (cf. tracking)."""
+    from pfe_matcher.tracking import next_state
+    subject = store.get(sid)
+    if subject is None:
+        raise HTTPException(404, "Sujet introuvable")
+    prev = store.application(sid)
+    try:
+        state = next_state(body.status, prev, applied_at=body.applied_at, follow_up=body.follow_up,
+                           reset=body.reset_follow_up)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    note = body.note if body.note is not None else (prev or {}).get("note", "")
+    row = store.save_application(sid, state["status"], state["applied_at"], state["follow_up"], note.strip())
+    return _application_out(row, subject, store.is_active(sid))
+
+
+@app.delete("/applications/{sid}", status_code=204)
+def delete_application(sid: str):
+    if not store.delete_application(sid):
+        raise HTTPException(404, "Aucun suivi pour ce sujet")
+    return Response(status_code=204)

@@ -31,6 +31,9 @@
           @if (item.path === '/notifications' && notif.unread() > 0) {
             <span matListItemMeta class="nav-badge" [attr.aria-label]="notif.unread() + ' nouveaux'">{{ notif.unread() }}</span>
           }
+          @if (item.path === '/candidatures' && apps.dueCount() > 0) {
+            <span matListItemMeta class="nav-badge" [attr.aria-label]="apps.dueCount() + ' relances à faire'">{{ apps.dueCount() }}</span>
+          }
         </a>
       }
     </mat-nav-list>

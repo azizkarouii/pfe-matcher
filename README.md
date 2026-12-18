@@ -45,6 +45,10 @@ de dev `front/proxy.conf.json`. Il propose 5 pages :
 - **Catalogue** : recherche, filtres (campagne, entreprise, compétence, type de source), détail ;
 - **Notifications** : nouveaux sujets pertinents pour les CVs suivis, avec une pastille de compteur
   dans le menu et l'état de la configuration e-mail ;
+- **Candidatures** : suivi de chaque sujet (à postuler, envoyée, relancée, réponse, refus), date
+  d'envoi, relance prévue 10 jours après (modifiable), note, pastille des relances à faire ; bouton
+  « Suivre » dans les recommandations et les notifications, filtre « Suivi » dans les recommandations
+  (données gardées dans la base locale) ;
 - **Sources & collecte** : sources surveillées, nature (statique ou périodique), historique ;
 - **Évaluation** : comparaison chiffrée des méthodes de matching.
 
@@ -66,7 +70,7 @@ la remplace.
 .venv\Scripts\python -m pfe_matcher evaluate              # toutes les métriques -> results/report.md
 .venv\Scripts\python -m pfe_matcher watch --once          # collecte + ingestion + notifications
 .venv\Scripts\python scripts\segmentation_report.py       # sujets extraits vs annoncés, par book
-.venv\Scripts\python -m pytest                            # 67 tests
+.venv\Scripts\python -m pytest                            # 73 tests
 ```
 
 **Tâche planifiée** : `PFE-Matcher-Watch` exécute la collecte, l'ingestion et les notifications

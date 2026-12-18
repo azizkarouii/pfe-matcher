@@ -148,6 +148,16 @@
             <input matInput placeholder="Filtrer (titre, entreprise, compétence)" [ngModel]="filterText()" (ngModelChange)="filterText.set($event)" />
           </mat-form-field>
           <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+            <mat-select [value]="track()" (selectionChange)="track.set($event.value)" aria-label="Filtrer par suivi de candidature">
+              <mat-option value="all">Tous les sujets</mat-option>
+              <mat-option value="untracked">Non suivis</mat-option>
+              <mat-option value="tracked">Suivis</mat-option>
+              @for (s of statuses; track s.value) {
+                <mat-option [value]="s.value">{{ s.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
             <mat-select [value]="sortBy()" (selectionChange)="sortBy.set($event.value)" aria-label="Trier">
               <mat-option value="score">Trier par score</mat-option>
               <mat-option value="gap">Moins de lacunes</mat-option>
@@ -193,6 +203,7 @@
                     }
                   </div>
                 </div>
+                <app-status-picker class="track" [subjectId]="rec.subject.id" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()" />
                 <div class="score" [class]="scoreClass(rec.score)" [matTooltip]="'Score ' + (rec.score | number: '1.3-3')">
                   <span>{{ rec.score | percent: '1.0-0' }}</span>
                   <div class="bar"><div [style.width.%]="(rec.score / maxScore()) * 100"></div></div>

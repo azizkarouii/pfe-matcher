@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/notifications/notifications').then((m) => m.NotificationsPage),
   },
   {
+    path: 'candidatures',
+    title: 'Candidatures · PFE Matcher',
+    loadComponent: () => import('./pages/applications/applications').then((m) => m.ApplicationsPage),
+  },
+  {
     path: 'sources',
     title: 'Sources · PFE Matcher',
     loadComponent: () => import('./pages/sources/sources').then((m) => m.SourcesPage),

@@ -30,6 +30,10 @@ CREATE TABLE IF NOT EXISTS notified (
     profile TEXT, subject_id TEXT, ts TEXT, PRIMARY KEY (profile, subject_id)
 );
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS applications (
+    subject_id TEXT PRIMARY KEY, status TEXT NOT NULL, applied_at TEXT, follow_up TEXT,
+    note TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL
+);
 """
 
 
@@ -84,6 +88,10 @@ class Store:
     def get(self, sid: str) -> Subject | None:
         r = self.conn.execute("SELECT data FROM subjects WHERE id=?", (sid,)).fetchone()
         return Subject.from_dict(json.loads(r["data"])) if r else None
+
+    def is_active(self, sid: str) -> bool:
+        r = self.conn.execute("SELECT active FROM subjects WHERE id=?", (sid,)).fetchone()
+        return bool(r and r["active"])
 
     def first_seen_map(self) -> dict[str, str]:
         return {r["id"]: r["first_seen"] for r in self.conn.execute("SELECT id, first_seen FROM subjects")}
@@ -147,4 +155,29 @@ class Store:
 
     def mark_notified(self, profile: str, ids: list[str]) -> None:
         self.conn.executemany("INSERT OR IGNORE INTO notified VALUES (?,?,?)", [(profile, i, now()) for i in ids])
+        self.conn.commit()
+
+    # --- suivi des candidatures ---------------------------------------------------
+    def applications(self) -> list[dict]:
+        return [dict(r) for r in self.conn.execute("SELECT * FROM applications ORDER BY updated_at DESC")]
+
+    def application(self, sid: str) -> dict | None:
+        r = self.conn.execute("SELECT * FROM applications WHERE subject_id=?", (sid,)).fetchone()
+        return dict(r) if r else None
+
+    def save_application(self, sid: str, status: str, applied_at: str | None, follow_up: str | None,
+                         note: str = "") -> dict:
+        self.conn.execute("INSERT OR REPLACE INTO applications VALUES (?,?,?,?,?,?)",
+                          (sid, status, applied_at, follow_up, note, now()))
+        self.conn.commit()
+        return self.application(sid)
+
+    def delete_application(self, sid: str) -> bool:
+        n = self.conn.execute("DELETE FROM applications WHERE subject_id=?", (sid,)).rowcount
+        self.conn.commit()
+        return n > 0
+
+    def move_application(self, old: str, new: str) -> None:
+        """Rattache le suivi à la nouvelle version d'un sujet (texte modifié à la source)."""
+        self.conn.execute("UPDATE OR IGNORE applications SET subject_id=? WHERE subject_id=?", (new, old))
         self.conn.commit()

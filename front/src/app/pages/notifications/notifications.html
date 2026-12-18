@@ -47,6 +47,9 @@
                   @if (link(it.source_url, it.contact); as l) {
                     <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir la source"><mat-icon>open_in_new</mat-icon></a>
                   }
+                  @if (it.subject_id && it.active !== false) {
+                    <app-status-picker [subjectId]="it.subject_id" />
+                  }
                   @if (it.subject_id) {
                     <button mat-stroked-button (click)="toggleApply(n.id, b.profile, it.subject_id)"
                             [attr.aria-expanded]="isApplying(n.id, b.profile, it.subject_id)">

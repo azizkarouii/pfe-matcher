@@ -112,7 +112,7 @@
 
 .card-head {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 86px;
+  grid-template-columns: 44px minmax(0, 1fr) auto 86px;
   gap: 14px;
   align-items: center;
   width: 100%;
@@ -306,6 +306,11 @@ h4 {
   .card-head {
     grid-template-columns: 34px minmax(0, 1fr) 64px;
     gap: 8px;
+  }
+
+  .card-head .track {
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
 }
 

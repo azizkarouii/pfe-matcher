@@ -15,7 +15,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, Method, RecommendResponse } from '../../api.service';
+import { ApplicationsService, STATUSES } from '../../applications.service';
 import { ApplyPanel } from '../../apply-panel';
+import { StatusPicker } from '../../status-picker';
 import { addedOn, sourceLabel, tidy } from '../../shared';
 
 @Component({
@@ -24,7 +26,7 @@ import { addedOn, sourceLabel, tidy } from '../../shared';
     FormsModule, DecimalPipe, PercentPipe,
     MatButtonModule, MatButtonToggleModule, MatChipsModule, MatExpansionModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule, MatSliderModule,
-    MatSnackBarModule, MatTooltipModule, ApplyPanel,
+    MatSnackBarModule, MatTooltipModule, ApplyPanel, StatusPicker,
   ],
   templateUrl: './recommend.html',
   styleUrl: './recommend.css',
@@ -32,6 +34,8 @@ import { addedOn, sourceLabel, tidy } from '../../shared';
 export class RecommendPage {
   private api = inject(ApiService);
   private snack = inject(MatSnackBar);
+  private apps = inject(ApplicationsService);
+  readonly statuses = STATUSES;
 
   readonly methods: { value: Method; label: string; hint: string; how: string; best: string }[] = [
     {
@@ -97,6 +101,8 @@ export class RecommendPage {
   /** Filtre rapide (puces) et tri des résultats. */
   readonly quick = signal<'all' | 'nogap' | 'new'>('all');
   readonly sortBy = signal<'score' | 'gap' | 'company' | 'added'>('score');
+  /** Filtre « Suivi » : tous, non suivis, suivis, ou un statut de candidature précis. */
+  readonly track = signal<string>('all');
   readonly addedOn = addedOn;
   readonly totalSubjects = signal(0);
 
@@ -107,6 +113,9 @@ export class RecommendPage {
     let items = r.results.filter((x) => {
       if (this.quick() === 'nogap' && x.explanation.missing_skills.length) return false;
       if (this.quick() === 'new' && !this.isNew(x.subject.first_seen)) return false;
+      const t = this.track();
+      const status = this.apps.byId().get(x.subject.id)?.status;
+      if (t === 'untracked' ? status : t === 'tracked' ? !status : t !== 'all' && status !== t) return false;
       return !q || `${x.subject.title} ${x.subject.company} ${x.subject.skills.join(' ')}`.toLowerCase().includes(q);
     });
     const sort = this.sortBy();

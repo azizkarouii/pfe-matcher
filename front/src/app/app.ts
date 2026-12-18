@@ -11,6 +11,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 
 import { ApiService, Meta } from './api.service';
+import { ApplicationsService } from './applications.service';
 import { NotificationsService } from './notifications.service';
 
 @Component({
@@ -25,6 +26,7 @@ import { NotificationsService } from './notifications.service';
 export class App {
   private api = inject(ApiService);
   readonly notif = inject(NotificationsService);
+  readonly apps = inject(ApplicationsService);
   readonly isHandset = toSignal(
     inject(BreakpointObserver).observe('(max-width: 900px)').pipe(map((r) => r.matches)),
     { initialValue: false },
@@ -36,6 +38,7 @@ export class App {
     { path: '/recommandations', icon: 'auto_awesome', label: 'Recommandations', hint: 'Classer les sujets selon votre CV' },
     { path: '/catalogue', icon: 'view_list', label: 'Catalogue', hint: 'Parcourir et filtrer tous les sujets' },
     { path: '/notifications', icon: 'notifications', label: 'Notifications', hint: 'Nouveaux sujets pertinents pour vos CVs' },
+    { path: '/candidatures', icon: 'checklist', label: 'Candidatures', hint: 'Suivi des candidatures et relances' },
     { path: '/sources', icon: 'travel_explore', label: 'Sources & collecte', hint: 'Sources surveillées et nouveautés' },
     { path: '/evaluation', icon: 'insights', label: 'Évaluation', hint: 'Comparaison des méthodes NLP' },
   ];
@@ -53,6 +56,7 @@ export class App {
 
   constructor() {
     this.notif.refresh();
+    this.apps.refresh();
     this.api.meta().subscribe({
       next: (m) => this.meta.set(m),
       error: () => this.apiDown.set(true),

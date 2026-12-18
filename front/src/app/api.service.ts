@@ -165,6 +165,30 @@ export interface MailDraft {
   fallback_reason: string;
 }
 
+export type AppStatus = 'a_postuler' | 'envoye' | 'relance' | 'reponse' | 'refus';
+
+/** Suivi d'une candidature (base locale). */
+export interface Application {
+  subject_id: string;
+  status: AppStatus;
+  label: string;
+  applied_at: string | null;   // AAAA-MM-JJ
+  follow_up: string | null;    // relance prévue
+  note: string;
+  updated_at: string;
+  due: boolean;                // relance à faire
+  active: boolean;             // sujet toujours dans la dernière collecte
+  subject: SubjectLight | null;
+}
+
+export interface ApplicationUpdate {
+  status: AppStatus;
+  applied_at?: string | null;
+  follow_up?: string | null;
+  note?: string;
+  reset_follow_up?: boolean;  // « relance faite » : recalculer la prochaine relance
+}
+
 export interface SubjectQuery {
   q?: string;
   company?: string;
@@ -249,5 +273,17 @@ export class ApiService {
 
   evaluation(): Observable<Evaluation> {
     return this.http.get<Evaluation>(`${API}/evaluation`);
+  }
+
+  applications(): Observable<Application[]> {
+    return this.http.get<Application[]>(`${API}/applications`);
+  }
+
+  saveApplication(id: string, body: ApplicationUpdate): Observable<Application> {
+    return this.http.put<Application>(`${API}/applications/${id}`, body);
+  }
+
+  deleteApplication(id: string): Observable<void> {
+    return this.http.delete<void>(`${API}/applications/${id}`);
   }
 }
