@@ -131,7 +131,7 @@ code {
   height: 10px;
   border: 2px solid var(--accent);
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--surface);
 }
 
 .profile {

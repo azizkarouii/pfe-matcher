@@ -98,7 +98,7 @@ def cmd_watch(a):
     from .store import Store
     while True:
         collect_all()
-        r = run_ingestion()
+        r = run_ingestion(collected=True)
         store = Store()
         run_id, new_ids = store.pending_runs()
         path = send(compute_notifications(store, new_ids, top_n=a.top))

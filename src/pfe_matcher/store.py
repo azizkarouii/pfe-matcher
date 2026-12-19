@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS files (
 );
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, n_total INTEGER, n_new INTEGER,
-    n_updated INTEGER, new_ids TEXT
+    n_updated INTEGER, new_ids TEXT, kind TEXT
 );
 CREATE TABLE IF NOT EXISTS notified (
     profile TEXT, subject_id TEXT, ts TEXT, PRIMARY KEY (profile, subject_id)
@@ -47,6 +47,7 @@ class Store:
         self.path = path
         self._local = threading.local()
         self.conn.executescript(SCHEMA)
+        self._add_run_kind()
         # sauvegarde du suivi hors de la base : seule donnée que la collecte ne sait pas refaire
         self.backup = config.APPLICATIONS_BACKUP if Path(path) == config.DB_PATH else None
         self.restore_applications()
@@ -131,13 +132,27 @@ class Store:
         return [Subject.from_dict(json.loads(r["data"])) for r in rows]
 
     # --- exécutions & notifications -------------------------------------------
-    def record_run(self, n_total: int, new: list[str], updated: list[str]) -> None:
-        self.conn.execute("INSERT INTO runs (ts, n_total, n_new, n_updated, new_ids) VALUES (?,?,?,?,?)",
-                          (now(), n_total, len(new), len(updated), json.dumps(new)))
+    def _add_run_kind(self) -> None:
+        """Bases créées avant la colonne « kind » : l'ajoute et classe les lignes existantes."""
+        if any(c["name"] == "kind" for c in self.conn.execute("PRAGMA table_info(runs)")):
+            return
+        self.conn.execute("ALTER TABLE runs ADD COLUMN kind TEXT")
+        self.conn.execute("UPDATE runs SET kind = CASE WHEN n_new > n_updated THEN 'manuel' ELSE 'recalcul' END")
         self.conn.commit()
 
-    def runs(self, limit: int = 20) -> list[dict]:
-        return [dict(r) for r in self.conn.execute("SELECT * FROM runs ORDER BY id DESC LIMIT ?", (limit,))]
+    def record_run(self, n_total: int, new: list[str], updated: list[str], collected: bool = False) -> None:
+        """Types : « collecte » (tâche planifiée), « manuel » (sujets ajoutés hors de la tâche) ou
+        « recalcul » (base reconstruite : un texte corrigé peut recevoir un nouvel identifiant, donc
+        quelques faux nouveaux, mais les modifications y dominent)."""
+        kind = "collecte" if collected else "manuel" if len(new) > len(updated) else "recalcul"
+        self.conn.execute("INSERT INTO runs (ts, n_total, n_new, n_updated, new_ids, kind) VALUES (?,?,?,?,?,?)",
+                          (now(), n_total, len(new), len(updated), json.dumps(new), kind))
+        self.conn.commit()
+
+    def runs(self, limit: int = 20, rebuilds: bool = True) -> list[dict]:
+        """Dernières exécutions ; `rebuilds=False` écarte les recalculs, qui n'apportent pas d'offres."""
+        where = "" if rebuilds else "WHERE kind <> 'recalcul' "
+        return [dict(r) for r in self.conn.execute(f"SELECT * FROM runs {where}ORDER BY id DESC LIMIT ?", (limit,))]
 
     def pending_runs(self) -> tuple[int, set[str]]:
         """(dernière exécution, sujets nouveaux depuis la dernière notification). Une collecte

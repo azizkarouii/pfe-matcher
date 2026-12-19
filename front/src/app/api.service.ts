@@ -126,7 +126,8 @@ export interface SourceInfo {
   last_new: number;
 }
 
-export interface Run { id: number; ts: string; n_total: number; n_new: number; n_updated: number; new_ids: string[]; }
+export type RunKind = 'collecte' | 'manuel' | 'recalcul';
+export interface Run { kind: RunKind; id: number; ts: string; n_total: number; n_new: number; n_updated: number; new_ids: string[]; }
 
 export interface Evaluation {
   available: boolean;
@@ -267,7 +268,7 @@ export class ApiService {
   }
 
   runs(): Observable<Run[]> {
-    return this.http.get<Run[]>(`${API}/runs`);
+    return this.http.get<Run[]>(`${API}/runs?limit=100`);
   }
 
   ingest(): Observable<Record<string, unknown>> {

@@ -18,12 +18,22 @@
   background: var(--bg);
 }
 
+/* Décor : reste en place pendant que la page défile. Le dégradé de gauche rejoint l'onglet actif du menu. */
+mat-sidenav-content {
+  background:
+    url('/decor/waves.svg') 0 100% / 100% 190px no-repeat,
+    url('/decor/network.svg') 100% 0 / 900px 250px no-repeat,
+    linear-gradient(90deg, var(--bg) 0 8px, transparent 70px),
+    url('/decor/mesh.svg') 0 0 / 100% 100% no-repeat,
+    var(--bg);
+}
+
 .side {
   --side-pad: 24px;
   width: 264px;
   border: 0;
   border-radius: 0;
-  background: var(--ink);
+  background: url('/decor/sidebar.svg') 0 0 / 100% 100% no-repeat, linear-gradient(170deg, #5c0f34, var(--ink) 55%, #3a0a21);
   color: var(--ink-text);
 }
 
@@ -57,7 +67,7 @@
 
 .brand-name {
   margin-top: 8px;
-  font: 700 24px/1.1 var(--display);
+  font: 700 24px/1.1 var(--brand);
 }
 
 .brand-sub {
@@ -178,7 +188,8 @@
 
 .level-bar > div {
   height: 100%;
-  background: var(--mark);
+  border-radius: 3px;
+  background: var(--bar);
 }
 
 /* fenêtre très basse : le portrait s'efface pour que tout reste visible sans défiler */
@@ -203,7 +214,7 @@
   padding: 0 8px;
   background: var(--ink);
   color: var(--ink-text);
-  font: 700 20px var(--display);
+  font: 700 20px var(--brand);
 }
 
 .topbar button {
@@ -228,4 +239,10 @@
   border-radius: 6px;
   background: var(--warn-soft);
   color: var(--warn);
+}
+
+@media (max-width: 900px) {
+  mat-sidenav-content {
+    background-size: 100% 110px, 620px 172px, 100% 100%, 100% 100%, auto;
+  }
 }

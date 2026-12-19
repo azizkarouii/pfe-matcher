@@ -43,3 +43,21 @@ def test_interrupted_run_is_caught_up(tmp_path):
     run(store, [a, b])      # notifications interrompues ici
     run(store, [a, b])
     assert store.pending_runs()[1] == {b.id}
+
+
+def test_run_kinds_and_migration(tmp_path):
+    """L'historique distingue les collectes des simples recalculs, y compris dans une ancienne base."""
+    import sqlite3
+    db = tmp_path / "ancienne.sqlite"
+    old = sqlite3.connect(db)
+    old.execute("CREATE TABLE runs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, n_total INTEGER, "
+                "n_new INTEGER, n_updated INTEGER, new_ids TEXT)")
+    old.executemany("INSERT INTO runs (ts, n_total, n_new, n_updated, new_ids) VALUES ('t', 10, ?, ?, '[]')",
+                    [(264, 0), (12, 420), (0, 0)])
+    old.commit()
+    old.close()
+    store = Store(db)
+    assert [r["kind"] for r in store.runs()] == ["recalcul", "recalcul", "manuel"]
+    store.record_run(10, [], [], collected=True)  # collecte sans nouveauté : elle reste visible
+    store.record_run(10, [], [])
+    assert [r["kind"] for r in Store(db).runs(rebuilds=False)] == ["collecte", "manuel"]

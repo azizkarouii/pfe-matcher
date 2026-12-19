@@ -8,7 +8,6 @@
 .config {
   position: sticky;
   top: 24px;
-  --fold: 30px;
   display: grid;
   gap: 12px;
 }
@@ -284,8 +283,7 @@ blockquote {
   }
 
   .config {
-    position: relative; /* le coin plié s’y accroche */
-    top: 0;
+    position: static;
   }
 
   .card-head {
@@ -624,7 +622,7 @@ blockquote {
   place-items: center;
   border: 2px solid var(--accent);
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--accent);
   font: 700 15px/1 var(--display);
   font-variant-numeric: lining-nums;

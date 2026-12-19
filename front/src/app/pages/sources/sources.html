@@ -29,7 +29,7 @@
 
 <div class="grid">
   @for (s of sorted(); track s.name) {
-    <article class="panel fold source" [class.disabled]="!s.enabled">
+    <article class="panel source" [class.disabled]="!s.enabled">
       <div class="src-head">
         <div class="src-title">{{ s.label || s.name }}</div>
         <span class="status" [class]="status(s).cls"><mat-icon inline>{{ status(s).icon }}</mat-icon> {{ status(s).label }}</span>
@@ -64,10 +64,14 @@
 <div class="two">
   <section class="panel">
     <h2 class="rubric">Historique des collectes</h2>
-    <table mat-table [dataSource]="runs().slice(0, 10)">
+    <table mat-table [dataSource]="history()">
       <ng-container matColumnDef="ts">
         <th mat-header-cell *matHeaderCellDef>Date</th>
         <td mat-cell *matCellDef="let r">{{ r.ts | date: 'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="kind">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let r"><span class="badge" [class.periodic]="r.kind === 'collecte'" [matTooltip]="kindOf(r).hint">{{ kindOf(r).label }}</span></td>
       </ng-container>
       <ng-container matColumnDef="total">
         <th mat-header-cell *matHeaderCellDef>Total</th>
@@ -81,9 +85,14 @@
         <th mat-header-cell *matHeaderCellDef>Modifiés</th>
         <td mat-cell *matCellDef="let r">{{ r.n_updated }}</td>
       </ng-container>
-      <tr mat-header-row *matHeaderRowDef="['ts', 'total', 'new', 'upd']"></tr>
-      <tr mat-row *matRowDef="let r; columns: ['ts', 'total', 'new', 'upd']"></tr>
+      <tr mat-header-row *matHeaderRowDef="['ts', 'kind', 'total', 'new', 'upd']"></tr>
+      <tr mat-row *matRowDef="let r; columns: ['ts', 'kind', 'total', 'new', 'upd']"></tr>
     </table>
+    @if (rebuilds()) {
+      <button mat-button class="rebuilds" (click)="showRebuilds.set(!showRebuilds())" [attr.aria-pressed]="showRebuilds()">
+        {{ showRebuilds() ? 'Masquer les recalculs' : 'Afficher aussi les recalculs (' + rebuilds() + ')' }}
+      </button>
+    }
   </section>
 
   <section class="panel">

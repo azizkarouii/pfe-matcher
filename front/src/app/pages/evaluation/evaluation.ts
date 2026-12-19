@@ -74,7 +74,7 @@ export class EvaluationPage {
   heat(v: number | null): string {
     if (v === null || isNaN(v)) return 'transparent';
     const a = Math.max(0.08, Math.min(1, v));
-    return `rgba(140, 35, 71, ${a * 0.9})`;
+    return `rgba(152, 15, 66, ${a * 0.9})`;
   }
 
   label(name: string): string {

@@ -296,7 +296,8 @@ def enrich_from_duplicates(unique: list[Subject], removed: list[tuple[str, str]]
             s.content_hash = stable_id(s.full_text(), n=16)
 
 
-def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
+def run_ingestion(store: Store | None = None, force: bool = False, collected: bool = False) -> dict:
+    """`collected` : appelée juste après une collecte web (historique des collectes)."""
     store = store or Store()
     all_subjects, report, pending_files, secondary = gather_subjects(store, force)
     unique, removed = deduplicate(all_subjects, secondary=secondary)
@@ -306,7 +307,7 @@ def run_ingestion(store: Store | None = None, force: bool = False) -> dict:
     for rec in pending_files:
         store.record_file(*rec)
     gone = store.deactivate_missing({s.id for s in unique})
-    store.record_run(len(unique), new, updated)
+    store.record_run(len(unique), new, updated, collected)
     export(store)
     report.update(total=len(unique), duplicates_removed=len(removed), new=new,
                   updated=updated, deactivated=gone)

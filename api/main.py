@@ -90,7 +90,7 @@ def _apply_of(s: Subject) -> tuple[str, bool]:
 
 def _last_collect() -> tuple[str | None, set[str]]:
     """Date et sujets de la dernière intégration ayant apporté des sujets nouveaux."""
-    for r in store.runs(50):
+    for r in store.runs(50, rebuilds=False):
         ids = json.loads(r["new_ids"] or "[]")
         if ids:
             return r["ts"], set(ids)
@@ -273,7 +273,7 @@ def sources():
         return s.source_file.split("/")[1] if s.source_file.startswith("web/") else s.source_file
     counts = Counter(key(s) for s in subs)
     # nouveaux sujets apportés par chaque source lors de la dernière collecte
-    last = store.runs(1)
+    last = store.runs(1, rebuilds=False)
     last_ids = set(json.loads(last[0]["new_ids"] or "[]")) if last else set()
     new_counts = Counter(key(s) for s in subs if s.id in last_ids)
     out = []

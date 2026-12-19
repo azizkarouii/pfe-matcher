@@ -71,7 +71,7 @@ la remplace.
 .venv\Scripts\python -m pfe_matcher evaluate              # toutes les métriques -> results/report.md
 .venv\Scripts\python -m pfe_matcher watch --once          # collecte + ingestion + notifications
 .venv\Scripts\python scripts\segmentation_report.py       # sujets extraits vs annoncés, par book
-.venv\Scripts\python -m pytest                            # 85 tests
+.venv\Scripts\python -m pytest                            # 86 tests
 ```
 
 **Tâche planifiée** : `PFE-Matcher-Watch` exécute la collecte, l'ingestion et les notifications

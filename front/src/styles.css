@@ -1,14 +1,15 @@
 /* Styles globaux (CSS pur). Thème Material : prebuilt azure-blue (angular.json), recoloré ci-dessous.
-   Le décor reprend un CV : colonne latérale colorée, feuilles à coin plié, rubriques à filet, frise de parcours. */
+   Le décor reprend un CV : colonne latérale colorée, feuilles blanches, rubriques à filet, frise de parcours.
+   Fond : réseau de compétences et vagues (public/decor/). */
 :root {
-  --bg: #efecef;
+  --bg: #f7e4eb;
   --surface: #ffffff;
-  --text: #2a1d23;
-  --muted: #6b5a62;
-  --line: #e2dade;
-  --accent: #8c2347;
-  --accent-soft: #f7e6ec;
-  --ink: #471428; /* colonne latérale */
+  --text: #331322;
+  --muted: #6d5360;
+  --line: #ecdbe2;
+  --accent: #980f42;
+  --accent-soft: #fadfe8;
+  --ink: #460d28; /* colonne latérale */
   --ink-text: #f8ecf0;
   --ink-muted: #d9b4c1;
   --mark: #f4ae93; /* surligneur */
@@ -17,13 +18,15 @@
   --warn: #8a5208;
   --warn-soft: #fbeed9;
   --bad: #b3261e;
-  --rail: #d5c3ca; /* frise */
-  --tint: #f1ebee;
-  --radius: 6px;
-  --shadow: 0 1px 2px rgba(71, 20, 40, 0.08), 0 6px 18px rgba(71, 20, 40, 0.06);
-  --display: 'Zilla Slab', Rockwell, Georgia, serif;
+  --rail: #dcb3c3; /* frise */
+  --tint: #f4e8ed;
+  --radius: 14px;
+  --sheet: rgba(255, 255, 255, 0.95);
+  --bar: #f07fa8;
+  --shadow: 0 1px 2px rgba(71, 20, 40, 0.08), 0 8px 24px rgba(120, 20, 64, 0.1);
+  --brand: 'Zilla Slab', Rockwell, Georgia, serif;
+  --display: 'Source Sans 3', 'Segoe UI', sans-serif;
   --sans: 'Source Sans 3', 'Segoe UI', sans-serif;
-  --fold: 26px;
 
   /* Material : mêmes couleurs et polices que le reste */
   --mat-sys-primary: var(--accent);
@@ -97,7 +100,15 @@ body {
 }
 
 .mat-mdc-chip {
-  --mat-chip-outline-color: #cbb5be;
+  --mat-chip-outline-color: #d9b3c2;
+}
+
+.mat-mdc-chip-option:not(.mat-mdc-chip-selected) {
+  background: var(--sheet); /* posées sur le décor */
+}
+
+.mat-mdc-chip-option.mat-mdc-chip-selected {
+  box-shadow: inset 0 0 0 1px var(--accent); /* le rose du choix actif se confond avec le fond */
 }
 
 a {
@@ -136,7 +147,7 @@ a {
 }
 
 .mat-mdc-form-field.mat-focused .mdc-text-field--outlined {
-  box-shadow: 0 0 0 4px rgba(140, 35, 71, 0.14);
+  box-shadow: 0 0 0 4px rgba(152, 15, 66, 0.14);
 }
 
 /* filtre en service : on voit d'un coup d'œil ce qui restreint la liste */
@@ -221,28 +232,11 @@ div.mat-mdc-menu-panel .mat-mdc-menu-item {
 
 /* --- feuille de papier --- */
 .panel {
-  background: var(--surface);
+  background: var(--sheet);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 20px;
-}
-
-/* coin plié : le carré recouvre l'angle avec la couleur du bureau, puis dessine le revers */
-.fold {
-  position: relative;
-  border-top-right-radius: 0;
-}
-
-.fold::after {
-  content: '';
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: var(--fold);
-  height: var(--fold);
-  background: linear-gradient(to top right, #dccdd3 0 49%, #c9b5bd 50%, var(--bg) 51%);
-  pointer-events: none;
 }
 
 /* --- rubriques, comme dans un CV : capitales suivies d'un filet --- */

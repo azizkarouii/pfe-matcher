@@ -7,7 +7,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { ApiService, Run, SourceInfo, SubjectLight } from '../../api.service';
+import { ApiService, Run, RunKind, SourceInfo, SubjectLight } from '../../api.service';
 import { CvHeader } from '../../cv-header';
 
 @Component({
@@ -45,10 +45,23 @@ export class SourcesPage {
   );
   readonly activeCount = computed(() => this.sources().filter((s) => s.enabled).length);
   readonly periodicCount = computed(() => this.sources().filter((s) => s.enabled && s.nature === 'periodique').length);
+  /** Vraies collectes : les recalculs de la base n'apportent pas d'offres. */
+  readonly collections = computed(() => this.runs().filter((r) => r.kind !== 'recalcul'));
+  readonly rebuilds = computed(() => this.runs().length - this.collections().length);
+  readonly showRebuilds = signal(false);
+  readonly history = computed(() => (this.showRebuilds() ? this.runs() : this.collections()).slice(0, 10));
+  private readonly kinds: Record<RunKind, { label: string; hint: string }> = {
+    collecte: { label: 'Automatique', hint: 'Collecte planifiée des sources' },
+    manuel: { label: 'Manuelle', hint: 'Sujets ajoutés en dehors de la collecte planifiée' },
+    recalcul: { label: 'Recalcul', hint: 'Base reconstruite sans nouvelle collecte (titres, doublons, compétences)' },
+  };
+  kindOf(run: Run) {
+    return this.kinds[run.kind];
+  }
   /** Dernière collecte effectuée (la plus récente). */
-  readonly lastRun = computed<Run | null>(() => this.runs()[0] ?? null);
+  readonly lastRun = computed<Run | null>(() => this.collections()[0] ?? null);
   /** Dernière collecte ayant apporté de nouveaux sujets. */
-  readonly lastNew = computed(() => this.runs().find((r) => r.n_new > 0) ?? null);
+  readonly lastNew = computed(() => this.collections().find((r) => r.n_new > 0) ?? null);
   readonly totalSubjects = computed(() => this.sources().reduce((a, s) => a + (s.subjects || 0), 0));
 
   constructor() {
