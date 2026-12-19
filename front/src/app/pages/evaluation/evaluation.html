@@ -18,7 +18,7 @@
       <div class="bars">
         @for (r of methods(); track r['method']) {
           <div class="bar-row" [class.best]="value(r, metric()) === best()">
-            <span class="name">{{ r['method'] }}</span>
+            <span class="name">{{ name(r['method']) }}</span>
             <div class="track"><div class="fill" [style.width.%]="value(r, metric()) * 100"></div></div>
             <span class="val">{{ value(r, metric()) | number: '1.3-3' }}</span>
           </div>
@@ -34,7 +34,7 @@
             <thead>
               <tr>
                 <th></th>
-                @for (m of methodNames(); track m) { <th>{{ m }}</th> }
+                @for (m of methodNames(); track m) { <th>{{ name(m) }}</th> }
               </tr>
             </thead>
             <tbody>
@@ -59,9 +59,9 @@
           <table mat-table [dataSource]="methods()">
             @for (c of tableCols; track c) {
               <ng-container [matColumnDef]="c">
-                <th mat-header-cell *matHeaderCellDef>{{ c === 'method' ? 'Méthode' : c }}</th>
+                <th mat-header-cell *matHeaderCellDef [class.num]="c !== 'method'">{{ c === 'method' ? 'Méthode' : c === 'judged@10' ? 'Top 10 annoté' : c }}</th>
                 <td mat-cell *matCellDef="let r" [class.num]="c !== 'method'">
-                  {{ c === 'method' ? r[c] : (r[c] | number: '1.3-3') }}
+                  {{ c === 'method' ? name(r[c]) : (r[c] | number: '1.3-3') }}
                 </td>
               </ng-container>
             }
@@ -72,4 +72,12 @@
       </section>
     </div>
   }
+} @else if (failed()) {
+  <div class="panel empty">
+    <mat-icon>cloud_off</mat-icon>
+    Les résultats n'ont pas pu être chargés.
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Réessayer</button>
+  </div>
+} @else {
+  <mat-progress-bar mode="indeterminate" aria-label="Chargement" />
 }

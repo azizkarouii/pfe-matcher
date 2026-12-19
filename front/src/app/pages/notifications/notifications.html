@@ -22,7 +22,7 @@
       <div class="batch-body">
       @for (b of n.batches; track b.profile) {
         <div class="panel">
-          <div class="profile rubric">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet(s)</div>
+          <div class="profile rubric">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet{{ b.items.length > 1 ? 's' : '' }}</div>
           <ul class="items">
             @for (it of b.items; track $index) {
               <li>
@@ -41,7 +41,7 @@
                 <div class="side">
                   <span class="score">{{ it.score | percent: '1.0-0' }}</span>
                   @if (link(it.source_url, it.contact); as l) {
-                    <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir la source"><mat-icon>open_in_new</mat-icon></a>
+                    <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir la source" aria-label="Voir la source"><mat-icon>open_in_new</mat-icon></a>
                   }
                   @if (it.subject_id && it.active !== false) {
                     <app-status-picker [subjectId]="it.subject_id" />
@@ -70,4 +70,12 @@
       Aucune notification pour l'instant : elles apparaissent après la prochaine collecte.
     </div>
   }
+} @else if (notif.failed()) {
+  <div class="panel empty">
+    <mat-icon>cloud_off</mat-icon>
+    Les notifications n'ont pas pu être chargées.
+    <button mat-stroked-button (click)="notif.refresh()"><mat-icon>refresh</mat-icon> Réessayer</button>
+  </div>
+} @else {
+  <mat-progress-bar mode="indeterminate" aria-label="Chargement" />
 }

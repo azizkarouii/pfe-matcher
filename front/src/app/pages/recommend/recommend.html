@@ -28,7 +28,7 @@
     </label>
 
     <h2 class="rubric">Méthode</h2>
-    <mat-button-toggle-group [(ngModel)]="method" (change)="run()" class="methods" aria-label="Méthode">
+    <mat-button-toggle-group [(ngModel)]="state.method" (change)="run()" class="methods" aria-label="Méthode">
       @for (m of methods; track m.value) {
         <mat-button-toggle [value]="m.value" [matTooltip]="m.hint">{{ m.label }}</mat-button-toggle>
       }
@@ -38,7 +38,7 @@
     <details class="methods-help">
       <summary>Comprendre les 4 méthodes</summary>
       @for (m of methods; track m.value) {
-        <div class="method-item" [class.current]="m.value === method">
+        <div class="method-item" [class.current]="m.value === state.method">
           <div class="method-name">{{ m.label }}</div>
           <div>{{ m.how }}</div>
           <div class="muted">{{ m.best }}</div>
@@ -46,18 +46,19 @@
       }
     </details>
 
-    <mat-form-field appearance="outline" class="full">
+    <mat-form-field class="full">
+      <mat-icon matPrefix>event</mat-icon>
       <mat-label>Campagne PFE</mat-label>
-      <mat-select [(ngModel)]="campaign" (selectionChange)="run()">
+      <mat-select [(ngModel)]="state.campaign" (selectionChange)="run()">
         @for (c of campaigns(); track c) {
           <mat-option [value]="c">{{ c }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
 
-    <div class="field-label">Nombre de sujets : <strong>{{ topK }}</strong></div>
+    <div class="field-label count-label" id="top-k">Nombre de sujets <strong>{{ state.topK }}</strong></div>
     <mat-slider min="5" max="50" step="5" discrete class="full">
-      <input matSliderThumb [(ngModel)]="topK" (valueChange)="run()" />
+      <input matSliderThumb aria-labelledby="top-k" [(ngModel)]="state.topK" (valueChange)="run()" />
     </mat-slider>
 
     @if (result(); as r) {
@@ -148,11 +149,13 @@
           <mat-chip-option value="new">Nouveaux ({{ stats().fresh }})</mat-chip-option>
         </mat-chip-listbox>
         <div class="head-actions">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+          <mat-form-field class="search" [class.on]="filterText()">
             <mat-icon matPrefix>search</mat-icon>
-            <input matInput placeholder="Filtrer (titre, entreprise, compétence)" [ngModel]="filterText()" (ngModelChange)="filterText.set($event)" />
+            <mat-label>Filtrer</mat-label>
+            <input matInput placeholder="Titre, entreprise…" [ngModel]="filterText()" (ngModelChange)="filterText.set($event)" />
           </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+          <mat-form-field class="sort" [class.on]="track() !== 'all'">
+            <mat-label>Suivi</mat-label>
             <mat-select [value]="track()" (selectionChange)="track.set($event.value)" aria-label="Filtrer par suivi de candidature">
               <mat-option value="all">Tous les sujets</mat-option>
               <mat-option value="untracked">Non suivis</mat-option>
@@ -162,11 +165,12 @@
               }
             </mat-select>
           </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sort">
+          <mat-form-field class="sort">
+            <mat-label>Trier par</mat-label>
             <mat-select [value]="sortBy()" (selectionChange)="sortBy.set($event.value)" aria-label="Trier">
-              <mat-option value="score">Trier par score</mat-option>
+              <mat-option value="score">Score</mat-option>
               <mat-option value="gap">Moins de lacunes</mat-option>
-              <mat-option value="added">Date d'ajout (récents d'abord)</mat-option>
+              <mat-option value="added">Date d'ajout</mat-option>
               <mat-option value="company">Entreprise (A→Z)</mat-option>
             </mat-select>
           </mat-form-field>

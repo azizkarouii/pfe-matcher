@@ -15,7 +15,7 @@ def explain(cv: CVProfile, s: Subject, evidence: str | None = None) -> dict:
     ext = get_extractor()
     cv_sk = set(cv.skills)
     req = set(s.skills)
-    matched = sorted(req & cv_sk, key=lambda k: -skill_weight(k))
+    matched = sorted(req & cv_sk, key=lambda k: (-skill_weight(k), k))
     missing = [k for k in sorted(req - cv_sk) if ext.category(k) not in IGNORED_IN_GAPS]
     cv_by_cat: dict[str, list[str]] = {}
     for k in cv_sk:

@@ -14,12 +14,13 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { ApiService, Method, RecommendResponse } from '../../api.service';
+import { ApiService, Method } from '../../api.service';
 import { ApplicationsService, STATUSES } from '../../applications.service';
 import { ApplyPanel } from '../../apply-panel';
 import { StatusPicker } from '../../status-picker';
 import { addedOn, sourceLabel, tidy } from '../../shared';
 import { CvHeader } from '../../cv-header';
+import { RecommendState } from './recommend.state';
 
 @Component({
   selector: 'app-recommend',
@@ -34,6 +35,7 @@ import { CvHeader } from '../../cv-header';
 })
 export class RecommendPage {
   private api = inject(ApiService);
+  readonly state = inject(RecommendState);
   private snack = inject(MatSnackBar);
   private apps = inject(ApplicationsService);
   readonly statuses = STATUSES;
@@ -64,13 +66,13 @@ export class RecommendPage {
   ];
 
   currentMethod() {
-    return this.methods.find((m) => m.value === this.method)!;
+    return this.methods.find((m) => m.value === this.state.method)!;
   }
 
-  readonly file = signal<File | null>(null);
+  readonly file = this.state.file;
   readonly dragging = signal(false);
-  readonly loading = signal(false);
-  readonly result = signal<RecommendResponse | null>(null);
+  readonly loading = this.state.loading;
+  readonly result = this.state.result;
   readonly campaigns = signal<string[]>([]);
   readonly filterText = signal('');
 
@@ -94,10 +96,6 @@ export class RecommendPage {
       return '';
     }
   }
-
-  method: Method = 'hybrid';
-  campaign = '2026-2027';
-  topK = 20;
 
   /** Filtre rapide (puces) et tri des résultats. */
   readonly quick = signal<'all' | 'nogap' | 'new'>('all');
@@ -170,9 +168,9 @@ export class RecommendPage {
 
   constructor() {
     this.api.meta().subscribe((m) => {
-      this.totalSubjects.set(m.by_campaign[this.campaign] ?? m.total);
+      this.totalSubjects.set(m.by_campaign[this.state.campaign] ?? m.total);
       this.campaigns.set(m.campaigns);
-      if (m.campaigns.length && !m.campaigns.includes(this.campaign)) this.campaign = m.campaigns[0];
+      if (m.campaigns.length && !m.campaigns.includes(this.state.campaign)) this.state.campaign = m.campaigns[0];
     });
   }
 
@@ -201,7 +199,8 @@ export class RecommendPage {
     const f = this.file();
     if (!f) return;
     this.loading.set(true);
-    this.api.recommend(f, this.method, this.topK, this.campaign).subscribe({
+    this.state.request?.unsubscribe(); // seul le dernier réglage compte
+    this.state.request = this.api.recommend(f, this.state.method, this.state.topK, this.state.campaign).subscribe({
       next: (r) => {
         this.result.set(r);
         this.loading.set(false);

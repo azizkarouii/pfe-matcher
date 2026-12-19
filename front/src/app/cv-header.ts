@@ -16,16 +16,16 @@ import { MatIconModule } from '@angular/material/icon';
     </header>
   `,
   styles: `
-    :host { display: block; margin-bottom: 24px; }
-    header { display: flex; align-items: center; gap: 20px; padding: 22px 44px 22px 28px; border-bottom: 4px solid var(--accent); }
-    header::before { content: ''; position: absolute; top: -13px; left: 36px; width: 20px; height: 52px; pointer-events: none;
+    :host { display: block; margin-bottom: 20px; }
+    header { display: flex; align-items: center; gap: 18px; padding: 16px 44px 16px 24px; border-bottom: 4px solid var(--accent); }
+    header::before { content: ''; position: absolute; top: -13px; left: 31px; width: 18px; height: 46px; pointer-events: none;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 52' fill='none' stroke='%238b7a82' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5 15v25a5 5 0 0 0 10 0V9a7 7 0 0 0-13 0v32a8 8 0 0 0 16 0V17'/%3E%3C/svg%3E") center / contain no-repeat; }
-    .photo { flex: none; width: 76px; height: 88px; display: grid; place-items: center; background: var(--accent-soft);
+    .photo { flex: none; width: 64px; height: 72px; display: grid; place-items: center; background: var(--accent-soft);
       color: var(--accent); border-radius: 4px; }
-    .photo mat-icon { width: 38px; height: 38px; font-size: 38px; }
+    .photo mat-icon { width: 32px; height: 32px; font-size: 32px; }
     .who { flex: 1; min-width: 0; }
-    h1 { margin: 0; font: 700 clamp(28px, 3.2vw, 40px) / 1.05 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
-    p { margin: 8px 0 0; max-width: 72ch; font-size: 16px; line-height: 1.45; color: var(--muted); }
+    h1 { margin: 0; font: 700 clamp(26px, 2.6vw, 36px) / 1.05 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+    p { margin: 6px 0 0; max-width: 100ch; font-size: 16px; line-height: 1.45; color: var(--muted); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .actions:empty { display: none; }
     @media (max-width: 700px) {

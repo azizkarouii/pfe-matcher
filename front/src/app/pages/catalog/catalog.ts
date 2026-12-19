@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Subject as RxSubject, debounceTime } from 'rxjs';
+import { Subject as RxSubject, Subscription, debounceTime } from 'rxjs';
 
 import { ApiService, Meta, Subject, SubjectLight } from '../../api.service';
 import { ApplyPanel } from '../../apply-panel';
@@ -37,12 +37,16 @@ import { CvHeader } from '../../cv-header';
 })
 export class CatalogPage {
   private api = inject(ApiService);
+  private injector = inject(Injector);
+  private host: HTMLElement = inject(ElementRef).nativeElement;
   private search$ = new RxSubject<void>();
 
   readonly meta = signal<Meta | null>(null);
   readonly rows = signal<SubjectLight[]>([]);
   readonly total = signal(0);
   readonly loading = signal(false);
+  readonly failed = signal(false);
+  private request?: Subscription;
   readonly selected = signal<Subject | null>(null);
   readonly skillInput = signal('');
 
@@ -60,7 +64,8 @@ export class CatalogPage {
 
   /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
   activeFilters(): number {
-    return [this.q, this.source, this.added, this.apply, this.cover].filter((x) => !!x).length + this.skills().length + this.companies().length;
+    return [this.q, this.source, this.added, this.apply, this.cover,
+      this.campaign !== (this.meta()?.campaigns[0] ?? '')].filter((x) => !!x).length + this.skills().length + this.companies().length;
   }
   q = '';
   /** Entreprises sélectionnées (le sujet vient de l'une d'elles). */
@@ -96,15 +101,30 @@ export class CatalogPage {
   });
 
   constructor() {
-    this.api.meta().subscribe((m) => {
-      this.meta.set(m);
-      this.campaign = m.campaigns[0] ?? '';
-      this.load();
-    });
+    this.start();
     this.search$.pipe(debounceTime(300)).subscribe(() => {
       this.pageIndex = 0;
       this.load();
     });
+  }
+
+  private start(): void {
+    this.loading.set(true);
+    this.api.meta().subscribe({
+      next: (m) => {
+        this.meta.set(m);
+        this.campaign = m.campaigns[0] ?? '';
+        this.load();
+      },
+      error: () => this.fail(),
+    });
+  }
+
+  private fail(): void {
+    this.loading.set(false);
+    this.failed.set(true);
+    this.rows.set([]);
+    this.total.set(0);
   }
 
   changed(): void {
@@ -171,17 +191,23 @@ export class CatalogPage {
   }
 
   load(): void {
+    this.failed.set(false);
+    if (!this.meta()) return this.start();
     this.loading.set(true);
-    this.api
+    this.request?.unsubscribe(); // une réponse en retard ne remplace pas la plus récente
+    this.request = this.api
       .subjects({
         q: this.q, company: this.companies().join('|'), campaign: this.campaign, skill: this.skills().join('|'),
         skill_mode: this.skills().length > 1 ? this.skillMode : '', source: this.source,
         added: this.added, apply: this.apply, cover: this.cover || undefined, offset: this.pageIndex * this.pageSize, limit: this.pageSize, sort: this.sort,
       })
-      .subscribe((p) => {
-        this.rows.set(p.items);
-        this.total.set(p.total);
-        this.loading.set(false);
+      .subscribe({
+        next: (p) => {
+          this.rows.set(p.items);
+          this.total.set(p.total);
+          this.loading.set(false);
+        },
+        error: () => this.fail(),
       });
   }
 
@@ -195,7 +221,22 @@ export class CatalogPage {
   }
 
   open(row: SubjectLight): void {
-    this.api.subject(row.id).subscribe((s) => this.selected.set(s));
+    this.api.subject(row.id).subscribe((s) => {
+      this.selected.set(s);
+      // une seule colonne : le détail est sous le tableau, on y amène le lecteur
+      afterNextRender(() => {
+        const panel = this.host.querySelector('.detail');
+        if (window.innerWidth <= 1100) panel?.scrollIntoView({ block: 'start' });
+        else if (panel) panel.scrollTop = 0;
+      }, { injector: this.injector });
+    });
+  }
+
+  /** Ferme le détail et rend le focus à la ligne d'où il vient. */
+  close(): void {
+    const id = this.selected()?.id;
+    this.selected.set(null);
+    afterNextRender(() => this.host.querySelector<HTMLElement>(`tr[data-id="${id}"]`)?.focus(), { injector: this.injector });
   }
 
   /** Date lisible (« 10/12/2026 ») : ISO complet (ajout) ou AAAA-MM-JJ (publication). */

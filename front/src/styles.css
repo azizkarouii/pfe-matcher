@@ -109,6 +109,116 @@ a {
   outline-offset: 2px;
 }
 
+/* --- champs de saisie, communs à toutes les pages --- */
+.mat-mdc-form-field {
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
+  --mat-form-field-outlined-container-shape: 8px;
+  --mat-form-field-outlined-outline-color: #a98d99;
+  --mat-form-field-outlined-hover-outline-color: var(--accent);
+  --mat-form-field-outlined-focus-outline-color: var(--accent);
+  --mat-form-field-outlined-focus-outline-width: 2px;
+  --mat-form-field-outlined-label-text-color: var(--muted);
+  --mat-form-field-outlined-hover-label-text-color: var(--accent);
+  --mat-form-field-outlined-focus-label-text-color: var(--accent);
+  --mat-form-field-outlined-label-text-weight: 600;
+  --mat-form-field-outlined-label-text-tracking: 0;
+  --mat-form-field-outlined-input-text-placeholder-color: #85717a;
+  --mat-form-field-container-text-size: 16px;
+  --mat-form-field-container-text-tracking: 0;
+  --mat-select-trigger-text-tracking: 0;
+}
+
+.mat-mdc-form-field .mdc-text-field--outlined {
+  border-radius: 8px;
+  background: var(--surface);
+  transition: box-shadow 0.15s, background 0.15s;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined {
+  box-shadow: 0 0 0 4px rgba(140, 35, 71, 0.14);
+}
+
+/* filtre en service : on voit d'un coup d'œil ce qui restreint la liste */
+.mat-mdc-form-field.on {
+  --mat-form-field-outlined-outline-color: var(--accent);
+  --mat-form-field-outlined-label-text-color: var(--accent);
+}
+
+.mat-mdc-form-field.on .mdc-text-field--outlined {
+  background: #fdf6f8;
+}
+
+.mat-mdc-form-field :focus-visible {
+  outline: none; /* l'anneau du champ le remplace */
+}
+
+.mat-mdc-form-field-icon-prefix > .mat-icon {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 0 8px 0 12px;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-prefix > .mat-icon,
+.mat-mdc-form-field.on .mat-mdc-form-field-icon-prefix > .mat-icon {
+  color: var(--accent);
+}
+
+.mat-mdc-form-field input[type='date'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.mat-mdc-form-field .mat-mdc-chip {
+  --mat-chip-elevated-container-color: var(--accent-soft);
+  --mat-chip-outline-color: transparent;
+  --mat-chip-label-text-color: var(--accent);
+  --mat-chip-with-trailing-icon-trailing-icon-color: var(--accent);
+  height: 28px;
+  background: var(--accent-soft);
+}
+
+.mat-mdc-form-field input.mat-mdc-chip-input {
+  flex: 1 1 56px; /* reste sur la ligne des choix au lieu d'en ouvrir une */
+  width: 56px;
+}
+
+/* listes déroulantes et menus */
+div.mat-mdc-select-panel,
+div.mat-mdc-autocomplete-panel,
+div.mat-mdc-menu-panel {
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(71, 20, 40, 0.18);
+}
+
+div.mat-mdc-select-panel .mat-mdc-option,
+div.mat-mdc-autocomplete-panel .mat-mdc-option,
+div.mat-mdc-menu-panel .mat-mdc-menu-item {
+  min-height: 40px;
+  border-radius: 5px;
+}
+
+.mat-mdc-option {
+  --mat-option-hover-state-layer-color: var(--tint);
+  --mat-option-focus-state-layer-color: var(--tint);
+  --mat-option-selected-state-layer-color: var(--accent-soft);
+  --mat-option-selected-state-label-text-color: var(--accent);
+  --mat-option-label-text-tracking: 0;
+}
+
+/* curseur */
+.mat-mdc-slider {
+  --mat-slider-active-track-height: 6px;
+  --mat-slider-inactive-track-height: 6px;
+  --mat-slider-inactive-track-color: #d5c3ca;
+  --mat-slider-label-container-color: var(--ink);
+}
+
 /* --- feuille de papier --- */
 .panel {
   background: var(--surface);
@@ -245,7 +355,7 @@ a {
   color: var(--muted);
 }
 
-.empty mat-icon {
+.empty > mat-icon {
   box-sizing: content-box;
   width: 34px;
   height: 34px;

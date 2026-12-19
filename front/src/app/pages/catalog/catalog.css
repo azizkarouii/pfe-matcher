@@ -1,18 +1,27 @@
 .filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 14px;
+  align-items: start;
+  margin-bottom: 16px;
+  padding: 22px 20px 12px;
+}
+
+.filters .wide {
+  grid-column: span 2;
+}
+
+.foot {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
   align-items: center;
-  margin-bottom: 16px;
-  padding: 16px;
+  gap: 8px 20px;
+  margin: -6px 0 0 -11px;
 }
 
-.filters mat-form-field {
-  width: 190px;
-}
-
-.filters .grow {
-  flex: 1 1 260px;
+.foot .reset {
+  margin-left: auto;
 }
 
 .split {
@@ -83,13 +92,15 @@ td.mat-mdc-cell {
   color: var(--muted);
 }
 
-.empty {
+td.empty {
+  display: table-cell;
   text-align: center;
   padding: 32px;
   color: var(--muted);
 }
 
 .detail {
+  scroll-margin-top: 68px;
   position: sticky;
   top: 24px;
   max-height: calc(100vh - 90px);
@@ -175,11 +186,6 @@ td.mat-mdc-cell {
 }
 
 @media (max-width: 700px) {
-  .filters mat-form-field,
-  .filters .grow {
-    width: 100%;
-    flex: 1 1 100%;
-  }
 
   td.mat-mdc-cell {
   padding-top: 8px;
@@ -199,15 +205,27 @@ td.mat-mdc-cell {
   white-space: nowrap;
 }
 
-.filters .skills-field {
-  width: 300px;
+.mode-label {
+  margin-right: -10px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
-.filters .mode {
+.foot .mode {
   height: 40px;
   align-items: center;
 }
 
+tr.mat-mdc-row:focus-visible {
+  outline-offset: -3px;
+}
+
+/* tablette : deux colonnes ; téléphone : une seule */
+@media (max-width: 1150px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .detail .rubric {
   margin-top: 10px;
 }
@@ -216,4 +234,22 @@ td.mat-mdc-cell {
   font: 600 22px var(--display);
   font-variant-numeric: lining-nums;
   color: var(--text);
+}
+
+@media (max-width: 700px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters .wide {
+    grid-column: auto;
+  }
+
+  .foot .reset {
+    margin-left: 0;
+  }
+}
+
+th.mat-mdc-header-cell {
+  white-space: nowrap;
 }

@@ -16,12 +16,20 @@ export const STATUSES: { value: AppStatus; label: string; icon: string }[] = [
 export class ApplicationsService {
   private api = inject(ApiService);
   readonly list = signal<Application[]>([]);
+  /** Dernier chargement en échec : à distinguer d'un suivi vide. */
+  readonly failed = signal(false);
   readonly byId = computed(() => new Map(this.list().map((a) => [a.subject_id, a])));
   /** Relances arrivées à échéance (pastille du menu). */
   readonly dueCount = computed(() => this.list().filter((a) => a.due).length);
 
   refresh(): void {
-    this.api.applications().subscribe({ next: (l) => this.list.set(l), error: () => this.list.set([]) });
+    this.api.applications().subscribe({
+      next: (l) => {
+        this.list.set(l);
+        this.failed.set(false);
+      },
+      error: () => this.failed.set(true),
+    });
   }
 
   get(id: string): Application | undefined {

@@ -46,7 +46,7 @@ import { ApplicationsService, frDate } from './applications.service';
                 <mat-icon>auto_awesome</mat-icon> {{ mailLabel() }}
               </button>
             }
-            <button mat-icon-button [matMenuTriggerFor]="prov" matTooltip="Choisir le modèle" [disabled]="busy()">
+            <button mat-icon-button [matMenuTriggerFor]="prov" matTooltip="Choisir le modèle" aria-label="Choisir le modèle" [disabled]="busy()">
               <mat-icon>tune</mat-icon>
             </button>
             <mat-menu #prov="matMenu">
@@ -85,18 +85,18 @@ import { ApplicationsService, frDate } from './applications.service';
                 </ul>
               </div>
             }
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-form-field>
               <mat-label>Destinataire</mat-label>
               <input matInput [(ngModel)]="d.to" [attr.list]="'to-' + subjectId()" />
               <datalist [id]="'to-' + subjectId()">
                 @for (e of i.emails; track e) { <option [value]="e"></option> }
               </datalist>
             </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-form-field>
               <mat-label>Objet</mat-label>
               <input matInput [(ngModel)]="d.subject" />
             </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-form-field>
               <mat-label>Corps du mail</mat-label>
               <textarea matInput [(ngModel)]="d.body" rows="12"></textarea>
             </mat-form-field>
@@ -106,7 +106,7 @@ import { ApplicationsService, frDate } from './applications.service';
               </button>
             </div>
             <div class="apply-actions">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="account"
+              <mat-form-field class="account"
                               matTooltip="N° du compte Gmail connecté (0 = premier, 2 = troisième, comme /mail/u/2) ou son adresse">
                 <mat-label>Compte Gmail</mat-label>
                 <input matInput [ngModel]="account()" (ngModelChange)="setAccount($event)" placeholder="0, 1, 2… ou adresse" />
@@ -139,13 +139,13 @@ import { ApplicationsService, frDate } from './applications.service';
     .apply-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
     .error { color: var(--mat-sys-error, #b3261e); font-size: 13px; margin: 8px 0 0; }
-    .draft { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .draft { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
     textarea { font-family: inherit; line-height: 1.45; }
     .account { width: 170px; }
     .error ul { margin: 4px 0 0; padding-left: 20px; }
     .lang { height: 36px; align-items: center; }
-    .cv { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--mat-sys-outline-variant, #ddd);
-          border-radius: 999px; background: none; font: inherit; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+    .cv { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; color: inherit; border: 1px solid var(--mat-sys-outline-variant, #ddd);
+          border-radius: 6px; background: var(--tint); font: inherit; font-size: 14px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
     .cover { font-size: 13px; margin: 8px 0 0; color: var(--mat-sys-tertiary, #7d5260); }
   `,
 })

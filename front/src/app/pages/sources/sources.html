@@ -3,7 +3,14 @@
     <mat-icon>sync</mat-icon> Mettre à jour les sujets
   </button>
 </app-cv-header>
-@if (busy()) { <mat-progress-bar mode="indeterminate" /> }
+@if (busy() || loading()) { <mat-progress-bar mode="indeterminate" aria-label="Chargement" /> }
+@if (failed()) {
+  <div class="panel empty">
+    <mat-icon>cloud_off</mat-icon>
+    Les sources n'ont pas pu être chargées.
+    <button mat-stroked-button (click)="refresh()"><mat-icon>refresh</mat-icon> Réessayer</button>
+  </div>
+} @else if (!loading()) {
 
 <div class="kpis panel">
   <div class="kpi"><span class="kpi-num">{{ activeCount() }}</span><span>sources actives</span></div>
@@ -11,7 +18,7 @@
   <div class="kpi"><span class="kpi-num">{{ totalSubjects() }}</span><span>sujets fournis par ces sources</span></div>
   <div class="kpi" [class.kpi-new]="(lastRun()?.n_new ?? 0) > 0">
     <span class="kpi-num">{{ lastRun()?.n_new ?? 0 }}</span>
-    <span>nouveau(x) sujet(s) à la dernière collecte{{ lastRun() ? ' (' + (lastRun()!.ts | date: 'dd/MM HH:mm') + ')' : '' }}</span>
+    <span>{{ (lastRun()?.n_new ?? 0) > 1 ? 'nouveaux sujets' : 'nouveau sujet' }} à la dernière collecte{{ lastRun() ? ' (' + (lastRun()!.ts | date: 'dd/MM HH:mm') + ')' : '' }}</span>
     @if (lastNew(); as ln) {
       @if (ln.id !== lastRun()?.id) {
         <span class="kpi-sub">Dernier ajout : {{ ln.n_new }} le {{ ln.ts | date: 'dd/MM' }}</span>
@@ -90,3 +97,4 @@
     </ul>
   </section>
 </div>
+}

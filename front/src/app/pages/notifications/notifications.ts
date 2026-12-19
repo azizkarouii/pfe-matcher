@@ -2,6 +2,7 @@ import { DatePipe, PercentPipe } from '@angular/common';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApplyPanel } from '../../apply-panel';
@@ -12,7 +13,7 @@ import { CvHeader } from '../../cv-header';
 @Component({
   selector: 'app-notifications',
   imports: [
-    CvHeader, DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatTooltipModule, ApplyPanel, StatusPicker],
+    CvHeader, DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, ApplyPanel, StatusPicker],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css',
 })

@@ -9,6 +9,7 @@ const KEY = 'pfe.notifications.lastSeen';
 export class NotificationsService {
   private api = inject(ApiService);
   readonly data = signal<NotificationsResponse | null>(null);
+  readonly failed = signal(false);
   readonly lastSeen = signal<string>(this.read());
 
   /** Nombre de sujets signalés depuis la dernière visite de la page Notifications. */
@@ -24,9 +25,10 @@ export class NotificationsService {
     this.api.notifications().subscribe({
       next: (d) => {
         this.data.set(d);
+        this.failed.set(false);
         onLoaded?.();
       },
-      error: () => this.data.set(null),
+      error: () => this.failed.set(true),
     });
   }
 

@@ -1,7 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -13,7 +15,7 @@ type Row = Record<string, number | string>;
 @Component({
   selector: 'app-evaluation',
   imports: [
-    CvHeader, DecimalPipe, MatButtonToggleModule, MatIconModule, MatTableModule, MatTooltipModule],
+    CvHeader, DecimalPipe, MatButtonModule, MatButtonToggleModule, MatIconModule, MatProgressBarModule, MatTableModule, MatTooltipModule],
   templateUrl: './evaluation.html',
   styleUrl: './evaluation.css',
 })
@@ -40,8 +42,24 @@ export class EvaluationPage {
   readonly cvs = computed(() => [...new Set((this.data()?.per_cv ?? []).map((r) => String(r['cv'])))]);
   readonly methodNames = computed(() => this.methods().map((r) => String(r['method'])));
 
+  readonly failed = signal(false);
+
   constructor() {
-    this.api.evaluation().subscribe((d) => this.data.set(d));
+    this.load();
+  }
+
+  load(): void {
+    this.failed.set(false);
+    this.api.evaluation().subscribe({ next: (d) => this.data.set(d), error: () => this.failed.set(true) });
+  }
+
+  /** Nom affiché d'une méthode (identifiants techniques dans les fichiers de résultats). */
+  name(method: unknown): string {
+    const names: Record<string, string> = {
+      exact: 'Compétences', tfidf: 'TF-IDF', embedding: 'Sémantique',
+      'hybrid (poids défaut)': 'Hybride', 'hybrid (poids appris, LOO)': 'Hybride, poids appris',
+    };
+    return names[String(method)] ?? String(method);
   }
 
   value(row: Row, key: string): number {
@@ -60,6 +78,10 @@ export class EvaluationPage {
   }
 
   label(name: string): string {
-    return name.replace('fictif_', 'fictif · ').replace('cv_fr ', '');
+    const profiles: Record<string, string> = {
+      fictif_data_ia: 'Data et IA', fictif_fullstack: 'Full stack', fictif_embarque_iot: 'Embarqué et IoT',
+      fictif_genie_industriel: 'Génie industriel', fictif_cyber_cloud: 'Cyber et cloud', fictif_finance_gestion: 'Finance et gestion',
+    };
+    return name in profiles ? `${profiles[name]} (CV fictif)` : name.replace('cv_fr ', '');
   }
 }

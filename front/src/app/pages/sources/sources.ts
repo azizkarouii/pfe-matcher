@@ -25,6 +25,8 @@ export class SourcesPage {
   readonly runs = signal<Run[]>([]);
   readonly fresh = signal<SubjectLight[]>([]);
   readonly busy = signal(false);
+  readonly loading = signal(true);
+  readonly failed = signal(false);
   readonly typeLabels: Record<string, string> = {
     pdf_index_table: 'Index de PFE books',
     html_catalog: 'Catalogue web',
@@ -62,7 +64,17 @@ export class SourcesPage {
   }
 
   refresh(): void {
-    this.api.sources().subscribe((s) => this.sources.set(s));
+    this.failed.set(false);
+    this.api.sources().subscribe({
+      next: (s) => {
+        this.sources.set(s);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.failed.set(true);
+      },
+    });
     this.api.runs().subscribe((r) => this.runs.set(r));
     const since = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 19) + '+00:00';
     this.api.newSince(since).subscribe((items) => this.fresh.set(items));
@@ -73,12 +85,12 @@ export class SourcesPage {
     this.api.ingest().subscribe({
       next: (r) => {
         this.busy.set(false);
-        this.snack.open(`Ingestion terminée : ${r['total']} sujets, ${r['new']} nouveaux`, 'OK', { duration: 5000 });
+        this.snack.open(`Mise à jour terminée : ${r['total']} sujets, ${r['new']} nouveaux`, 'OK', { duration: 5000 });
         this.refresh();
       },
       error: () => {
         this.busy.set(false);
-        this.snack.open("Échec de l'ingestion", 'OK', { duration: 5000 });
+        this.snack.open('La mise à jour a échoué', 'OK', { duration: 5000 });
       },
     });
   }

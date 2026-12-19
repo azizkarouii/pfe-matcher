@@ -6,10 +6,10 @@
 </app-cv-header>
 
 <div class="kpis panel">
-  <div class="kpi"><span class="kpi-num">{{ counts()['all'] }}</span><span>sujets suivis</span></div>
+  <div class="kpi"><span class="kpi-num">{{ counts()['all'] }}</span><span>sujet{{ counts()['all'] > 1 ? 's suivis' : ' suivi' }}</span></div>
   <div class="kpi"><span class="kpi-num">{{ (counts()['envoye']) + (counts()['relance']) }}</span><span>en attente de réponse</span></div>
-  <div class="kpi" [class.kpi-due]="counts()['due'] > 0"><span class="kpi-num">{{ counts()['due'] }}</span><span>relance(s) à faire</span></div>
-  <div class="kpi"><span class="kpi-num">{{ counts()['reponse'] }}</span><span>réponse(s) reçue(s)</span></div>
+  <div class="kpi" [class.kpi-due]="counts()['due'] > 0"><span class="kpi-num">{{ counts()['due'] }}</span><span>relance{{ counts()['due'] > 1 ? 's' : '' }} à faire</span></div>
+  <div class="kpi"><span class="kpi-num">{{ counts()['reponse'] }}</span><span>réponse{{ counts()['reponse'] > 1 ? 's reçues' : ' reçue' }}</span></div>
 </div>
 
 <mat-chip-listbox [value]="filter()" (change)="filter.set($event.value || 'all')" aria-label="Filtrer par statut" class="filters">
@@ -39,20 +39,21 @@
     <div class="fields">
       <app-status-picker [subjectId]="a.subject_id" />
       @if (a.status !== 'a_postuler') {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="date">
+        <mat-form-field class="date">
           <mat-label>Envoyée le</mat-label>
           <input matInput type="date" [ngModel]="a.applied_at" (change)="update(a, { applied_at: $any($event.target).value || null })" />
         </mat-form-field>
       }
       @if (a.status === 'envoye' || a.status === 'relance') {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="date">
+        <mat-form-field class="date">
           <mat-label>Relance le</mat-label>
           <input matInput type="date" [ngModel]="a.follow_up" (change)="update(a, { follow_up: $any($event.target).value || null })" />
         </mat-form-field>
       }
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="note">
+      <mat-form-field class="note">
+        <mat-icon matPrefix>edit_note</mat-icon>
         <mat-label>Note</mat-label>
-        <input matInput #note [value]="a.note" placeholder="contact, entretien, réponse…"
+        <input matInput #note [value]="a.note" placeholder="Contact, entretien, réponse…"
                (blur)="saveNote(a, note.value)" (keyup.enter)="note.blur()" />
       </mat-form-field>
     </div>
@@ -64,7 +65,7 @@
         </button>
       }
       @if (link(a); as l) {
-        <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir l'offre"><mat-icon>open_in_new</mat-icon></a>
+        <a mat-icon-button [href]="l" target="_blank" rel="noopener" matTooltip="Voir l'offre" aria-label="Voir l'offre"><mat-icon>open_in_new</mat-icon></a>
       }
       @if (a.subject && a.active) {
         <button mat-stroked-button (click)="toggle(a.subject_id)" [attr.aria-expanded]="open() === a.subject_id">
@@ -80,8 +81,11 @@
   </article>
 } @empty {
   <div class="panel empty">
-    <mat-icon>checklist</mat-icon>
-    @if (counts()['all']) {
+    <mat-icon>{{ apps.failed() ? 'cloud_off' : 'checklist' }}</mat-icon>
+    @if (apps.failed()) {
+      Le suivi n'a pas pu être chargé : vos candidatures ne sont pas perdues.
+      <button mat-stroked-button (click)="apps.refresh()"><mat-icon>refresh</mat-icon> Réessayer</button>
+    } @else if (counts()['all']) {
       Aucune candidature pour ce filtre.
     } @else {
       Aucune candidature suivie pour l'instant.

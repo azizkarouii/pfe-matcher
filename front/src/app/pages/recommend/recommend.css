@@ -47,6 +47,19 @@
   margin-top: 4px;
 }
 
+.count-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+}
+
+.count-label strong {
+  font: 600 22px/1 var(--display);
+  font-variant-numeric: lining-nums;
+  color: var(--text);
+}
+
 .methods {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -54,6 +67,10 @@
 
 .full {
   width: 100%;
+}
+
+.config .full:not(mat-slider) {
+  margin-top: 8px;
 }
 
 mat-slider.full {
@@ -133,7 +150,8 @@ mat-slider.full {
   margin-top: 2px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0 4px;
+  line-height: 1.5;
 }
 
 .company {
@@ -346,6 +364,7 @@ blockquote {
   align-items: center;
   flex-wrap: wrap;
   flex: 1 1 100%;
+  margin-top: 4px;
 }
 
 .head-actions .search {
@@ -467,8 +486,10 @@ blockquote {
 }
 
 .kpi-num.small {
-  font-size: 22px;
-  line-height: 35px;
+  min-height: 35px;
+  font-size: 19px;
+  line-height: 1.15;
+  overflow-wrap: normal;
   color: var(--warn);
 }
 

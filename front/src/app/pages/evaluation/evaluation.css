@@ -74,7 +74,7 @@
 
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
@@ -90,6 +90,10 @@
 .heat-wrap,
 .scroll {
   overflow: auto;
+}
+
+table.heat th:not(.cv) {
+  width: 15%;
 }
 
 table.heat {
@@ -127,7 +131,8 @@ table {
   width: 100%;
 }
 
-td.num {
+td.num,
+th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

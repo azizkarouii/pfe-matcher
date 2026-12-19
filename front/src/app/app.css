@@ -30,15 +30,15 @@
 .brand {
   display: grid;
   justify-items: center;
-  padding: 28px var(--side-pad) 22px;
+  padding: 16px var(--side-pad) 16px;
   color: inherit;
   text-align: center;
   text-decoration: none;
 }
 
 .portrait {
-  width: 84px;
-  height: 84px;
+  width: 64px;
+  height: 64px;
   display: grid;
   place-items: end center;
   overflow: hidden;
@@ -49,26 +49,26 @@
 }
 
 .portrait mat-icon {
-  width: 72px;
-  height: 72px;
-  font-size: 72px;
-  margin-bottom: -6px;
+  width: 54px;
+  height: 54px;
+  font-size: 54px;
+  margin-bottom: -4px;
 }
 
 .brand-name {
-  margin-top: 14px;
-  font: 700 25px/1.1 var(--display);
+  margin-top: 8px;
+  font: 700 24px/1.1 var(--display);
 }
 
 .brand-sub {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 14px;
   color: var(--ink-muted);
 }
 
 .side-title {
-  margin: 0 var(--side-pad) 10px;
-  padding-bottom: 6px;
+  margin: 0 var(--side-pad) 8px;
+  padding-bottom: 4px;
   border-bottom: 1px solid rgba(248, 236, 240, 0.25);
   font-size: 13px;
   font-weight: 700;
@@ -83,8 +83,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 44px;
-  margin: 2px 12px;
+  height: 40px;
+  margin: 1px 12px;
   padding: 0 12px;
   border-radius: 22px;
   color: var(--ink-text);
@@ -148,14 +148,14 @@
 }
 
 .side-stats {
-  padding: 30px 0 24px;
+  padding: 18px 0 14px;
   font-size: 15px;
 }
 
 .stat {
   display: flex;
   justify-content: space-between;
-  margin: 0 var(--side-pad) 6px;
+  margin: 0 var(--side-pad) 3px;
 }
 
 .stat .num {
@@ -164,8 +164,8 @@
 }
 
 .level .stat {
-  margin-top: 12px;
-  margin-bottom: 5px;
+  margin-top: 8px;
+  margin-bottom: 4px;
 }
 
 .level-bar {
@@ -179,6 +179,17 @@
 .level-bar > div {
   height: 100%;
   background: var(--mark);
+}
+
+/* fenêtre très basse : le portrait s'efface pour que tout reste visible sans défiler */
+@media (max-height: 620px) {
+  .portrait {
+    display: none;
+  }
+
+  .nav-link {
+    height: 36px;
+  }
 }
 
 .topbar {
