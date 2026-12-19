@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -39,11 +39,11 @@ import { ApplicationsService, frDate } from './applications.service';
           @if (i.email) {
             @if (i.mode === 'email') {
               <button mat-flat-button (click)="generate()" [disabled]="busy()">
-                <mat-icon>auto_awesome</mat-icon> {{ draft() ? 'Régénérer le mail' : 'Générer le mail' }}
+                <mat-icon>auto_awesome</mat-icon> {{ mailLabel() }}
               </button>
             } @else {
               <button mat-stroked-button (click)="generate()" [disabled]="busy()" matTooltip="Un e-mail est aussi cité dans l'offre">
-                <mat-icon>auto_awesome</mat-icon> {{ draft() ? 'Régénérer le mail' : 'Générer un mail' }}
+                <mat-icon>auto_awesome</mat-icon> {{ mailLabel() }}
               </button>
             }
             <button mat-icon-button [matMenuTriggerFor]="prov" matTooltip="Choisir le modèle" [disabled]="busy()">
@@ -61,7 +61,9 @@ import { ApplicationsService, frDate } from './applications.service';
             </mat-button-toggle-group>
           }
         </div>
-        @if (i.cover_letter) {
+        @if (followUp()) {
+          <p class="hint">Le mail généré est une <strong>relance</strong> de la candidature déjà envoyée.</p>
+        } @else if (i.cover_letter) {
           <p class="cover"><mat-icon inline>history_edu</mat-icon> Cette offre demande aussi une <strong>lettre de motivation</strong> en plus du CV.</p>
         }
         @if (i.email && !i.llm_configured && i.provider === 'gemini') {
@@ -132,10 +134,10 @@ import { ApplicationsService, frDate } from './applications.service';
     }
   `,
   styles: `
-    .apply { border: 1px solid var(--mat-sys-outline-variant, #ddd); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .apply { border: 1px solid var(--mat-sys-outline-variant, #ddd); border-radius: 6px; padding: 14px 16px; margin: 4px 0 12px; }
     .apply-head { display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px; }
     .apply-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .hint { font-size: 12px; opacity: .75; margin: 8px 0 0; }
+    .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
     .error { color: var(--mat-sys-error, #b3261e); font-size: 13px; margin: 8px 0 0; }
     .draft { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     textarea { font-family: inherit; line-height: 1.45; }
@@ -154,6 +156,8 @@ export class ApplyPanel {
 
   readonly subjectId = input.required<string>();
   readonly cvFile = input<File | null>(null);
+  /** Candidature déjà envoyée : le mail généré est une relance. */
+  readonly followUp = computed(() => this.sent());
 
   readonly info = signal<ApplyInfo | null>(null);
   readonly draft = signal<MailDraft | null>(null);
@@ -190,10 +194,15 @@ export class ApplyPanel {
     });
   }
 
+  mailLabel(): string {
+    const what = this.followUp() ? 'la relance' : 'le mail';
+    return this.draft()?.follow_up === this.followUp() ? `Régénérer ${what}` : `Générer ${what}`;
+  }
+
   generate(provider: '' | 'gemini' | 'ollama' = ''): void {
     this.busy.set(true);
     this.error.set('');
-    this.api.generateMail(this.subjectId(), this.cvFile(), provider, this.lang()).subscribe({
+    this.api.generateMail(this.subjectId(), this.cvFile(), provider, this.lang(), this.followUp()).subscribe({
       next: (d) => { this.draft.set(d); this.busy.set(false); },
       error: (e) => { this.error.set(e?.error?.detail ?? 'Génération impossible'); this.busy.set(false); },
     });

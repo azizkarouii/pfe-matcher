@@ -34,15 +34,15 @@ import { ApplicationsService, STATUSES, frDate } from './applications.service';
     </mat-menu>
   `,
   styles: `
-    .status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font: inherit;
-              font-size: 12px; cursor: pointer; border: 1px solid var(--mat-sys-outline-variant, #ccc); background: none; white-space: nowrap; }
+    .status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 4px; font: inherit; color: inherit;
+              font-size: 13px; cursor: pointer; border: 1px solid var(--mat-sys-outline-variant, #ccc); background: none; white-space: nowrap; }
     .status.none { opacity: .8; }
-    .status.a_postuler { background: #e8eefc; border-color: #b9c8f2; color: #2849a8; }
-    .status.envoye, .status.relance { background: #fff4e0; border-color: #f1cf91; color: #8a5300; }
-    .status.reponse { background: #e3f4e8; border-color: #a9d8b6; color: #1e6b34; }
-    .status.refus { background: #f3f3f3; color: #666; }
-    .status.due { border-color: #d93025; }
-    .due-dot { margin-left: 2px; padding: 0 6px; border-radius: 999px; background: #d93025; color: #fff; font-size: 11px; }
+    .status.a_postuler { background: var(--accent-soft); border-color: #e3bccb; color: var(--accent); }
+    .status.envoye, .status.relance { background: var(--warn-soft); border-color: #ecd0a2; color: var(--warn); }
+    .status.reponse { background: var(--good-soft); border-color: #a5d3cd; color: var(--good); }
+    .status.refus { background: var(--tint); color: var(--muted); }
+    .status.due { border-color: var(--bad); }
+    .due-dot { margin-left: 2px; padding: 0 6px; border-radius: 3px; background: var(--bad); color: #fff; font-size: 12px; }
   `,
 })
 export class StatusPicker {

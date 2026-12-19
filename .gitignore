@@ -13,6 +13,8 @@ projet_nlp.pdf
 # données générées (base, exports dérivés des books, caches) : régénérées par `python -m pfe_matcher ingest`
 data/processed/
 data/notifications/
+# suivi des candidatures (sauvegarde, personnel)
+data/suivi/
 # données personnelles / sous droits : ne pas publier
 data/raw/cvs/*
 !data/raw/cvs/exemples_fictifs/

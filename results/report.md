@@ -1,18 +1,25 @@
 # Résultats expérimentaux
 
-## Classement (5 CV, 557 jugements)
+## Classement (7 CV, 852 jugements)
 
 P@K, R@K, MAP : pertinent = note ≥ 1. P2@K, MAP2 : pertinent = note 2 (strict). nDCG gradué. Les sujets non annotés comptent comme non pertinents (voir judged@K).
 
 | method                     |   P@5 |   R@5 |   nDCG@5 |   P2@5 |   judged@5 |   P@10 |   R@10 |   nDCG@10 |   P2@10 |   judged@10 |   MAP |   MAP2 |
 |:---------------------------|------:|------:|---------:|-------:|-----------:|-------:|-------:|----------:|--------:|------------:|------:|-------:|
-| exact                      |  1    | 0.066 |    0.908 |   0.84 |          1 |   0.98 |  0.128 |     0.838 |    0.72 |        1    | 0.356 |  0.334 |
-| tfidf                      |  1    | 0.066 |    0.858 |   0.8  |          1 |   0.98 |  0.128 |     0.884 |    0.86 |        1    | 0.377 |  0.385 |
-| embedding                  |  0.96 | 0.064 |    0.784 |   0.64 |          1 |   0.96 |  0.126 |     0.809 |    0.72 |        1    | 0.374 |  0.344 |
-| hybrid (poids défaut)      |  1    | 0.066 |    0.952 |   0.92 |          1 |   1    |  0.132 |     0.949 |    0.92 |        1    | 0.496 |  0.548 |
-| hybrid (poids appris, LOO) |  1    | 0.066 |    0.971 |   0.96 |          1 |   0.98 |  0.13  |     0.958 |    0.94 |        0.98 | 0.516 |  0.575 |
+| exact                      | 0.943 | 0.055 |    0.915 |  0.914 |          1 |  0.886 |  0.101 |     0.862 |   0.829 |           1 | 0.35  |  0.341 |
+| tfidf                      | 1     | 0.059 |    0.921 |  0.857 |          1 |  1     |  0.118 |     0.935 |   0.9   |           1 | 0.452 |  0.449 |
+| embedding                  | 0.943 | 0.056 |    0.866 |  0.771 |          1 |  0.943 |  0.112 |     0.831 |   0.729 |           1 | 0.404 |  0.377 |
+| hybrid (poids défaut)      | 1     | 0.059 |    1     |  1     |          1 |  1     |  0.118 |     0.994 |   0.986 |           1 | 0.624 |  0.665 |
+| hybrid (poids appris, LOO) | 1     | 0.059 |    0.984 |  0.971 |          1 |  1     |  0.118 |     0.99  |   0.986 |           1 | 0.621 |  0.65  |
 
-Poids hybrides appris sur tous les CV : `{'exact': 0.3, 'tfidf': 0.3, 'embedding': 0.4}`
+### Lots de 300 sujets (nouveautés simulées d'une collecte)
+
+| method                     |   nDCG@10 |   P@10 |   P2@10 |   judged@10 |
+|:---------------------------|----------:|-------:|--------:|------------:|
+| hybrid (sans règle métier) |     0.854 |  0.907 |   0.657 |           1 |
+| hybrid (poids défaut)      |     0.872 |  0.929 |   0.671 |           1 |
+
+Poids hybrides appris sur tous les CV : `{'exact': 0.3, 'tfidf': 0.1, 'embedding': 0.6}`
 
 ## Extraction de compétences (40 sujets annotés)
 

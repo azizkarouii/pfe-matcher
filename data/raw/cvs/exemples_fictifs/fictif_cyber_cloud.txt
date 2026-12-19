@@ -1,0 +1,20 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Élève ingénieur(e) en Réseaux, Cloud et Cybersécurité
+
+Formation
+Cycle ingénieur Télécommunications et Réseaux, option Sécurité (2022-2027)
+
+Expériences
+Stage 2025 - Opérateur télécom : supervision réseau avec Zabbix et Grafana, règles de pare-feu Fortinet, analyse de journaux dans un SIEM (Wazuh).
+Stage 2024 - Hébergeur : migration de serveurs Linux vers des conteneurs Docker, scripts Bash et Ansible.
+
+Projets
+Chaîne CI/CD GitLab avec déploiement sur Kubernetes et infrastructure Terraform sur AWS.
+Audit de sécurité d'une application web (OWASP, Burp Suite) et rapport de tests d'intrusion.
+Maquette de réseau d'entreprise sous GNS3 : VLAN, OSPF, VPN IPsec.
+
+Compétences
+Linux, Bash, Python, Docker, Kubernetes, Ansible, Terraform, AWS, GitLab CI, Prometheus, Grafana, Wazuh, SIEM, TCP/IP, VPN, pare-feu, Active Directory, Git
+
+Langues
+Français, Anglais

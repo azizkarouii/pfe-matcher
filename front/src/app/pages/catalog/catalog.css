@@ -58,23 +58,20 @@ tr.sel {
   background: var(--accent-soft) !important;
 }
 
+td.mat-mdc-cell {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
 .title-cell {
-  font-weight: 500;
-  min-width: 260px;
+  font-weight: 600;
+  min-width: 240px;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-
-.tag {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #eef1f6;
-  white-space: nowrap;
 }
 
 .tag.more {
@@ -94,8 +91,9 @@ tr.sel {
 
 .detail {
   position: sticky;
-  top: 84px;
-  max-height: calc(100vh - 110px);
+  top: 24px;
+  max-height: calc(100vh - 90px);
+  border-top: 4px solid var(--accent);
   overflow: auto;
   display: flex; /* pas « grid » : un élément sticky y resterait limité à sa propre ligne */
   flex-direction: column;
@@ -122,23 +120,15 @@ tr.sel {
 }
 
 .detail h2 {
-  margin: 4px 0 0;
-  font-size: 18px;
-  line-height: 1.35;
+  margin: 4px 0 10px;
+  font: 600 24px/1.2 var(--display);
+  text-wrap: pretty;
 }
 
 .facts {
   display: grid;
   gap: 4px;
   font-size: 14px;
-  color: var(--muted);
-}
-
-h4 {
-  margin: 6px 0 0;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -171,7 +161,7 @@ h4 {
   }
 
   .detail > .close {
-    top: 84px; /* ici c'est la page qui défile : sous la barre du haut */
+    top: 72px; /* ici c'est la page qui défile : sous la barre du haut */
   }
 }
 
@@ -191,7 +181,12 @@ h4 {
     flex: 1 1 100%;
   }
 
-  .title-cell {
+  td.mat-mdc-cell {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.title-cell {
     min-width: 0;
   }
 
@@ -211,4 +206,14 @@ h4 {
 .filters .mode {
   height: 40px;
   align-items: center;
+}
+
+.detail .rubric {
+  margin-top: 10px;
+}
+
+.count strong {
+  font: 600 22px var(--display);
+  font-variant-numeric: lining-nums;
+  color: var(--text);
 }

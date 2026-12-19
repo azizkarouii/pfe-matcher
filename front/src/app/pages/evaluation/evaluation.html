@@ -1,7 +1,5 @@
-<h1 class="page-title">Évaluation des méthodes</h1>
-<p class="page-sub">
-  Comparaison des approches de matching sur des CVs annotés (pertinence 0 / 1 / 2).
-</p>
+<app-cv-header icon="insights" heading="Évaluation des méthodes"
+               sub="Comparaison des approches de matching sur des CVs annotés (pertinence 0 / 1 / 2)." />
 
 @if (data(); as d) {
   @if (!d.available) {
@@ -9,7 +7,7 @@
   } @else {
     <div class="panel">
       <div class="chart-head">
-        <h2>{{ metric() }}</h2>
+        <h2 class="rubric">{{ metric() }}</h2>
         <mat-button-toggle-group [value]="metric()" (change)="metric.set($event.value)" aria-label="Métrique">
           @for (m of metrics; track m) {
             <mat-button-toggle [value]="m" [matTooltip]="metricInfo[m]">{{ m }}</mat-button-toggle>
@@ -30,7 +28,7 @@
 
     <div class="two">
       <section class="panel">
-        <h2>{{ metric() }} par CV</h2>
+        <h2 class="rubric">{{ metric() }} par CV</h2>
         <div class="heat-wrap">
           <table class="heat">
             <thead>
@@ -56,7 +54,7 @@
       </section>
 
       <section class="panel">
-        <h2>Tableau complet</h2>
+        <h2 class="rubric">Tableau complet</h2>
         <div class="scroll">
           <table mat-table [dataSource]="methods()">
             @for (c of tableCols; track c) {

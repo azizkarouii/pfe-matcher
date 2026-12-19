@@ -7,7 +7,8 @@
 
 .config {
   position: sticky;
-  top: 84px;
+  top: 24px;
+  --fold: 30px;
   display: grid;
   gap: 12px;
 }
@@ -16,9 +17,9 @@
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 22px 12px;
-  border: 2px dashed #c4ccdb;
-  border-radius: 12px;
+  padding: 18px 12px;
+  border: 2px dashed #cbb5be;
+  border-radius: var(--radius);
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -34,13 +35,6 @@
 .drop.has-file {
   border-style: solid;
   border-color: var(--accent);
-}
-
-.drop mat-icon {
-  font-size: 34px;
-  width: 34px;
-  height: 34px;
-  color: var(--accent);
 }
 
 .drop .muted {
@@ -60,6 +54,15 @@
 
 .full {
   width: 100%;
+}
+
+mat-slider.full {
+  width: calc(100% - 16px);
+  margin-top: -8px;
+}
+
+.config .rubric:not(:first-child) {
+  margin-top: 8px;
 }
 
 .cv-summary {
@@ -112,23 +115,16 @@
 
 .card-head {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto 86px;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) auto 76px;
+  gap: 16px;
   align-items: center;
   width: 100%;
   padding: 10px 0;
 }
 
-.rank {
-  font-weight: 600;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .title {
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.35;
+  font: 600 19px/1.25 var(--display);
+  text-wrap: pretty;
 }
 
 .meta {
@@ -152,36 +148,19 @@
   margin-top: 8px;
 }
 
-.tag {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.tag.good {
-  background: var(--good-soft);
-  color: var(--good);
-}
-
-.tag.missing {
-  background: var(--warn-soft);
-  color: var(--warn);
-}
-
 .score {
   display: grid;
   gap: 4px;
   justify-items: end;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .bar {
   width: 72px;
   height: 6px;
   border-radius: 3px;
-  background: #e8ecf3;
+  background: #e5dade;
   overflow: hidden;
 }
 
@@ -204,13 +183,13 @@
 }
 
 .score.low .bar > div {
-  background: #9aa4b8;
+  background: #a8939c;
 }
 
 .details {
   display: grid;
   gap: 8px;
-  padding: 0 4px 8px 58px;
+  padding: 4px 0 8px;
 }
 
 .why {
@@ -221,7 +200,7 @@
 }
 
 .why mat-icon {
-  color: #e0a100;
+  color: var(--accent);
   flex: none;
 }
 
@@ -261,19 +240,10 @@
 blockquote {
   margin: 4px 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--accent);
-  background: var(--bg);
-  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
   display: grid;
   gap: 4px;
-}
-
-h4 {
-  margin: 8px 0 0;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
 }
 
 .desc {
@@ -296,38 +266,23 @@ h4 {
   }
 
   .config {
-    position: static;
-  }
-
-  .details {
-    padding-left: 4px;
+    position: relative; /* le coin plié s’y accroche */
+    top: 0;
   }
 
   .card-head {
-    grid-template-columns: 34px minmax(0, 1fr) 64px;
+    grid-template-columns: minmax(0, 1fr) 76px;
     gap: 8px;
   }
 
   .card-head .track {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
     grid-row: 2;
   }
 }
 
 .more {
   margin-top: 4px;
-}
-
-.new {
-  display: inline-block;
-  vertical-align: 1px;
-  margin-right: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--accent);
-  border-radius: 999px;
-  padding: 1px 7px;
 }
 
 .cv-structured {
@@ -340,13 +295,6 @@ h4 {
   cursor: pointer;
   font-weight: 500;
   color: var(--accent);
-}
-
-.cv-structured ul {
-  margin: 4px 0 8px;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
 }
 
 .tag.extra {
@@ -379,7 +327,7 @@ h4 {
   gap: 2px;
   margin-top: 8px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   line-height: 1.45;
 }
 
@@ -392,32 +340,6 @@ h4 {
 }
 
 /* --- synthèse des résultats --- */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
-  padding: 16px 18px;
-}
-
-.sum-item {
-  display: grid;
-  gap: 2px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.sum-num {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.sum-num.small {
-  font-size: 16px;
-  color: var(--warn);
-}
-
 .head-actions {
   display: flex;
   gap: 8px;
@@ -441,14 +363,19 @@ h4 {
 }
 
 .intro h2 {
-  margin: 0 0 4px;
-  font-size: 20px;
+  margin: 0 24px 6px 0;
+  font: 600 28px/1.15 var(--display);
+  text-wrap: balance;
+}
+
+.intro .rubric {
+  margin-top: 28px;
 }
 
 .steps {
   list-style: none;
   padding: 0;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
@@ -458,9 +385,6 @@ h4 {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  padding: 14px;
-  border-radius: 12px;
-  background: var(--bg);
 }
 
 .steps mat-icon {
@@ -496,7 +420,7 @@ h4 {
 .sk {
   display: block;
   border-radius: 6px;
-  background: linear-gradient(90deg, #eceff4 25%, #f6f7fa 50%, #eceff4 75%);
+  background: linear-gradient(90deg, #ece4e7 25%, #f7f3f5 50%, #ece4e7 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite linear;
 }
@@ -535,5 +459,212 @@ h4 {
   .sort,
   .search {
     width: 100%;
+  }
+}
+
+.kpis {
+  margin: 0;
+}
+
+.kpi-num.small {
+  font-size: 22px;
+  line-height: 35px;
+  color: var(--warn);
+}
+
+.new {
+  margin-right: 6px;
+  vertical-align: 2px;
+}
+
+.details .rubric {
+  margin-top: 12px;
+}
+
+/* --- zone de dépôt : un petit CV --- */
+.mini-cv {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  width: 74px;
+  height: 100px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border: 1px solid #cbb5be;
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+
+.drop:hover .mini-cv,
+.drop.dragging .mini-cv {
+  transform: rotate(-3deg);
+}
+
+.mini-side {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 5px;
+  padding-top: 8px;
+  background: var(--accent);
+}
+
+.mini-side i {
+  width: 13px;
+  height: 13px;
+  margin-bottom: 5px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+
+.mini-side b {
+  width: 13px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.mini-main {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 12px 8px;
+}
+
+.mini-main b {
+  height: 3px;
+  background: #dccdd3;
+}
+
+.mini-main b:first-child {
+  width: 70%;
+  height: 5px;
+  background: var(--text);
+}
+
+.mini-main b:nth-child(4) {
+  width: 60%;
+}
+
+.mini-cv mat-icon {
+  position: absolute;
+  right: -12px;
+  bottom: -8px;
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+
+.drop.has-file .mini-cv mat-icon {
+  background: var(--good);
+}
+
+/* --- frise de parcours : un sujet par étape --- */
+.career {
+  display: block;
+}
+
+.entry {
+  position: relative;
+  padding-left: 50px;
+}
+
+.entry::before {
+  content: '';
+  position: absolute;
+  left: 17px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--rail);
+}
+
+.entry:first-child::before {
+  top: 30px;
+}
+
+.entry:last-child::before {
+  bottom: auto;
+  height: 30px;
+}
+
+.node {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--accent);
+  font: 700 15px/1 var(--display);
+  font-variant-numeric: lining-nums;
+}
+
+/* note en points, comme les niveaux de langue d'un CV : le remplissage reste proportionnel */
+.score .bar {
+  width: 75px;
+  height: 11px;
+  border-radius: 0;
+  -webkit-mask: radial-gradient(circle, #000 5px, transparent 5.5px) 0 0 / 15px 11px repeat-x;
+  mask: radial-gradient(circle, #000 5px, transparent 5.5px) 0 0 / 15px 11px repeat-x;
+}
+
+.score .bar > div {
+  border-radius: 0;
+}
+
+.score > span {
+  font: 700 24px/1 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* --- parcours extrait : petite frise --- */
+.cv-structured ul {
+  list-style: none;
+  margin: 6px 0 12px;
+  padding: 0 0 0 14px;
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid var(--rail);
+}
+
+.cv-structured li {
+  position: relative;
+  line-height: 1.35;
+}
+
+.cv-structured li::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .entry {
+    padding-left: 38px;
+  }
+
+  .entry::before {
+    left: 14px;
+  }
+
+  .node {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
   }
 }

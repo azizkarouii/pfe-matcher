@@ -216,10 +216,12 @@ Lang = Literal["", "fr", "en"]
 
 @app.post("/subjects/{sid}/mail")
 def generate_mail_endpoint(sid: str, file: UploadFile | None = File(None),
-                           provider: Literal["", "gemini", "ollama"] = Form(""), language: Lang = Form("")):
+                           provider: Literal["", "gemini", "ollama"] = Form(""), language: Lang = Form(""),
+                           follow_up: bool = Form(False)):
     """E-mail de candidature (destinataire, objet, corps) rédigé par un LLM à partir de l'offre et
     du CV, dans la langue de l'offre (ou `language`). Rien n'est envoyé : le front affiche le
-    brouillon, à relire avant de l'ouvrir dans la messagerie."""
+    brouillon, à relire avant de l'ouvrir dans la messagerie. `follow_up` : relance d'une
+    candidature déjà envoyée (date lue dans le suivi)."""
     from pfe_matcher.apply import LLMError, generate_mail, mail_language
     s = store.get(sid)
     if not s:
@@ -227,7 +229,8 @@ def generate_mail_endpoint(sid: str, file: UploadFile | None = File(None),
     lang = language or mail_language(s)
     name, data, own = _pick_cv(file, lang)
     try:
-        return generate_mail(s, _parsed(name, data), provider or None, lang) | {"cv_name": name, "cv_profile": own}
+        sent = (store.application(sid) or {}).get("applied_at") if follow_up else None
+        return generate_mail(s, _parsed(name, data), provider or None, lang, follow_up, sent) | {"cv_name": name, "cv_profile": own}
     except LLMError as e:
         raise HTTPException(503, f"Génération impossible : {e}")
 

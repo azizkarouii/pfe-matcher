@@ -13,12 +13,14 @@ import { AppStatus, Application, ApplicationUpdate } from '../../api.service';
 import { ApplicationsService, STATUSES, frDate } from '../../applications.service';
 import { ApplyPanel } from '../../apply-panel';
 import { StatusPicker } from '../../status-picker';
+import { CvHeader } from '../../cv-header';
 
 type Filter = 'all' | 'due' | AppStatus;
 
 @Component({
   selector: 'app-applications',
-  imports: [FormsModule, RouterLink, MatButtonModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatInputModule,
+  imports: [
+    CvHeader, FormsModule, RouterLink, MatButtonModule, MatChipsModule, MatFormFieldModule, MatIconModule, MatInputModule,
             MatSnackBarModule, MatTooltipModule, ApplyPanel, StatusPicker],
   templateUrl: './applications.html',
   styleUrl: './applications.css',
@@ -84,6 +86,23 @@ export class ApplicationsPage {
   email(a: Application): string {
     const c = a.subject?.apply_contact ?? '';
     return c.includes('@') && !/^https?:/.test(c) ? c : '';
+  }
+
+  /** Copie du suivi affiché (CSV pour Excel : séparateur « ; », BOM UTF-8). */
+  exportCsv(): void {
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\s+/g, ' ').trim()}"`;
+    const head = ['Titre', 'Entreprise', 'Statut', 'Envoyée le', 'Relance le', 'Note', 'Contact'];
+    const rows = this.items().map((a) => [
+      a.subject?.title, a.subject?.company, a.label, frDate(a.applied_at), frDate(a.follow_up), a.note,
+      a.subject?.apply_contact || a.subject?.source_url,
+    ]);
+    const csv = '\uFEFF' + [head, ...rows].map((r) => r.map(esc).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'mes-candidatures.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   toggle(id: string): void {

@@ -89,3 +89,59 @@ def test_follows_new_version_of_subject(client):
     store.deactivate_missing({new.id})
     [row] = c.get("/applications").json()
     assert row["subject_id"] == new.id and row["active"] and row["status"] == "envoye"
+
+
+def test_backup_restores_a_rebuilt_database(tmp_path, monkeypatch):
+    from pfe_matcher import config
+    db, copy = tmp_path / "p.sqlite", tmp_path / "suivi" / "candidatures.json"
+    monkeypatch.setattr(config, "DB_PATH", db)
+    monkeypatch.setattr(config, "APPLICATIONS_BACKUP", copy)
+    store = Store(db)
+    store.save_application("a", "envoye", "2026-12-18", "2026-12-28", "note é")
+    store.save_application("b", "a_postuler", None, None)
+    store.delete_application("b")
+    store.conn.close()
+    db.unlink()
+    again = Store(db)
+    [row] = again.applications()
+    assert row["subject_id"] == "a" and row["note"] == "note é" and row["follow_up"] == "2026-12-28"
+    again.delete_application("a")  # suivi vidé volontairement : il ne doit pas revenir
+    assert Store(db).applications() == []
+
+
+def test_only_the_main_database_is_backed_up(tmp_path):
+    store = Store(tmp_path / "autre.sqlite")
+    store.save_application("a", "envoye", None, None)
+    assert store.backup is None
+
+
+def test_follow_up_mail_uses_the_tracked_date(client, monkeypatch):
+    from pfe_matcher import apply
+    from pfe_matcher.cv_parser import CVProfile
+    c, store = client
+    s = subj("Chatbot RAG", "Contact : rh@acme.tn")
+    store.upsert([s])
+    c.put(f"/applications/{s.id}", json={"status": "envoye", "applied_at": "2026-12-03"})
+    prompts = []
+    monkeypatch.setitem(apply.PROVIDERS, "gemini",
+                        (lambda p: prompts.append(p) or {"objet": "Relance", "corps": "Bonjour"}, lambda: "g"))
+    monkeypatch.setattr(api_main, "_pick_cv", lambda f, lang: ("cv.pdf", b"", True))
+    monkeypatch.setattr(api_main, "_parsed", lambda n, d: CVProfile(name="cv", text="", skills=["Python"]))
+    r = c.post(f"/subjects/{s.id}/mail", data={"provider": "gemini", "follow_up": "true"}).json()
+    assert r["follow_up"] and r["to"] == "rh@acme.tn"
+    assert "RELANCE" in prompts[-1] and "le 03/12/2026" in prompts[-1]
+    assert not c.post(f"/subjects/{s.id}/mail", data={"provider": "gemini"}).json()["follow_up"]
+    assert "RELANCE" not in prompts[-1]
+    c.post(f"/subjects/{s.id}/mail", data={"provider": "gemini", "follow_up": "true", "language": "en"})
+    assert "on 3 December 2026" in prompts[-1]
+
+
+def test_store_serves_parallel_requests(tmp_path):
+    """L'API lit la base depuis plusieurs threads : aucun sujet existant ne doit manquer."""
+    from concurrent.futures import ThreadPoolExecutor
+    store = Store(tmp_path / "t.sqlite")
+    subjects = [subj(f"Sujet {i}", desc=f"description {i}") for i in range(50)]
+    store.upsert(subjects)
+    with ThreadPoolExecutor(16) as pool:
+        got = list(pool.map(lambda s: (store.get(s.id), len(store.subjects())), subjects * 20))
+    assert all(g and g.id == s.id and n == 50 for (g, n), s in zip(got, subjects * 20))

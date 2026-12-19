@@ -5,6 +5,7 @@ from __future__ import annotations
 from ..cv_parser import CVProfile
 from ..schema import Subject
 from ..skills import get_extractor
+from .profession import mismatch
 from .rankers import skill_weight
 
 IGNORED_IN_GAPS = {"Langues", "Soft skills"}
@@ -26,6 +27,9 @@ def explain(cv: CVProfile, s: Subject, evidence: str | None = None) -> dict:
     matched_extra = sorted(s_extra[k] for k in s_extra.keys() & cv_extra.keys())
 
     parts = []
+    other_job = mismatch(cv, s)
+    if other_job:
+        parts.append(f"métier éloigné de votre CV ({other_job}) : sujet déclassé par la méthode hybride")
     if matched:
         parts.append(f"{len(matched)}/{len(req)} compétences demandées présentes ({', '.join(matched[:6])})")
     if demonstrated:

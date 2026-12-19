@@ -15,6 +15,7 @@ TAXONOMY = DATA / "taxonomy" / "skills.json"
 SOURCES = DATA / "sources" / "sources.json"
 TESSDATA = DATA / "tessdata"
 DB_PATH = PROCESSED / "pfe.sqlite"
+APPLICATIONS_BACKUP = DATA / "suivi" / "candidatures.json"
 RESULTS = ROOT / "results"
 NOTIFICATIONS = DATA / "notifications"
 

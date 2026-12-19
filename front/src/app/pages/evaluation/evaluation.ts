@@ -6,12 +6,14 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, Evaluation } from '../../api.service';
+import { CvHeader } from '../../cv-header';
 
 type Row = Record<string, number | string>;
 
 @Component({
   selector: 'app-evaluation',
-  imports: [DecimalPipe, MatButtonToggleModule, MatIconModule, MatTableModule, MatTooltipModule],
+  imports: [
+    CvHeader, DecimalPipe, MatButtonToggleModule, MatIconModule, MatTableModule, MatTooltipModule],
   templateUrl: './evaluation.html',
   styleUrl: './evaluation.css',
 })
@@ -54,7 +56,7 @@ export class EvaluationPage {
   heat(v: number | null): string {
     if (v === null || isNaN(v)) return 'transparent';
     const a = Math.max(0.08, Math.min(1, v));
-    return `rgba(0, 92, 187, ${a * 0.85})`;
+    return `rgba(140, 35, 71, ${a * 0.9})`;
   }
 
   label(name: string): string {

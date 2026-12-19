@@ -15,9 +15,16 @@
   flex-wrap: wrap;
 }
 
-h2 {
-  font-size: 16px;
-  margin: 0;
+.rubric {
+  text-transform: none; /* nDCG@10 garde sa casse */
+}
+
+.chart-head mat-button-toggle-group {
+  flex-wrap: wrap;
+}
+
+.chart-head .rubric {
+  flex: 1 1 200px;
 }
 
 .small {
@@ -40,14 +47,14 @@ h2 {
 
 .track {
   height: 14px;
-  background: #eef1f6;
+  background: #ebe3e6;
   border-radius: 7px;
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  background: #8fb3df;
+  background: #cf9aae;
   border-radius: 7px;
 }
 

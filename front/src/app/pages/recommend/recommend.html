@@ -1,8 +1,9 @@
-<h1 class="page-title">Recommandations</h1>
-<p class="page-sub">Importez votre CV : les sujets sont classés par pertinence, avec les compétences communes et celles à acquérir.</p>
+<app-cv-header icon="auto_awesome" heading="Recommandations"
+               sub="Importez votre CV : les sujets sont classés par pertinence, avec les compétences communes et celles à acquérir." />
 
 <div class="layout">
-  <aside class="panel config">
+  <aside class="panel fold config">
+    <h2 class="rubric">Votre CV</h2>
     <label
       class="drop"
       [class.dragging]="dragging()"
@@ -12,7 +13,11 @@
       (drop)="onDrop($event)"
     >
       <input type="file" accept=".pdf,.docx,.txt" (change)="onFileInput($event)" hidden />
-      <mat-icon>{{ file() ? 'description' : 'upload_file' }}</mat-icon>
+      <span class="mini-cv" aria-hidden="true">
+        <span class="mini-side"><i></i><b></b><b></b><b></b></span>
+        <span class="mini-main"><b></b><b></b><b></b><b></b><b></b></span>
+        <mat-icon>{{ file() ? 'check' : 'add' }}</mat-icon>
+      </span>
       @if (file(); as f) {
         <strong>{{ f.name }}</strong>
         <span class="muted">Cliquer ou déposer pour changer</span>
@@ -22,7 +27,7 @@
       }
     </label>
 
-    <div class="field-label">Méthode de matching</div>
+    <h2 class="rubric">Méthode</h2>
     <mat-button-toggle-group [(ngModel)]="method" (change)="run()" class="methods" aria-label="Méthode">
       @for (m of methods; track m.value) {
         <mat-button-toggle [value]="m.value" [matTooltip]="m.hint">{{ m.label }}</mat-button-toggle>
@@ -57,7 +62,7 @@
 
     @if (result(); as r) {
       <div class="cv-summary">
-        <div class="field-label">Profil extrait ({{ r.cv.skills.length }} compétences)</div>
+        <h2 class="rubric">Compétences ({{ r.cv.skills.length }})</h2>
         <mat-chip-set aria-label="Compétences du CV">
           @for (s of showAllSkills() ? r.cv.skills : r.cv.skills.slice(0, 12); track s) {
             <mat-chip [class.chip-good]="r.cv.demonstrated.includes(s)"
@@ -124,14 +129,14 @@
     }
 
     @if (result(); as r) {
-      <div class="summary panel">
-        <div class="sum-item"><span class="sum-num">{{ r.results.length }}</span><span>sujets recommandés</span></div>
-        <div class="sum-item"><span class="sum-num">{{ stats().strong }}</span><span>très bonne correspondance</span></div>
-        <div class="sum-item"><span class="sum-num">{{ stats().noGap }}</span><span>sans compétence manquante</span></div>
-        <div class="sum-item"><span class="sum-num">{{ stats().companies }}</span><span>entreprises</span></div>
+      <div class="kpis panel">
+        <div class="kpi"><span class="kpi-num">{{ r.results.length }}</span><span>sujets recommandés</span></div>
+        <div class="kpi"><span class="kpi-num">{{ stats().strong }}</span><span>très bonne correspondance</span></div>
+        <div class="kpi"><span class="kpi-num">{{ stats().noGap }}</span><span>sans compétence manquante</span></div>
+        <div class="kpi"><span class="kpi-num">{{ stats().companies }}</span><span>entreprises</span></div>
         @if (stats().topGap; as g) {
-          <div class="sum-item gap" matTooltip="Compétence la plus souvent demandée parmi celles qui vous manquent">
-            <span class="sum-num small">{{ g }}</span><span>compétence à acquérir en priorité</span>
+          <div class="kpi" matTooltip="Compétence la plus souvent demandée parmi celles qui vous manquent">
+            <span class="kpi-num small">{{ g }}</span><span>compétence à acquérir en priorité</span>
           </div>
         }
       </div>
@@ -171,12 +176,13 @@
         </div>
       </div>
 
-      <mat-accordion multi>
+      <mat-accordion multi class="career">
         @for (rec of filtered(); track rec.subject.id) {
+          <div class="entry">
+          <span class="node"><span class="sr-only">Rang </span>{{ rec.rank }}</span>
           <mat-expansion-panel class="card" hideToggle>
             <mat-expansion-panel-header collapsedHeight="auto" expandedHeight="auto">
               <div class="card-head">
-                <div class="rank">#{{ rec.rank }}</div>
                 <div class="card-main">
                   <div class="title">
                     @if (isNew(rec.subject.first_seen)) { <span class="new" matTooltip="Apparu depuis votre dernière visite">Nouveau</span> }
@@ -241,17 +247,17 @@
               }
 
               @if (rec.subject.description) {
-                <h4>Description</h4>
+                <h3 class="rubric">Description</h3>
                 <p class="desc">{{ tidy(rec.subject.description) }}</p>
               } @else {
                 <p class="muted">Pas de description (sujet extrait d'un book en image).</p>
               }
               @if (rec.subject.requirements) {
-                <h4>Exigences</h4>
+                <h3 class="rubric">Exigences</h3>
                 <p class="desc">{{ tidy(rec.subject.requirements) }}</p>
               }
 
-              <h4>Postuler</h4>
+              <h3 class="rubric">Postuler</h3>
               <app-apply-panel [subjectId]="rec.subject.id" [cvFile]="file()" />
 
               <div class="actions">
@@ -265,14 +271,16 @@
               </div>
             </div>
           </mat-expansion-panel>
+          </div>
         } @empty {
           <div class="empty"><mat-icon>filter_alt_off</mat-icon>Aucun résultat pour ce filtre.</div>
         }
       </mat-accordion>
     } @else if (!loading()) {
-      <div class="panel intro">
+      <div class="panel fold intro">
         <h2>Trouvez les sujets de PFE faits pour vous</h2>
         <p class="muted">Nous comparons votre CV à {{ totalSubjects() || 'plusieurs centaines de' }} sujets collectés auprès des entreprises tunisiennes.</p>
+        <h3 class="rubric">Comment ça marche</h3>
         <ol class="steps">
           <li>
             <mat-icon>upload_file</mat-icon>

@@ -1,3 +1,4 @@
+<a class="skip-link" href="#contenu" (click)="focusMain($event)">Aller au contenu</a>
 <mat-sidenav-container class="shell">
   <mat-sidenav
     #drawer
@@ -6,68 +7,60 @@
     [opened]="!isHandset()"
     [fixedInViewport]="isHandset()"
   >
-    <div class="brand">
-      <mat-icon class="brand-icon">school</mat-icon>
-      <div>
-        <div class="brand-name">PFE Matcher</div>
-        <div class="brand-sub">Sujets PFE · Tunisie</div>
-      </div>
-    </div>
+    <a class="brand" routerLink="/recommandations">
+      <span class="portrait" aria-hidden="true"><mat-icon>person</mat-icon></span>
+      <span class="brand-name">PFE Matcher</span>
+      <span class="brand-sub">Sujets de PFE en Tunisie</span>
+    </a>
 
-    <mat-nav-list>
+    <nav aria-label="Navigation principale">
+      <div class="side-title">Rubriques</div>
       @for (item of nav; track item.path) {
         <a
-          mat-list-item
+          class="nav-link"
           [routerLink]="item.path"
           routerLinkActive="active"
-          #rla="routerLinkActive"
-          [activated]="rla.isActive"
+          ariaCurrentWhenActive="page"
           [matTooltip]="item.hint"
           matTooltipPosition="right"
           (click)="isHandset() && drawer.close()"
         >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
           @if (item.path === '/notifications' && notif.unread() > 0) {
-            <span matListItemMeta class="nav-badge" [attr.aria-label]="notif.unread() + ' nouveaux'">{{ notif.unread() }}</span>
+            <span class="nav-badge" [attr.aria-label]="notif.unread() + ' nouveaux'">{{ notif.unread() }}</span>
           }
           @if (item.path === '/candidatures' && apps.dueCount() > 0) {
-            <span matListItemMeta class="nav-badge" [attr.aria-label]="apps.dueCount() + ' relances à faire'">{{ apps.dueCount() }}</span>
+            <span class="nav-badge" [attr.aria-label]="apps.dueCount() + ' relances à faire'">{{ apps.dueCount() }}</span>
           }
         </a>
       }
-    </mat-nav-list>
+    </nav>
 
     @if (meta(); as m) {
       <div class="side-stats">
-        <div class="stat"><span class="num">{{ m.total }}</span><span>sujets</span></div>
-        <div class="stat"><span class="num">{{ m.companies.length }}</span><span>entreprises</span></div>
+        <div class="side-title">En chiffres</div>
+        <div class="stat"><span>Sujets</span><span class="num">{{ m.total }}</span></div>
+        <div class="stat"><span>Entreprises</span><span class="num">{{ m.companies.length }}</span></div>
         @for (c of m.campaigns; track c) {
-          <div class="stat small"><span>Campagne {{ c }}</span><span class="num">{{ m.by_campaign[c] }}</span></div>
+          <div class="level">
+            <div class="stat"><span>Campagne {{ c }}</span><span class="num">{{ m.by_campaign[c] }}</span></div>
+            <div class="level-bar"><div [style.width.%]="(m.by_campaign[c] / m.total) * 100"></div></div>
+          </div>
         }
       </div>
     }
   </mat-sidenav>
 
   <mat-sidenav-content>
-    <mat-toolbar class="topbar">
-      @if (isHandset()) {
+    @if (isHandset()) {
+      <div class="topbar">
         <button mat-icon-button aria-label="Ouvrir le menu" (click)="drawer.toggle()">
           <mat-icon>menu</mat-icon>
         </button>
-      }
-      @if (current(); as c) {
-        <mat-icon class="topbar-icon">{{ c.icon }}</mat-icon>
-        <span class="topbar-title">{{ c.label }}</span>
-        <span class="topbar-hint">{{ c.hint }}</span>
-      }
-      <span class="spacer"></span>
-      @if (meta(); as m) {
-        <span class="topbar-chip" matTooltip="Sujets de la campagne en cours">
-          <mat-icon inline>event</mat-icon> {{ m.campaigns[0] }} · {{ m.by_campaign[m.campaigns[0]] }} sujets
-        </span>
-      }
-    </mat-toolbar>
+        <span>PFE Matcher</span>
+      </div>
+    }
 
     @if (apiDown()) {
       <div class="api-down" role="alert">
@@ -76,7 +69,7 @@
       </div>
     }
 
-    <main class="content">
+    <main class="content" id="contenu" tabindex="-1">
       <router-outlet />
     </main>
   </mat-sidenav-content>

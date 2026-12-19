@@ -157,6 +157,7 @@ export interface MailDraft {
   model: string;
   mode: string;
   cover_letter: boolean;
+  follow_up: boolean;     // relance d'une candidature déjà envoyée
   language: 'fr' | 'en';
   /** Compétences absentes du CV que le mail semble attribuer au candidat, avec la phrase. */
   unsupported: { skill: string; sentence: string }[];
@@ -234,8 +235,10 @@ export class ApiService {
   }
 
   /** Brouillon d'e-mail de candidature (LLM). Sans fichier, l'API utilise le CV du profil. */
-  generateMail(id: string, file: File | null, provider: '' | 'gemini' | 'ollama' = '', language = ''): Observable<MailDraft> {
+  generateMail(id: string, file: File | null, provider: '' | 'gemini' | 'ollama' = '', language = '',
+               followUp = false): Observable<MailDraft> {
     const form = new FormData();
+    form.append('follow_up', String(followUp));
     form.append('language', language);
     if (file) form.append('file', file);
     form.append('provider', provider);

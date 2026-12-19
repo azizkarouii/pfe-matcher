@@ -22,13 +22,15 @@ import { Subject as RxSubject, debounceTime } from 'rxjs';
 import { ApiService, Meta, Subject, SubjectLight } from '../../api.service';
 import { ApplyPanel } from '../../apply-panel';
 import { addedOn, sourceLabel, tidy } from '../../shared';
+import { StatusPicker } from '../../status-picker';
+import { CvHeader } from '../../cv-header';
 
 @Component({
   selector: 'app-catalog',
   imports: [
-    FormsModule, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule,
+    CvHeader, FormsModule, MatAutocompleteModule, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatChipsModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatPaginatorModule, MatProgressBarModule, MatSelectModule, MatSortModule, MatTableModule,
-    MatTooltipModule, ApplyPanel,
+    MatTooltipModule, ApplyPanel, StatusPicker,
   ],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css',
@@ -52,8 +54,9 @@ export class CatalogPage {
     { initialValue: false },
   );
   readonly showFilters = signal(false);
-  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'added', 'apply', 'source'];
-  readonly columns = computed(() => (this.small() ? ['company', 'title'] : this.allColumns));
+  readonly allColumns = ['company', 'title', 'campaign', 'skills', 'added', 'apply', 'source', 'track'];
+  readonly columns = computed(() => (this.small() ? ['company', 'title']
+    : this.selected() ? ['company', 'title', 'apply', 'track'] : this.allColumns));
 
   /** Nombre de filtres actifs (affiché sur le bouton « Filtres » en mobile). */
   activeFilters(): number {

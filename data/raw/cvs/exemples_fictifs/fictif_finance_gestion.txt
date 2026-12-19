@@ -1,0 +1,20 @@
+PROFIL FICTIF - CV de test (aucune personne réelle)
+Étudiant(e) en Master Finance et Contrôle de gestion
+
+Formation
+Master Finance et Contrôle de gestion (2025-2027)
+Licence en Sciences de gestion, option Comptabilité (2022-2025)
+
+Expériences
+Stage 2026 - Cabinet d'audit : revue des cycles achats et ventes, contrôle interne, rapprochements bancaires.
+Stage 2025 - Entreprise industrielle : calcul des coûts de revient, suivi budgétaire et analyse des écarts.
+
+Projets
+Tableau de bord financier Power BI à partir de données Excel (marge, trésorerie, BFR).
+Évaluation d'entreprise par la méthode des flux de trésorerie actualisés (DCF).
+
+Compétences
+Contrôle de gestion, comptabilité, audit, analyse financière, budgétisation, IFRS, Excel, VBA, Power BI, SAP FI/CO (notions), SQL (notions), gestion des risques
+
+Langues
+Français, Anglais

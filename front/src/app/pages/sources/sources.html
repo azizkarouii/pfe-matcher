@@ -1,19 +1,15 @@
-<div class="head">
-  <div>
-    <h1 class="page-title">Sources & collecte</h1>
-    <p class="page-sub">Sites et catalogues surveillés, et derniers sujets détectés.</p>
-  </div>
+<app-cv-header icon="travel_explore" heading="Sources & collecte" sub="Sites et catalogues surveillés, et derniers sujets détectés.">
   <button mat-flat-button (click)="ingest()" [disabled]="busy()" matTooltip="Met à jour la liste des sujets">
     <mat-icon>sync</mat-icon> Mettre à jour les sujets
   </button>
-</div>
+</app-cv-header>
 @if (busy()) { <mat-progress-bar mode="indeterminate" /> }
 
-<div class="kpis">
-  <div class="kpi panel"><span class="kpi-num">{{ activeCount() }}</span><span>sources actives</span></div>
-  <div class="kpi panel"><span class="kpi-num">{{ periodicCount() }}</span><span>surveillées en continu</span></div>
-  <div class="kpi panel"><span class="kpi-num">{{ totalSubjects() }}</span><span>sujets fournis par ces sources</span></div>
-  <div class="kpi panel" [class.kpi-new]="(lastRun()?.n_new ?? 0) > 0">
+<div class="kpis panel">
+  <div class="kpi"><span class="kpi-num">{{ activeCount() }}</span><span>sources actives</span></div>
+  <div class="kpi"><span class="kpi-num">{{ periodicCount() }}</span><span>surveillées en continu</span></div>
+  <div class="kpi"><span class="kpi-num">{{ totalSubjects() }}</span><span>sujets fournis par ces sources</span></div>
+  <div class="kpi" [class.kpi-new]="(lastRun()?.n_new ?? 0) > 0">
     <span class="kpi-num">{{ lastRun()?.n_new ?? 0 }}</span>
     <span>nouveau(x) sujet(s) à la dernière collecte{{ lastRun() ? ' (' + (lastRun()!.ts | date: 'dd/MM HH:mm') + ')' : '' }}</span>
     @if (lastNew(); as ln) {
@@ -26,7 +22,7 @@
 
 <div class="grid">
   @for (s of sorted(); track s.name) {
-    <article class="panel source" [class.disabled]="!s.enabled">
+    <article class="panel fold source" [class.disabled]="!s.enabled">
       <div class="src-head">
         <div class="src-title">{{ s.label || s.name }}</div>
         <span class="status" [class]="status(s).cls"><mat-icon inline>{{ status(s).icon }}</mat-icon> {{ status(s).label }}</span>
@@ -60,7 +56,7 @@
 
 <div class="two">
   <section class="panel">
-    <h2>Historique des collectes</h2>
+    <h2 class="rubric">Historique des collectes</h2>
     <table mat-table [dataSource]="runs().slice(0, 10)">
       <ng-container matColumnDef="ts">
         <th mat-header-cell *matHeaderCellDef>Date</th>
@@ -84,7 +80,7 @@
   </section>
 
   <section class="panel">
-    <h2>Nouveaux sujets (7 derniers jours) · {{ fresh().length }}</h2>
+    <h2 class="rubric">Nouveaux sujets (7 derniers jours) · {{ fresh().length }}</h2>
     <ul class="fresh">
       @for (s of fresh().slice(0, 40); track s.id) {
         <li><span class="co">{{ s.company }}</span> {{ s.title }}</li>

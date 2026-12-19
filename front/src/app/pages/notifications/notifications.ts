@@ -7,10 +7,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ApplyPanel } from '../../apply-panel';
 import { NotificationsService } from '../../notifications.service';
 import { StatusPicker } from '../../status-picker';
+import { CvHeader } from '../../cv-header';
 
 @Component({
   selector: 'app-notifications',
-  imports: [DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatTooltipModule, ApplyPanel, StatusPicker],
+  imports: [
+    CvHeader, DatePipe, PercentPipe, MatButtonModule, MatIconModule, MatTooltipModule, ApplyPanel, StatusPicker],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css',
 })

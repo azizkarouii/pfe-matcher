@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import itertools
+import json
 import math
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pandas as pd
 
 from .. import config
 from ..cv_parser import CVProfile, parse_cv
+from ..matching.profession import factors
 from ..matching.rankers import HybridRanker, make_ranker
 from ..schema import Subject
 from ..skills import get_extractor
@@ -52,6 +54,16 @@ def load_annotated_cvs() -> list[tuple[CVProfile, dict[str, int]]]:
     return out
 
 
+def load_lots(subjects: list[Subject]) -> list[list[int]]:
+    """Lots de 300 sujets tirés au hasard, figés : ils imitent les nouveautés d'une collecte, un
+    cas plus difficile que le corpus entier (où le top 10 est presque toujours pertinent)."""
+    path = config.ANNOTATIONS / "lots.json"
+    if not path.exists():
+        return []
+    pos = {s.id: i for i, s in enumerate(subjects)}
+    return [[pos[i] for i in lot if i in pos] for lot in json.loads(path.read_text(encoding="utf-8"))]
+
+
 def tune_hybrid(scores_by_cv, rels, subjects) -> dict[str, float]:
     """Grille de poids, choisie par nDCG@10 moyen (à valider en leave-one-CV-out)."""
     best, best_w = -1, None
@@ -79,15 +91,24 @@ def evaluate_ranking(subjects: list[Subject]) -> tuple[pd.DataFrame, dict]:
         return pd.DataFrame(), {}
     base = {m: make_ranker(m).fit(subjects) for m in ("exact", "tfidf", "embedding")}
     comps_by_cv = [{m: r.score(cv) for m, r in base.items()} for cv, _ in data]
+    active = {s.id for s in subjects}  # les notes de sujets retirés du corpus ne comptent plus
+    data = [(cv, {i: r for i, r in rel.items() if i in active}) for cv, rel in data]
     rels = [rel for _, rel in data]
-    rows = []
-    for (cv, rel), comps in zip(data, comps_by_cv):
+    factors_by_cv = [np.array(factors(cv, subjects)) for cv, _ in data]
+    rows, lot_rows = [], []
+    lots = load_lots(subjects)
+    for (cv, rel), comps, fac in zip(data, comps_by_cv, factors_by_cv):
+        h = HybridRanker().combine(comps)
+        for m, sc in {**comps, "hybrid (sans règle métier)": h, "hybrid (poids défaut)": h * fac}.items():
+            # hybrides seulement : les notes des lots couvrent leur top 10, pas celui des méthodes seules
+            for n, lot in enumerate(lots if m.startswith("hybrid") else []):
+                ranked = [subjects[i].id for i in sorted(lot, key=lambda i: -sc[i])]
+                in_lot = {i: rel[i] for i in ranked if i in rel}
+                lot_rows.append({"cv": cv.name, "lot": n, "method": m, **ranking_metrics(ranked, in_lot)})
         for m, sc in comps.items():
             ranked = [subjects[i].id for i in np.argsort(-sc, kind="stable")]
             rows.append({"cv": cv.name, "method": m, **ranking_metrics(ranked, rel)})
-        h = HybridRanker()
-        sc = h.combine(comps)
-        ranked = [subjects[i].id for i in np.argsort(-sc, kind="stable")]
+        ranked = [subjects[i].id for i in np.argsort(-h * fac, kind="stable")]
         rows.append({"cv": cv.name, "method": "hybrid (poids défaut)", **ranking_metrics(ranked, rel)})
 
     info = {}
@@ -95,11 +116,12 @@ def evaluate_ranking(subjects: list[Subject]) -> tuple[pd.DataFrame, dict]:
         for j, ((cv, rel), comps) in enumerate(zip(data, comps_by_cv)):
             w = tune_hybrid([c for i, c in enumerate(comps_by_cv) if i != j],
                             [r for i, r in enumerate(rels) if i != j], subjects)
-            sc = HybridRanker(w).combine({k: v for k, v in comps.items() if w[k] > 0})
+            sc = HybridRanker(w).combine({k: v for k, v in comps.items() if w[k] > 0}) * factors_by_cv[j]
             ranked = [subjects[i].id for i in np.argsort(-sc, kind="stable")]
             rows.append({"cv": cv.name, "method": "hybrid (poids appris, LOO)", **ranking_metrics(ranked, rel)})
         info["tuned_weights_all"] = tune_hybrid(comps_by_cv, rels, subjects)
     info["n_cvs"] = len(data)
+    info["lots"] = pd.DataFrame(lot_rows)
     info["n_judgments"] = sum(len(r) for r in rels)
     return pd.DataFrame(rows), info
 
@@ -141,6 +163,11 @@ def write_report(df: pd.DataFrame, info: dict, extraction: dict | None,
                   "P@K, R@K, MAP : pertinent = note ≥ 1. P2@K, MAP2 : pertinent = note 2 (strict). "
                   "nDCG gradué. Les sujets non annotés comptent comme non pertinents (voir judged@K).\n",
                   mean.to_markdown(), ""]
+        if len(info.get("lots", ())):
+            lots = info["lots"]
+            lots.to_csv(config.RESULTS / "ranking_metrics_lots.csv", index=False)
+            lot_mean = lots.groupby("method", sort=False)[["nDCG@10", "P@10", "P2@10", "judged@10"]].mean().round(3)
+            lines += ["### Lots de 300 sujets (nouveautés simulées d'une collecte)\n", lot_mean.to_markdown(), ""]
         if "tuned_weights_all" in info:
             lines.append(f"Poids hybrides appris sur tous les CV : `{info['tuned_weights_all']}`\n")
     else:

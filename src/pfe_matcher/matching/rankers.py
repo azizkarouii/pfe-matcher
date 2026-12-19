@@ -3,7 +3,8 @@
 1. ExactSkillRanker  : référence — recouvrement exact des compétences (taxonomie).
 2. TfidfRanker       : TF-IDF (mots + bigrammes) et similarité cosinus.
 3. EmbeddingRanker   : Sentence Transformers multilingue, appariement par passages.
-4. HybridRanker      : combinaison pondérée des trois scores normalisés.
+4. HybridRanker      : combinaison pondérée des trois scores normalisés, réduite si le titre
+                       du sujet annonce un autre métier que celui du CV (cf. profession.py).
 
 Chaque ranker expose `fit(subjects)` puis `score(cv) -> np.ndarray` (un score
 par sujet, dans l'ordre de `subjects`)."""
@@ -22,6 +23,7 @@ from ..cv_parser import CVProfile, cv_chunks
 from ..schema import Subject
 from ..skills import get_extractor
 from ..text_utils import FR_STOPWORDS, normalize
+from .profession import factors
 
 EN_STOPWORDS = set("""a an and are as at be by for from has have in into is it its of on or that the their this
 to with will you your we our using use based able experience knowledge strong skills project projects internship
@@ -188,7 +190,7 @@ class HybridRanker(Ranker):
 
     def score(self, cv):
         self.last_components = self.component_scores(cv)
-        return self.combine(self.last_components)
+        return self.combine(self.last_components) * np.array(factors(cv, self.subjects))
 
 
 RANKERS = {"exact": ExactSkillRanker, "tfidf": TfidfRanker, "embedding": EmbeddingRanker,

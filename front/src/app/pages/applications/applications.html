@@ -1,14 +1,15 @@
-<h1 class="page-title">Mes candidatures</h1>
-<p class="page-sub">
-  Sujets suivis, date d'envoi et relance prévue (10 jours après l'envoi par défaut, modifiable).
-  Ajoutez un sujet depuis les recommandations ou les notifications avec le bouton « Suivre ».
-</p>
+<app-cv-header icon="checklist" heading="Mes candidatures"
+               sub="Sujets suivis, date d'envoi et relance prévue (10 jours après l'envoi par défaut, modifiable). Ajoutez un sujet depuis les recommandations, le catalogue ou les notifications avec le bouton « Suivre ».">
+  <button mat-stroked-button (click)="exportCsv()" [disabled]="!counts()['all']" matTooltip="Télécharger le suivi (Excel / CSV)">
+    <mat-icon>download</mat-icon> Exporter
+  </button>
+</app-cv-header>
 
-<div class="kpis">
-  <div class="kpi panel"><span class="kpi-num">{{ counts()['all'] }}</span><span>sujets suivis</span></div>
-  <div class="kpi panel"><span class="kpi-num">{{ (counts()['envoye']) + (counts()['relance']) }}</span><span>en attente de réponse</span></div>
-  <div class="kpi panel" [class.kpi-due]="counts()['due'] > 0"><span class="kpi-num">{{ counts()['due'] }}</span><span>relance(s) à faire</span></div>
-  <div class="kpi panel"><span class="kpi-num">{{ counts()['reponse'] }}</span><span>réponse(s) reçue(s)</span></div>
+<div class="kpis panel">
+  <div class="kpi"><span class="kpi-num">{{ counts()['all'] }}</span><span>sujets suivis</span></div>
+  <div class="kpi"><span class="kpi-num">{{ (counts()['envoye']) + (counts()['relance']) }}</span><span>en attente de réponse</span></div>
+  <div class="kpi" [class.kpi-due]="counts()['due'] > 0"><span class="kpi-num">{{ counts()['due'] }}</span><span>relance(s) à faire</span></div>
+  <div class="kpi"><span class="kpi-num">{{ counts()['reponse'] }}</span><span>réponse(s) reçue(s)</span></div>
 </div>
 
 <mat-chip-listbox [value]="filter()" (change)="filter.set($event.value || 'all')" aria-label="Filtrer par statut" class="filters">
@@ -68,7 +69,7 @@
       @if (a.subject && a.active) {
         <button mat-stroked-button (click)="toggle(a.subject_id)" [attr.aria-expanded]="open() === a.subject_id">
           <mat-icon>{{ open() === a.subject_id ? 'expand_less' : 'mail' }}</mat-icon>
-          {{ open() === a.subject_id ? 'Fermer' : a.status === 'a_postuler' ? 'Postuler' : 'Mail' }}
+          {{ open() === a.subject_id ? 'Fermer' : a.status === 'a_postuler' ? 'Postuler' : a.status === 'envoye' || a.status === 'relance' ? 'Mail de relance' : 'Mail' }}
         </button>
       }
     </div>

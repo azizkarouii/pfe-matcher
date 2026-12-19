@@ -19,11 +19,12 @@ import { ApplicationsService, STATUSES } from '../../applications.service';
 import { ApplyPanel } from '../../apply-panel';
 import { StatusPicker } from '../../status-picker';
 import { addedOn, sourceLabel, tidy } from '../../shared';
+import { CvHeader } from '../../cv-header';
 
 @Component({
   selector: 'app-recommend',
   imports: [
-    FormsModule, DecimalPipe, PercentPipe,
+    CvHeader, FormsModule, DecimalPipe, PercentPipe,
     MatButtonModule, MatButtonToggleModule, MatChipsModule, MatExpansionModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressBarModule, MatSelectModule, MatSliderModule,
     MatSnackBarModule, MatTooltipModule, ApplyPanel, StatusPicker,

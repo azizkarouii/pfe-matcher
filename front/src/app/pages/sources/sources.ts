@@ -8,10 +8,12 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { ApiService, Run, SourceInfo, SubjectLight } from '../../api.service';
+import { CvHeader } from '../../cv-header';
 
 @Component({
   selector: 'app-sources',
-  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatSnackBarModule, MatTableModule, MatTooltipModule],
+  imports: [
+    CvHeader, DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, MatSnackBarModule, MatTableModule, MatTooltipModule],
   templateUrl: './sources.html',
   styleUrl: './sources.css',
 })

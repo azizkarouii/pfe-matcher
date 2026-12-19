@@ -1,12 +1,7 @@
-<div class="head">
-  <div>
-    <h1 class="page-title">Notifications</h1>
-    <p class="page-sub">
-      Les 20 sujets les plus proches de votre CV parmi les nouveaux de chaque collecte (lundi et jeudi à 8 h).
-    </p>
-  </div>
+<app-cv-header icon="notifications" heading="Notifications"
+               sub="Les 20 sujets les plus proches de votre CV parmi les nouveaux de chaque collecte (lundi et jeudi à 8 h).">
   <button mat-stroked-button (click)="notif.refresh()"><mat-icon>refresh</mat-icon> Actualiser</button>
-</div>
+</app-cv-header>
 
 @if (notif.data(); as d) {
   <div class="status panel">
@@ -20,13 +15,14 @@
   @for (n of d.items; track n.id) {
     <section class="batch">
       <div class="batch-head">
-        <mat-icon>notifications</mat-icon>
-        <span>{{ n.ts | date: 'EEEE d MMMM y, HH:mm' }}</span>
+        <strong>{{ n.ts | date: 'd MMMM y' }}</strong>
+        <span>{{ n.ts | date: 'EEEE, HH:mm' }}</span>
         @if (isNew(n.ts)) { <span class="new">Nouveau</span> }
       </div>
+      <div class="batch-body">
       @for (b of n.batches; track b.profile) {
         <div class="panel">
-          <div class="profile">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet(s)</div>
+          <div class="profile rubric">{{ label(b.profile) }} · campagne {{ b.campaign }} · {{ b.items.length }} sujet(s)</div>
           <ul class="items">
             @for (it of b.items; track $index) {
               <li>
@@ -66,6 +62,7 @@
           </ul>
         </div>
       }
+      </div>
     </section>
   } @empty {
     <div class="panel empty">

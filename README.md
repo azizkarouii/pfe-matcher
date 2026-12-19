@@ -38,7 +38,7 @@ cd front; npm install
 cd front; npm start                                       # 2. front : http://localhost:4200
 ```
 Le front (`front/`, Angular 20, Angular Material, CSS) appelle l'API via `/api`, grâce au proxy
-de dev `front/proxy.conf.json`. Il propose 5 pages :
+de dev `front/proxy.conf.json`. Il propose 6 pages, avec une apparence inspirée d'un CV :
 - **Recommandations** : dépôt du CV, choix de la méthode et de la campagne, profil extrait
   (compétences, technologies hors taxonomie, parcours structuré), cartes de sujets avec
   explications et pastille « Nouveau » pour les sujets apparus depuis la dernière visite ;
@@ -47,8 +47,9 @@ de dev `front/proxy.conf.json`. Il propose 5 pages :
   dans le menu et l'état de la configuration e-mail ;
 - **Candidatures** : suivi de chaque sujet (à postuler, envoyée, relancée, réponse, refus), date
   d'envoi, relance prévue 10 jours après (modifiable), note, pastille des relances à faire ; bouton
-  « Suivre » dans les recommandations et les notifications, filtre « Suivi » dans les recommandations
-  (données gardées dans la base locale) ;
+  « Suivre » dans les recommandations, le catalogue et les notifications ; mail de relance généré ;
+  export CSV. Le suivi est gardé dans la base locale et copié à chaque modification dans
+  `data/suivi/candidatures.json` (non versionné), repris si la base est recréée ;
 - **Sources & collecte** : sources surveillées, nature (statique ou périodique), historique ;
 - **Évaluation** : comparaison chiffrée des méthodes de matching.
 
@@ -70,7 +71,7 @@ la remplace.
 .venv\Scripts\python -m pfe_matcher evaluate              # toutes les métriques -> results/report.md
 .venv\Scripts\python -m pfe_matcher watch --once          # collecte + ingestion + notifications
 .venv\Scripts\python scripts\segmentation_report.py       # sujets extraits vs annoncés, par book
-.venv\Scripts\python -m pytest                            # 73 tests
+.venv\Scripts\python -m pytest                            # 85 tests
 ```
 
 **Tâche planifiée** : `PFE-Matcher-Watch` exécute la collecte, l'ingestion et les notifications
@@ -134,7 +135,7 @@ src/pfe_matcher/
   cv_structure.py formation (diplôme, école, années), expériences (rôle, entreprise, durée), projets
   dedup.py        dédoublonnage multi-sources (règles, appariement sémantique, titres défectueux)
   ingest.py       pipeline : parsing, enrichissement, dédoublonnage, base, exports (caches)
-  matching/       rankers.py (4 approches) + explain.py (explications)
+  matching/       rankers.py (4 approches), profession.py (règle métier), explain.py (explications)
   evaluation/     metrics, annotation, evaluate (classement), fields (champs), skills_nlp (compétences),
                   dedup_eval (dédoublonnage)
   notify.py       notifications (JSON + e-mail)
@@ -291,10 +292,11 @@ front. Les noms d'entreprises ou de produits internes et les mots génériques e
 
 Annotations (dans `data/annotations/`), établies par annotation assistée par LLM selon des
 critères écrits :
-- `relevance_<cv>.csv` : **557 jugements de pertinence** (5 CV) : 422 sur le corpus de 781 sujets
-  (union du top 15 de chaque méthode + 10 sujets aléatoires, présentés mélangés), puis 135 ajoutés
-  pour couvrir le top 10 de chaque méthode (y compris l'hybride) sur le corpus de 3 046 sujets. Notes :
-  **2** sujet adapté au profil, **1** envisageable avec des lacunes importantes, **0** hors profil ;
+- `relevance_<cv>.csv` : 886 jugements de pertinence (7 CV, dont 6 fictifs), dont **852** sur des
+  sujets encore présents. Pools : top de chaque méthode + sujets aléatoires, présentés mélangés,
+  complétés quand le corpus grandit. Notes : **2** sujet adapté au profil, **1** envisageable avec
+  des lacunes importantes, **0** hors profil ;
+- `lots.json` : deux lots figés de 300 sujets tirés au hasard (campagne 2026-2027) ;
 - `extraction_gold.csv` : compétences réellement demandées pour 40 sujets (noms de la taxonomie) ;
 - `fields_gold.csv` : titre, entreprise, durée et localisation de 40 sujets, établis à partir du
   **texte brut des pages** (sans voir la sortie du système) ;
@@ -302,19 +304,30 @@ critères écrits :
 - `dedup_gold.csv` : 97 paires de sujets (fusionnées, par règle, ou juste sous le seuil
   sémantique), jugées « même sujet » ou non.
 
-**Classement** (moyenne sur les 5 CV, corpus de 3 046 sujets ; 98 à 100 % du top 10 annoté) :
+**Classement sur le corpus entier** (4 051 sujets, 7 CV ; top 10 entièrement annoté) :
 
-| Méthode | P@10 | P2@10 (strict) | nDCG@10 | MAP | nDCG@10 sur 781 sujets |
-|---|---|---|---|---|---|
-| Compétences (exact) | 0,98 | 0,72 | 0,84 | 0,35 | 0,80 |
-| TF-IDF | 0,98 | 0,86 | 0,88 | 0,38 | 0,89 |
-| Sémantique (embeddings) | 0,96 | 0,72 | 0,81 | 0,37 | 0,73 |
-| **Hybride** | **1,00** | 0,92 | 0,95 | 0,50 | **0,93** |
-| Hybride, poids appris (LOO) | 0,98 | **0,94** | **0,96** | **0,52** | 0,93 |
+| Méthode | P@10 | P2@10 (strict) | nDCG@10 | MAP |
+|---|---|---|---|---|
+| Compétences (exact) | 0,89 | 0,83 | 0,86 | 0,35 |
+| TF-IDF | 1,00 | 0,90 | 0,94 | 0,45 |
+| Sémantique (embeddings) | 0,94 | 0,73 | 0,83 | 0,40 |
+| **Hybride** | **1,00** | **0,99** | **0,99** | **0,62** |
+| Hybride, poids appris (LOO) | 1,00 | 0,99 | 0,99 | 0,62 |
 
-Le classement des méthodes est stable quand le corpus quadruple. La MAP baisse mécaniquement : il
-y a beaucoup plus de sujets pertinents par CV, dont la plupart ne sont pas annotés (ils ne sont
-jugés que s'ils entrent dans un top). Poids appris sur les 5 CV : 0,3 / 0,3 / 0,4.
+Cette mesure est saturée : avec près de 4 000 offres, dix sujets pertinents se trouvent presque
+toujours. Les **lots de 300 sujets** sont un test plus difficile, proche des nouveautés d'une collecte.
+
+**Règle métier** (`matching/profession.py`) : un sujet dont le titre relève d'un métier éloigné du CV
+(commercial, graphisme, mécanique) voit son score hybride multiplié par 0,6. Effet sur les lots :
+
+| CV | nDCG@10 sans | nDCG@10 avec |
+|---|---|---|
+| 5 CV d'origine | 0,88 | 0,89 |
+| 2 CV de contrôle | 0,79 | 0,82 |
+| **Les 7 CV** | 0,85 | **0,87** |
+
+Le gain est faible : la règle corrige des erreurs rares. Les notes viennent d'un LLM, sans validation
+humaine, et la règle a été écrite après avoir vu ces erreurs.
 
 L'extraction NLP des compétences améliore aussi le matching : la méthode « exacte » passe de
 0,74 à 0,80 de nDCG@10 avec dict+gliner, qui relie plus de termes à la taxonomie.

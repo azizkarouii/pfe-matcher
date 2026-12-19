@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,9 +44,21 @@ def now() -> str:
 
 class Store:
     def __init__(self, path: Path = config.DB_PATH):
-        self.conn = sqlite3.connect(path, check_same_thread=False)
-        self.conn.row_factory = sqlite3.Row
+        self.path = path
+        self._local = threading.local()
         self.conn.executescript(SCHEMA)
+        # sauvegarde du suivi hors de la base : seule donnée que la collecte ne sait pas refaire
+        self.backup = config.APPLICATIONS_BACKUP if Path(path) == config.DB_PATH else None
+        self.restore_applications()
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        """Une connexion par thread : l'API sert les requêtes en parallèle, et une connexion partagée
+        mélange leurs résultats (sujet existant « introuvable », erreur « API misuse »)."""
+        if not hasattr(self._local, "conn"):
+            self._local.conn = sqlite3.connect(self.path)
+            self._local.conn.row_factory = sqlite3.Row
+        return self._local.conn
 
     # --- sujets -------------------------------------------------------------
     def upsert(self, subjects: list[Subject]) -> tuple[list[str], list[str]]:
@@ -170,14 +183,37 @@ class Store:
         self.conn.execute("INSERT OR REPLACE INTO applications VALUES (?,?,?,?,?,?)",
                           (sid, status, applied_at, follow_up, note, now()))
         self.conn.commit()
+        self.backup_applications()
         return self.application(sid)
 
     def delete_application(self, sid: str) -> bool:
         n = self.conn.execute("DELETE FROM applications WHERE subject_id=?", (sid,)).rowcount
         self.conn.commit()
+        self.backup_applications()
         return n > 0
 
     def move_application(self, old: str, new: str) -> None:
         """Rattache le suivi à la nouvelle version d'un sujet (texte modifié à la source)."""
         self.conn.execute("UPDATE OR IGNORE applications SET subject_id=? WHERE subject_id=?", (new, old))
         self.conn.commit()
+        self.backup_applications()
+
+    def backup_applications(self) -> None:
+        """Copie du suivi en JSON (écrite d'un bloc : jamais de fichier à moitié écrit)."""
+        if not self.backup:
+            return
+        self.backup.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.backup.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.applications(), ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(self.backup)
+
+    def restore_applications(self) -> int:
+        """Base recréée (table vide) : reprend la sauvegarde. Sans effet s'il y a déjà un suivi."""
+        if not self.backup or not self.backup.exists() or self.applications():
+            return 0
+        rows = json.loads(self.backup.read_text(encoding="utf-8"))
+        cols = ("subject_id", "status", "applied_at", "follow_up", "note", "updated_at")
+        self.conn.executemany("INSERT OR IGNORE INTO applications VALUES (?,?,?,?,?,?)",
+                              [tuple(r[c] for c in cols) for r in rows])
+        self.conn.commit()
+        return len(rows)

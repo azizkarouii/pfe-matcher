@@ -148,6 +148,41 @@ Candidat :
 
 Réponds uniquement en JSON : {{"objet": "...", "corps": "..."}}"""
 
+FOLLOW_UP_PROMPT = """Tu rédiges un e-mail de RELANCE au nom d'un candidat qui a déjà postulé à un stage de fin
+d'études (PFE) et n'a pas reçu de réponse.
+
+Règles :
+- Langue de l'e-mail : {lang}, pour l'objet comme pour le corps.
+- Objet : « Relance » (ou « Follow-up » en anglais) + intitulé du sujet.
+- Corps de 60 à 110 mots : formule d'appel, rappel de la candidature envoyée {sent}, intérêt
+  toujours vif pour le sujet avec UN seul élément concret du CV, question polie sur l'état du
+  recrutement, disponibilité pour un échange, CV de nouveau joint, formule de politesse, signature.
+- Ton courtois et bref, jamais insistant ni culpabilisant. Formule d'appel, paragraphes et signature
+  séparés par des lignes vides (\\n\\n).
+- N'invente RIEN : aucun échange, entretien ou interlocuteur supposé. N'attribue au candidat que des
+  compétences de la partie « Candidat » ; l'offre demande aussi celles-ci, absentes du CV, à ne pas
+  évoquer : {missing}.
+
+Offre :
+{subject}
+
+Candidat :
+{cv}
+
+Réponds uniquement en JSON : {{"objet": "...", "corps": "..."}}"""
+
+
+def _sent_on(applied_at: str | None, language: str) -> str:
+    """« le 03/12/2026 » / « on 3 December 2026 », à recopier dans la relance."""
+    if not applied_at:
+        return "récemment (date inconnue : ne pas en citer)"
+    y, m, d = applied_at[:10].split("-")
+    if language == "en":
+        months = ("January February March April May June July August September October November December").split()
+        return f"on {int(d)} {months[int(m) - 1]} {y}"
+    return f"le {d}/{m}/{y}"
+
+
 SCHEMA = {"type": "object", "properties": {"objet": {"type": "string"}, "corps": {"type": "string"}},
           "required": ["objet", "corps"]}
 
@@ -230,10 +265,12 @@ def unsupported_skills(body: str, s: Subject, missing: list[str]) -> list[dict]:
     return [{"skill": k, "sentence": c} for k, c in out.items()]
 
 
-def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None, language: str = "") -> dict:
+def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None, language: str = "",
+                  follow_up: bool = False, applied_at: str | None = None) -> dict:
     """{to, cc, subject, body, language, provider, model, mode, fallback_reason}. Langue : celle de
     l'offre sauf choix explicite (« fr » / « en »). Essaie le fournisseur demandé (défaut :
-    config.LLM_PROVIDER) puis l'autre en repli."""
+    config.LLM_PROVIDER) puis l'autre en repli. `follow_up` : relance d'une candidature envoyée le
+    `applied_at`, au lieu d'une première candidature."""
     info = apply_info(s)
     language = language or mail_language(s)
     lang = "anglais" if language == "en" else "français"
@@ -242,8 +279,13 @@ def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None, langua
     else:
         attachments = "CV"
     missing = [k for k in s.skills if k not in cv.skills]
-    prompt = PROMPT.format(lang=lang, attachments=attachments, missing=", ".join(missing) or "aucune", subject=json.dumps(_subject_summary(s), ensure_ascii=False, indent=1),
-                           cv=json.dumps(_cv_summary(cv), ensure_ascii=False, indent=1))
+    fields = {"lang": lang, "missing": ", ".join(missing) or "aucune",
+              "subject": json.dumps(_subject_summary(s), ensure_ascii=False, indent=1),
+              "cv": json.dumps(_cv_summary(cv), ensure_ascii=False, indent=1)}
+    if follow_up:
+        prompt = FOLLOW_UP_PROMPT.format(sent=_sent_on(applied_at, language), **fields)
+    else:
+        prompt = PROMPT.format(attachments=attachments, **fields)
     first = provider or config.LLM_PROVIDER
     order = [first] + [p for p in PROVIDERS if p != first]
     errors = []
@@ -256,7 +298,8 @@ def generate_mail(s: Subject, cv: CVProfile, provider: str | None = None, langua
             continue
         return {"to": info["email"], "alternatives": info["emails"][1:],
                 "subject": str(out.get("objet", "")).strip(), "body": str(out.get("corps", "")).strip(),
-                "language": language, "provider": name, "model": model(), "mode": info["mode"], "cover_letter": info["cover_letter"],
+                "language": language, "provider": name, "model": model(), "mode": info["mode"],
+                "cover_letter": info["cover_letter"] and not follow_up, "follow_up": follow_up,
                 "unsupported": unsupported_skills(str(out.get("corps", "")), s, missing),
                 "fallback_reason": errors[0] if errors else ""}
     raise LLMError(" | ".join(errors))
